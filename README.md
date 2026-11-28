@@ -4,11 +4,11 @@ Una personalización comunitaria de Atmo Engine para Samsung Galaxy S26 Ultra, b
 
 ## Descargar
 
-La APK firmada está en **Releases → Assets**. El enlace directo para la última versión es:
+La APK firmada está en la carpeta `assets/` del repo. El enlace directo para la última versión es:
 
-[Descargar Atmo-Glass-S26.apk](https://github.com/35687/AtmoGlassS26/releases/latest/download/Atmo-Glass-S26.apk)
+[Descargar Atmo-Glass-S26.apk](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/main/assets/Atmo-Glass-S26.apk)
 
-El repositorio y sus Releases son públicos para permitir la descarga desde otros dispositivos y cuentas sin iniciar sesión. Android conserva sus protecciones habituales al instalar APKs.
+El repositorio es público para permitir la descarga desde otros dispositivos y cuentas sin iniciar sesión. Android conserva sus protecciones habituales al instalar APKs.
 
 ## Funciones de esta versión
 
