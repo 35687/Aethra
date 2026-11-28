@@ -1,0 +1,29 @@
+# Atmo Glass S26
+
+Una personalización comunitaria de Atmo Engine para Samsung Galaxy S26 Ultra, basada en NOSAtmosphereEffect y publicada bajo la licencia MIT del proyecto original.
+
+## Descargar
+
+La APK firmada está en **Releases → Assets**. El enlace directo para la última versión es:
+
+[Descargar Atmo-Glass-S26.apk](https://github.com/35687/AtmoGlassS26/releases/latest/download/Atmo-Glass-S26.apk)
+
+El repositorio y sus Releases son públicos para permitir la descarga desde otros dispositivos y cuentas sin iniciar sesión. Android conserva sus protecciones habituales al instalar APKs.
+
+## Funciones de esta versión
+
+- Reloj de bloqueo con efecto de cristal, refracción del fondo, controles de profundidad y vista previa.
+- Perfiles de fondos e integración de acceso rápido para seleccionar/aplicar perfiles.
+- Compatibilidad con imágenes elegidas mediante el selector del sistema.
+- Conserva el bloqueo nativo de One UI, las notificaciones, la huella y Now Bar.
+- Sin root, Xposed, Shizuku ni permisos para leer notificaciones.
+
+La app no puede reemplazar el reloj de SystemUI ni cambiar por sí sola los paquetes de iconos de Theme Park; estas funciones dependen de Samsung/Good Lock y sus rutinas. Consulta `docs/BUILD-TERMUX.md` para detalles y límites.
+
+## Compilar en Termux (Android ARM64)
+
+Consulta [docs/BUILD-TERMUX.md](docs/BUILD-TERMUX.md). El proceso usa las herramientas nativas de Termux y genera una firma de desarrollo local. No compartas `.signing/` ni claves privadas.
+
+## Licencia
+
+MIT. Conserva los avisos y licencias de terceros incluidos en el repositorio.

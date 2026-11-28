@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_refraction">Intensidad de refracción</string>
+    <string name="clock_opacity">Opacidad</string>
+    <string name="clock_frost">Desenfoque del cristal</string>
+    <string name="clock_font">Tipografía</string>
+    <string name="clock_font_variant">Variante</string>
+    <string name="clock_centre">Centrar</string>
+    <string name="clock_reset_size">Restablecer tamaño</string>
+    <string name="clock_reset">Restablecer reloj</string>
+    <string name="clock_show_date">Mostrar fecha</string>
+    <string name="clock_hour_format">Formato de hora</string>
+    <string name="clock_hour_system">Del sistema</string>
+    <string name="clock_hour_12">12 horas</string>
+    <string name="clock_hour_24">24 horas</string>
+    <string name="clock_animate_digits">Animar los números</string>
+    <string name="clock_animate_digits_hint">Los números se deslizan al cambiar la hora.</string>
+    <string name="guide_samsung_new_summary">Atmo dibuja su reloj dentro del fondo. Good Lock permite personalizar el reloj nativo con ClockFace y LockStar. Ocultarlo depende de tu versión de One UI; si la opción no existe, podrían verse ambos relojes.</string>
+    <string name="guide_samsung_new_step1">Mantené pulsada la pantalla de bloqueo y abrí su editor.</string>
+    <string name="guide_samsung_new_step2">Seleccioná el reloj y comprobá las opciones oficiales de estilo y color.</string>
+    <string name="guide_samsung_new_step3">Si tu versión ofrece transparencia, probá reducirla. Si no aparece, comprobá las opciones de ClockFace y LockStar en Good Lock.</string>
+    <string name="guide_samsung_new_step4">Ajustá la posición del reloj de Atmo para dejar espacio a las notificaciones, la huella y Now Bar. La aplicación no cambia esos elementos.</string>
+    <string name="clock_depth_subject">Hora y fecha detrás del sujeto</string>
+    <string name="clock_depth_subject_hint">Detecta la persona u objeto y lo coloca delante del reloj y la fecha. Usá una foto con un sujeto bien definido.</string>
+    <string name="clock_depth">Efecto de profundidad</string>
+    <string name="clock_panel_style">Estilo</string>
+    <string name="clock_panel_colour">Color</string>
+    <string name="clock_panel_adjust">Ajustes</string>
+    <string name="clock_panel_more">Más</string>
+    <string name="clock_group">Reloj</string>
+    <string name="clock_tab_clock">Reloj</string>
+    <string name="clock_tab_date">Fecha</string>
+</resources>

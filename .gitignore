@@ -1,0 +1,15 @@
+.gradle/
+.kotlin/
+.build-cache/
+local.properties
+.signing/
+output/
+build/
+app/build/
+app/keystores/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.iml
+.DS_Store
