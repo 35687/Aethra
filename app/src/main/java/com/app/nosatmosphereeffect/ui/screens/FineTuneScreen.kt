@@ -580,7 +580,8 @@ private fun EffectSettings(
     ) null else stringResource(R.string.model_required)
     val needsSubjectModel = config.showGlass || config.showAtmosphereGlassToggle ||
         config.showHalftone || config.showCanvasSketch ||
-        (config.showClockToggle && !config.isPlaylistMode)
+        (config.showClockToggle && !config.isPlaylistMode) ||
+        (config.showClockToggle && config.isPlaylistMode && clockEnabled && clockDepthEnabled)
     SettingsScroll {
         // One place for the model, above everything that needs it, rather than
         // inside whichever setting happens to be expanded.
@@ -693,7 +694,7 @@ private fun EffectSettings(
                         // GlassEffectPolicy.clockForcesBackgroundOnly does the
                         // same for the wallpaper itself.
                         val clockKeepsSubjectClear = config.showClockToggle &&
-                            !config.isPlaylistMode && clockEnabled && clockDepthEnabled
+                            clockEnabled && clockDepthEnabled
                         SubjectIsolationSetting(
                             title = stringResource(R.string.common_background_only),
                             checked = glassBackgroundOnly,
@@ -717,22 +718,20 @@ private fun EffectSettings(
             }
         }
 
-        if (config.showClockToggle && config.isPlaylistMode) {
-            SettingsGroup(stringResource(R.string.clock_group)) {
-                Text(
-                    stringResource(R.string.clock_playlist_only_single),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = GroupTextInset
-                )
-            }
-        }
-
-        if (config.showClockToggle && !config.isPlaylistMode) {
+        if (config.showClockToggle) {
             var showClockHelp by remember { mutableStateOf(false) }
             if (showClockHelp) {
                 LockScreenClockHelpSheet(onDismiss = { showClockHelp = false })
             }
             SettingsGroup(stringResource(R.string.clock_group), onInfoClick = { showClockHelp = true }) {
+                if (config.isPlaylistMode) {
+                    Text(
+                        stringResource(R.string.clock_playlist_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = GroupTextInset
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
                 SettingSwitchRow(
                     title = stringResource(R.string.clock_show),
                     checked = clockEnabled,

@@ -29,6 +29,10 @@ object ClockPreferences {
 
 
     /**
+     * [singleImageMode] is retained for callers using the older API. The clock
+     * now also works in playlists; its position is shared across the playlist
+     * and automatic colour follows the image as it changes.
+     *
      * [lockedProgress] and [unlockedProgress] come from the effect's wallpaper
      * service, which is the only thing that knows which end of its shader's
      * progress range is the lock screen.
@@ -36,7 +40,7 @@ object ClockPreferences {
     fun read(
         preferences: SharedPreferences,
         effectId: String?,
-        singleImageMode: Boolean,
+        @Suppress("UNUSED_PARAMETER") singleImageMode: Boolean,
         lockedProgress: Float,
         unlockedProgress: Float
     ): ClockOverlayState {
@@ -57,8 +61,7 @@ object ClockPreferences {
                 requested = preferences.readBoolean(
                     AtmosphereClockPolicy.ENABLED_KEY,
                     false
-                ),
-                singleImageMode = singleImageMode
+                )
             ),
             // Depth is stored globally but only composited by effects whose
             // display pass has a mask, so it is switched off here for the

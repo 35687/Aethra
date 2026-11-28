@@ -102,7 +102,7 @@ abstract class AnimatedEffectWallpaperService<R : Any> : GLWallpaperService() {
         val clock = ClockPreferences.read(
             preferences = preferences,
             effectId = effectId,
-            singleImageMode = isClockSingleImageMode(),
+            singleImageMode = true,
             lockedProgress = lockedProgress,
             unlockedProgress = unlockedProgress
         )
@@ -112,16 +112,6 @@ abstract class AnimatedEffectWallpaperService<R : Any> : GLWallpaperService() {
             clock
         }
     }
-
-    /**
-     * Whether the clock may show: it is single-image only (a position
-     * calibrated against one photo is wrong for the next). Read defensively —
-     * the clock is decoration, and a failure deciding the playlist mode must
-     * not abort configuring the effect itself.
-     */
-    protected fun isClockSingleImageMode(): Boolean = runCatching {
-        !PlaylistModeManager.isPlaylistMode(applicationContext)
-    }.getOrDefault(true)
 
     final override fun onCreateEngine(): Engine {
         return EffectEngine().also(activeEngines::add)

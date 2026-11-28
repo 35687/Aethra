@@ -266,22 +266,12 @@ object AtmosphereClockPolicy {
 
     fun supportsDepth(effectId: String?): Boolean = effectId in DEPTH_EFFECT_IDS
 
-    /**
-     * The clock is single-image only for now.
-     *
-     * In playlist and theme modes the wallpaper swaps underneath the clock,
-     * which breaks two things at once: the position that was calibrated
-     * against one photo is wrong for the next, and the wallpaper-derived
-     * "Auto" colour would have to re-derive on every rotation. Neither is
-     * unsolvable, but neither is solved, so the honest behaviour is to keep
-     * the clock off rather than show a badly placed one.
-     */
+    /** The clock uses the same configured position on single images and playlists. */
     fun resolveEnabled(
         effectId: String?,
-        requested: Boolean,
-        singleImageMode: Boolean = true
+        requested: Boolean
     ): Boolean {
-        return supportsEffect(effectId) && singleImageMode && requested
+        return supportsEffect(effectId) && requested
     }
 
     fun sanitizeCenterX(value: Float): Float {

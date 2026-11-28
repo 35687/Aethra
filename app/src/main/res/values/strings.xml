@@ -276,7 +276,7 @@
     <string name="glass_active">Keeps the subject sharp and turns only the background to glass.</string>
     <string name="common_waiting_model">Your wallpaper stays as it is until the subject model is ready.</string>
     <string name="clock_group">Clock</string>
-    <string name="clock_playlist_only_single">The clock only works with a single image for now. In a playlist the photo keeps changing, so a spot that suits one photo would be wrong for the next.</string>
+    <string name="clock_playlist_hint">The clock keeps the same position across this playlist. Automatic colour updates when the wallpaper changes.</string>
     <string name="clock_show">Show clock on wallpaper</string>
     <string name="clock_show_on_hint">Turn off your phone\'s own lock screen clock so you don\'t see two.</string>
     <string name="clock_show_off_hint">Draws a clock right into your wallpaper.</string>
@@ -743,5 +743,5 @@
     <string name="service_zoom" translatable="false">Zoom In</string>
     <string name="service_zoom_reverse" translatable="false">Zoom Out</string>
     <string name="clock_depth_subject">Time and date behind subject</string>
-    <string name="clock_depth_subject_hint">Detects the foreground subject and places it over the clock and date. Works best with a clear subject in a single photo.</string>
+    <string name="clock_depth_subject_hint">Detects the foreground subject and places it over the clock and date. In a playlist, it is recalculated for each photo.</string>
 </resources>

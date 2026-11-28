@@ -386,8 +386,7 @@ class EffectPreviewService(
                         prefs,
                         AtmosphereClockPolicy.ENABLED_KEY,
                         false
-                    ),
-                    singleImageMode = !PlaylistModeManager.isPlaylistMode(appContext)
+                    )
                 )
                 val clockPlacement = ClockPreferences.readPlacement(prefs)
                 EffectPreviewRenderState.Atmosphere(

@@ -213,6 +213,9 @@ internal class EffectBackends<S : Any, GL : EffectOpenGlRenderer, VK : EffectVul
     }
 
     override fun queuePlaylistTransition(bitmap: Bitmap) {
+        // PlaylistRotationController promotes the new photo before this
+        // callback, so any wallpaper-derived clock tint is now stale.
+        clockRuntime.invalidateWallpaperColor()
         val gl: GL?
         val vk: VK?
         val isClosed: Boolean

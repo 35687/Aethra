@@ -13,6 +13,7 @@ El repositorio y sus Releases son públicos para permitir la descarga desde otro
 ## Funciones de esta versión
 
 - Reloj de bloqueo con efecto de cristal, refracción del fondo, controles de profundidad y vista previa.
+- El reloj se puede activar en playlists; mantiene su posición y actualiza el color automático con cada fondo.
 - Perfiles de fondos e integración de acceso rápido para seleccionar/aplicar perfiles.
 - Compatibilidad con imágenes elegidas mediante el selector del sistema.
 - Conserva el bloqueo nativo de One UI, las notificaciones, la huella y Now Bar.

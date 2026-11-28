@@ -25,8 +25,8 @@ android {
     defaultConfig {
         applicationId = "com.personal.atmoglass.s26"
         if (termuxBuild) ndk { abiFilters += "arm64-v8a" }
-        versionName = "7.4.8-s26.6"
-        versionCode = 500751
+        versionName = "7.4.8-s26.7"
+        versionCode = 500752
         buildConfigField("boolean", "VULKAN_INCLUDED", includeVulkan.toString())
     }
 
@@ -53,7 +53,7 @@ android {
             dimension = "apiLevel"
             minSdk = 36
             targetSdk = 36
-            versionCode = 500751
+            versionCode = 500752
         }
 
         create("v35") {

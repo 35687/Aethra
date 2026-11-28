@@ -1,5 +1,11 @@
 # Atmo Glass S26
 
+## 7.4.8-s26.7 · 500752
+
+- El reloj del fondo ya se puede activar en playlists desde Ajuste fino.
+- Su posición y estilo se comparten entre las imágenes; el color automático sigue el fondo al rotar.
+- La configuración de profundidad y refracción continúa disponible según el efecto y el modelo de sujeto instalado.
+
 ## 7.4.6-s26.2 · 500747
 
 - Interruptor «Hora y fecha detrás del sujeto» visible encima de las pestañas del editor, sin buscarlo en Ajuste fino. Al activarlo desde un estilo Adaptive se cambia a Translúcido, que admite superposición.
