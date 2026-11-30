@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.app.nosatmosphereeffect.MainActivity
+import com.ajit.dynamicisland.MainActivity as IslandMainActivity
 import com.app.nosatmosphereeffect.profiles.ProfileLibrary
 import com.app.nosatmosphereeffect.profiles.ProfileSelectionPolicy
 import com.app.nosatmosphereeffect.profiles.ProfileSummary
@@ -118,9 +119,10 @@ class ProfilesActivity : ComponentActivity() {
                         TopAppBar(
                             title = { Text("Mis fondos", fontWeight = FontWeight.SemiBold) },
                             navigationIcon = {
-                                IconButton(onClick = ::finish) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver") }
+                                IconButton(onClick = ::closePicker) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver") }
                             },
                             actions = {
+                                TextButton(onClick = ::openIsland) { Text("Isla") }
                                 IconButton(onClick = { startActivity(android.content.Intent(this@ProfilesActivity, MainActivity::class.java)) }) {
                                     Icon(Icons.Rounded.Settings, contentDescription = "Ajustes de Atmo")
                                 }
@@ -297,6 +299,17 @@ class ProfilesActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** The launcher is the wallpaper picker; provide a clear path to the island controls. */
+    private fun openIsland() {
+        startActivity(Intent(this, IslandMainActivity::class.java))
+    }
+
+    /** Back from the root picker opens island settings, while an in-app picker simply closes. */
+    private fun closePicker() {
+        if (isTaskRoot) openIsland()
+        finish()
     }
 
     override fun onResume() { super.onResume(); reload() }

@@ -23,11 +23,16 @@ import com.ajit.dynamicisland.core.Colors
 import com.ajit.dynamicisland.core.IslandAction
 import com.ajit.dynamicisland.core.IslandActivity
 import com.ajit.dynamicisland.core.Kind
+import com.ajit.dynamicisland.core.IdleInfo
 import com.ajit.dynamicisland.core.chronoText
 import com.ajit.dynamicisland.core.formatClock
 
 /** Builds the compact (pill) and expanded (card) content for an activity. */
 class ContentBinder(private val ctx: Context, private val host: Host) {
+
+    private data class IdleBinding(val cell: IdleInfo.Cell?, val size: Int, val view: View?)
+    private var leftIdleBinding: IdleBinding? = null
+    private var rightIdleBinding: IdleBinding? = null
 
     interface Host {
         val palette: Palette
@@ -465,9 +470,40 @@ class ContentBinder(private val ctx: Context, private val host: Host) {
 
     /** One item each side of the camera when nothing is running (time, battery…). */
     fun bindIdle(l: com.ajit.dynamicisland.core.IdleInfo.Cell?, r: com.ajit.dynamicisland.core.IdleInfo.Cell?, left: FrameLayout, right: FrameLayout, size: Int) {
-        left.removeAllViews(); right.removeAllViews()
-        l?.let { left.addView(idleCell(it, size), FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.START or Gravity.CENTER_VERTICAL)) }
-        r?.let { right.addView(idleCell(it, size), trailingParams()) }
+        leftIdleBinding = bindIdleSide(l, left, size, leftIdleBinding, trailing = false)
+        rightIdleBinding = bindIdleSide(r, right, size, rightIdleBinding, trailing = true)
+    }
+
+    private fun bindIdleSide(
+        cell: IdleInfo.Cell?,
+        frame: FrameLayout,
+        size: Int,
+        previous: IdleBinding?,
+        trailing: Boolean,
+    ): IdleBinding {
+        if (previous?.size == size && IdleInfo.sameVisualLayout(previous.cell, cell)) {
+            if (cell == null && frame.childCount == 0) return IdleBinding(null, size, null)
+            val row = if (cell != null) previous.view?.takeIf { frame.getChildAt(0) === it } as? LinearLayout else null
+            if (cell != null && row != null) {
+                val labelIndex = if (cell.icon != null) 1 else 0
+                (row.getChildAt(labelIndex) as? TextView)?.text = cell.text
+                if (cell.text.isEmpty() || row.getChildAt(labelIndex) is TextView) return IdleBinding(cell, size, row)
+            }
+        }
+
+        frame.removeAllViews()
+        var child: View? = null
+        cell?.let {
+            val newChild = idleCell(it, size)
+            child = newChild
+            val params = if (trailing) trailingParams() else FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.START or Gravity.CENTER_VERTICAL,
+            )
+            frame.addView(newChild, params)
+        }
+        return IdleBinding(cell, size, child)
     }
 
     private fun idleCell(c: com.ajit.dynamicisland.core.IdleInfo.Cell, size: Int): View {

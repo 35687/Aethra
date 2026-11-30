@@ -1,6 +1,8 @@
 package com.ajit.dynamicisland.ui
 
 import android.accessibilityservice.AccessibilityService
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.app.NotificationManager
 import android.content.ClipData
@@ -41,7 +43,6 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import androidx.core.animation.doOnEnd
 import androidx.core.view.isVisible
 import com.app.nosatmosphereeffect.R
 import com.ajit.dynamicisland.core.IslandAction
@@ -54,6 +55,8 @@ import com.ajit.dynamicisland.core.Prefs
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import android.view.animation.LinearInterpolator
+import com.ajit.dynamicisland.core.IslandMotionPolicy
 
 /**
  * The island itself: a black pill drawn around the punch-hole camera that morphs between
@@ -135,7 +138,8 @@ class IslandOverlay(
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
         PixelFormat.TRANSLUCENT,
     ).apply {
-        gravity = Gravity.TOP or Gravity.START
+        // Keep the window's center fixed to the camera while its width changes.
+        gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         title = "DynamicIsland"
         softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
@@ -247,7 +251,7 @@ class IslandOverlay(
 
     fun detach() {
         handler.removeCallbacksAndMessages(null)
-        animator?.cancel()
+        animator?.let { current -> animator = null; current.cancel() }
         if (attached) try { wm.removeView(root) } catch (_: Exception) {}
         attached = false
     }
@@ -325,6 +329,11 @@ class IslandOverlay(
     }
 
     private fun hiddenByEnvironment(): Boolean {
+        val keyguardLocked = ctx.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+        if (IslandMotionPolicy.hideOnLockScreen(prefs.hideOnLockScreen, keyguardLocked)) {
+            IslandDebug.hiddenReason = "lock screen"
+            return true
+        }
         val landscape = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (landscape && prefs.hideLandscape) { IslandDebug.hiddenReason = "landscape"; return true }
         if (statusBarHidden && prefs.hideFullscreen && expandedId == null) {
@@ -335,6 +344,13 @@ class IslandOverlay(
         }
         IslandDebug.hiddenReason = "-"
         return false
+    }
+
+    private fun panelRevision(): String? = when (expandedId) {
+        TOOLS_ID -> "${prefs.tools.hashCode()}:$toolsPage:${prefs.toolsPerPage}"
+        INBOX_ID -> "${InboxStore.version.value}:${inboxUnread}:${inboxCache.size}:${inboxCache.firstOrNull()?.id}"
+        STACK_ID -> stack.all.joinToString("|") { "${it.id}:${it.contentHash}" }
+        else -> null
     }
 
     fun refresh(force: Boolean = false) {
@@ -374,7 +390,7 @@ class IslandOverlay(
     private fun render(target: Mode, a: IslandActivity?) {
         val privacyNow = prefs.fPrivacyDots && (IslandRepository.cameraInUse.value || IslandRepository.micInUse.value)
         val sig = listOf(target, expandedId, inputFor, sigOf(a), sigOf(secondary), stack.hidden, privacyNow, IslandRepository.cameraInUse.value,
-            if (target == Mode.EXPANDED && isPanel(expandedId)) System.nanoTime() else 0).joinToString("|")
+            if (target == Mode.EXPANDED) panelRevision() else null).joinToString("|")
         if (sig == lastSig && target != Mode.HIDDEN) return
         lastSig = sig
         val key = "$target:${a?.id}:$expandedId:${inputFor}"
@@ -585,33 +601,46 @@ class IslandOverlay(
     }
 
     private fun animateTo(w: Int, h: Int, r: Float) {
-        animator?.cancel()
+        animator?.let { current ->
+            // cancel() also calls onAnimationEnd; clear the reference first so a cancelled
+            // transition cannot snap the pill back to its previous target.
+            animator = null
+            current.cancel()
+        }
         val fw = curW; val fh = curH; val fr = curR
         if (fw == w && fh == h) {
             applyPill(w, h, r); curR = r
             setWindow(w, h)
             return
         }
-        val slack = dp(24)
-        setWindow(max(fw, w) + slack, max(fh, h) + slack)
-        animator = ValueAnimator.ofFloat(0f, 1f).apply {
+        // Keep the window bounds aligned with the current pill before animating. Pre-sizing it
+        // to the destination leaves empty space on the right in this START-aligned content row,
+        // making the island look as if it enters from the left.
+        setWindow(fw, fh)
+        val next = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = (560 / prefs.animSpeed).roundToInt().toLong()
-            // Reduced motion: no springy overshoot, just a short straight resize.
-            interpolator = if (reducedMotion()) android.view.animation.DecelerateInterpolator() else SpringInterpolator()
-            addUpdateListener {
-                val t = it.animatedValue as Float
+            interpolator = LinearInterpolator()
+            addUpdateListener { valueAnimator ->
+                val t = IslandMotionPolicy.progress(valueAnimator.animatedValue as Float)
                 curW = (fw + (w - fw) * t).roundToInt().coerceAtLeast(1)
                 curH = (fh + (h - fh) * t).roundToInt().coerceAtLeast(1)
                 curR = fr + (r - fr) * t
                 applyPill(curW, curH, curR)
+                // Resize around CENTER_HORIZONTAL each frame so both edges travel equally.
+                setWindow(curW, curH)
             }
-            doOnEnd {
-                curW = w; curH = h; curR = r
-                applyPill(w, h, r)
-                setWindow(w, h)
-            }
-            start()
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (animation !== animator) return
+                    curW = w; curH = h; curR = r
+                    applyPill(w, h, r)
+                    setWindow(w, h)
+                    animator = null
+                }
+            })
         }
+        animator = next
+        next.start()
     }
 
     private fun setWindow(pillW: Int, pillH: Int) {
@@ -619,14 +648,15 @@ class IslandOverlay(
         val w = pillW + bubbleW * 2
         params.width = w
         params.height = max(pillH, geo.compactH)
-        params.x = geo.cx - w / 2 + dp(prefs.offsetX)
+        params.x = IslandMotionPolicy.windowCenterOffset(geo.screenW, geo.cx, dp(prefs.offsetX))
         params.y = geo.top + dp(prefs.offsetY)
         try { wm.updateViewLayout(root, params) } catch (_: Exception) {}
     }
 
     private fun fadeIn(v: View) {
+        v.animate().cancel()
         v.alpha = 0f
-        v.animate().alpha(1f).setStartDelay(140).setDuration(220).start()
+        v.animate().alpha(1f).setDuration(180).start()
     }
 
     private fun startTicking() {

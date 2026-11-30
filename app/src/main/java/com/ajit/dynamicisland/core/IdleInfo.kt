@@ -27,6 +27,12 @@ object IdleInfo {
     /** What one side shows: a short text, an optional icon, and a colour hint. */
     data class Cell(val text: String, val icon: Icon?, val warn: Boolean = false, val good: Boolean = false, val spoken: String = text)
 
+    /** True when only the displayed value changed and the existing cell view can be reused. */
+    fun sameVisualLayout(a: Cell?, b: Cell?): Boolean = when {
+        a == null || b == null -> a == b
+        else -> a.icon == b.icon && a.warn == b.warn && a.good == b.good
+    }
+
     enum class Icon { BATTERY, BOLT, ALARM, BELL, WIFI, MOBILE, OFFLINE }
 
     fun clock(h: Int, m: Int, is24h: Boolean): String =

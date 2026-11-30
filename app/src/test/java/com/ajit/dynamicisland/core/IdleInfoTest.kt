@@ -42,4 +42,16 @@ class IdleInfoTest {
         assertEquals("7:05, Battery 84 percent", IdleInfo.spoken(IdleInfo.cell(Item.TIME, now), IdleInfo.cell(Item.BATTERY, now)))
         assertEquals("Dynamic Island", IdleInfo.spoken(null, null))
     }
+
+    @Test fun `minute changes update text without changing the idle cell layout`() {
+        val before = IdleInfo.cell(Item.TIME, now)
+        val after = IdleInfo.cell(Item.TIME, now.copy(minute = 6))
+        assertEquals("7:05", before!!.text)
+        assertEquals("7:06", after!!.text)
+        assertTrue(IdleInfo.sameVisualLayout(before, after))
+        assertFalse(IdleInfo.sameVisualLayout(
+            IdleInfo.cell(Item.NETWORK, now.copy(net = IdleInfo.Net.WIFI)),
+            IdleInfo.cell(Item.NETWORK, now.copy(net = IdleInfo.Net.MOBILE)),
+        ))
+    }
 }

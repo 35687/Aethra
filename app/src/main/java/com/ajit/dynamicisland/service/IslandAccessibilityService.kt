@@ -1,6 +1,7 @@
 package com.ajit.dynamicisland.service
 
 import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.view.accessibility.AccessibilityEvent
@@ -28,6 +29,7 @@ class IslandAccessibilityService : AccessibilityService() {
     private var overlay: IslandOverlay? = null
     private var monitor: SystemEventMonitor? = null
     private var scope: CoroutineScope? = null
+    private var lastKeyguardLocked: Boolean? = null
     private val ignoredPackages = mutableSetOf("com.android.systemui")
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -52,6 +54,7 @@ class IslandAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         running = true
         prefs = Prefs(this)
+        lastKeyguardLocked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
         try {
             getSystemService(InputMethodManager::class.java)?.inputMethodList?.forEach { ignoredPackages += it.packageName }
         } catch (_: Exception) {}
@@ -77,6 +80,11 @@ class IslandAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val keyguardLocked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+        if (keyguardLocked != lastKeyguardLocked) {
+            lastKeyguardLocked = keyguardLocked
+            overlay?.refresh()
+        }
         val pkg = event.packageName?.toString() ?: return
         if (pkg in ignoredPackages) return
         overlay?.setForeground(pkg)

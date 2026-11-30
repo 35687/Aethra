@@ -16,4 +16,9 @@ class PrefsPrivacyDefaultsTest {
         assertEquals("black", Prefs.DEFAULT_THEME)
         assertEquals(listOf("black"), Themes.all.map { it.id })
     }
+
+    @Test
+    fun hideIslandOnLockScreenIsAnExplicitChoice() {
+        assertFalse(Prefs.DEFAULT_HIDE_ON_LOCK_SCREEN)
+    }
 }

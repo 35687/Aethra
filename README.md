@@ -9,6 +9,8 @@ Esta versión se distribuye en la rama `atmo-island-handoff` con el paquete inde
 - [Atmo Launcher para Galaxy S26 / Android 16+](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Launcher-S26.apk) · [SHA-256](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Launcher-S26.apk.sha256)
 - [Atmo Launcher para Android 12+](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Launcher-Android12.apk) · [SHA-256](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Launcher-Android12.apk.sha256)
 
+La versión 7.5.1 abre directamente **Mis fondos**, conserva su interfaz oscura y minimalista y ofrece el acceso **Isla** a la configuración. Corrige el anclaje de la cápsula durante las animaciones, evita reconstruir paneles sin cambios y actualiza el reloj sin reemplazar sus vistas. La isla ahora se puede ocultar al bloquear el teléfono desde **Isla → Settings → Behaviour → Hide → Hide Dynamic Island on lock screen**.
+
 Android conserva Play Protect y sus protecciones de instalación. Para mostrar actividades, el usuario debe habilitar Acceso a notificaciones y el servicio de Accesibilidad desde los ajustes del sistema. Accesibilidad está limitada a cambios de ventana (`canRetrieveWindowContent=false`); no lee texto, capturas ni jerarquías de otras apps.
 
 La app no solicita `INTERNET`, no usa anuncios ni rastreadores, y la copia de seguridad Android está desactivada. El Inbox cifrado de notificaciones está **apagado de forma predeterminada**; solo guarda datos si se habilita explícitamente. Se puede seguir usando la isla sin activar el Inbox.

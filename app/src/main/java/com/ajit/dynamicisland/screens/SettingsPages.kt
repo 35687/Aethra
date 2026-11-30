@@ -142,6 +142,8 @@ class SettingsPages(private val a: AppCompatActivity, private val hig: Hig, priv
         slider(s, "Preview time", Prefs.PEEK_SECONDS, 2f, 10f, 5f, " s")
         sw(s, "Haptic feedback", Prefs.HAPTICS, true)
         val h = hig.section(column, "Hide", "Accessibility: if Android's \"Time to take action\" is set longer, previews stay open at least that long.")
+        sw(h, "Hide Dynamic Island on lock screen", Prefs.HIDE_ON_LOCK_SCREEN, Prefs.DEFAULT_HIDE_ON_LOCK_SCREEN,
+            "Hides the entire island until you unlock")
         sw(h, "Hide message text on the lock screen", Prefs.PRIVACY_LOCK, true)
         sw(h, "Hide an app's activity while it's open", Prefs.HIDE_FG_APP, true)
         sw(h, "Hide in landscape", Prefs.HIDE_LANDSCAPE, true)

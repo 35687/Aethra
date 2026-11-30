@@ -50,6 +50,7 @@ class Prefs(context: Context) {
     val connectivity get() = b(CONNECTIVITY, true)
     val haptics get() = b(HAPTICS, true)
     val privacyLock get() = b(PRIVACY_LOCK, true)
+    val hideOnLockScreen get() = b(HIDE_ON_LOCK_SCREEN, DEFAULT_HIDE_ON_LOCK_SCREEN)
     val hideLandscape get() = b(HIDE_LANDSCAPE, true)
     val hideFullscreen get() = b(HIDE_FULLSCREEN, false)
     val hideForegroundApp get() = b(HIDE_FG_APP, true)
@@ -136,6 +137,7 @@ class Prefs(context: Context) {
     companion object {
         /** Notification bodies stay ephemeral until the user explicitly enables encrypted Inbox storage. */
         const val DEFAULT_INBOX_ENABLED = false
+        const val DEFAULT_HIDE_ON_LOCK_SCREEN = false
         const val DEFAULT_THEME = "black"
         const val F_MESSAGES = "f_messages"
         const val F_MEDIA = "f_media"
@@ -161,6 +163,7 @@ class Prefs(context: Context) {
         const val CONNECTIVITY = "connectivity"
         const val HAPTICS = "haptics"
         const val PRIVACY_LOCK = "privacy_lock"
+        const val HIDE_ON_LOCK_SCREEN = "hide_on_lock_screen"
         const val HIDE_LANDSCAPE = "hide_landscape"
         const val HIDE_FULLSCREEN = "hide_fullscreen"
         const val HIDE_FG_APP = "hide_fg_app"
