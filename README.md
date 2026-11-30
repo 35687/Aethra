@@ -4,7 +4,7 @@ Atmo Island es una app Android comunitaria basada en NOSAtmosphereEffect. Conser
 
 ## Estado de esta rama
 
-La rama `atmo-island-handoff` contiene el trabajo de Atmo Island. La APK de `main` todavía es la versión anterior Atmo Glass S26; no la instales esperando la isla. La compilación de esta rama usa el mismo ID de paquete `com.personal.atmoglass.s26` para conservar la continuidad de actualización y firma.
+La rama `atmo-island-handoff` contiene el trabajo de Atmo Island. La APK de `main` es Atmo Glass S26. Atmo Island usa el paquete independiente `com.personal.atmoisland` y se instala junto a Atmo Glass sin sustituirla.
 
 ## Descargar
 
@@ -17,7 +17,7 @@ Las nuevas APK firmadas están en esta rama para descarga desde otros dispositiv
 - [Atmo Island para Galaxy S26 / Android 16+](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Island-S26.apk) · [SHA-256](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Island-S26.apk.sha256)
 - [Atmo Island para Android 12+](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Island-Android12.apk) · [SHA-256](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Island-Android12.apk.sha256)
 
-La publicación de `main` se conserva hasta revisar esta versión. Android mantiene sus protecciones habituales al instalar APKs.
+La publicación de `main` se conserva sin cambios. Android mantiene sus protecciones habituales al instalar APKs.
 
 ## Atmo Island
 

@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Keep applicationId `com.personal.atmoglass.s26`, existing signing continuity, and every current wallpaper/clock/profile feature.
+- Use independent applicationId `com.personal.atmoisland` so Atmo Island installs alongside Atmo Glass; keep every current wallpaper/clock/profile feature.
 - Do not add INTERNET, network clients, analytics, ads, purchases, root/Shizuku/Xposed, screen capture, `QUERY_ALL_PACKAGES`, or data persistence for notification contents.
 - Notification access and Accessibility must be optional, separately explained, and user-controlled; Accessibility declares `canRetrieveWindowContent=false`.
 - Hide the overlay on keyguard and never draw over lock-screen security UI.
@@ -118,7 +118,7 @@
 
 - [ ] Add API 31 flavor with compatible AndroidX dependencies without changing existing v33/v35/v36 distribution variants.
 - [ ] Verify variant minSdk values and all merged manifests contain no INTERNET or QUERY_ALL_PACKAGES.
-- [ ] Rebrand launcher/app surfaces to Atmo Island while retaining existing applicationId and wallpaper feature names inside their own tools.
+- [ ] Rebrand launcher/app surfaces to Atmo Island while retaining wallpaper feature names inside their own tools.
 - [ ] Run the existing full JVM tests and applicable API31/current debug builds.
 - [ ] If release credentials are locally available, build and verify a signed APK without reading or exposing credentials; copy only with existing Termux storage permission. Otherwise report the exact limitation and provide the unsigned debug artifact path.
 

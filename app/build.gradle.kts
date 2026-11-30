@@ -23,7 +23,7 @@ android {
     if (includeVulkan) ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = "com.personal.atmoglass.s26"
+        applicationId = "com.personal.atmoisland"
         if (termuxBuild) ndk { abiFilters += "arm64-v8a" }
         versionName = "7.4.9-island"
         versionCode = 500753

@@ -235,7 +235,7 @@ class IslandActivity : ComponentActivity() {
     }
 
     companion object {
-        const val ACTION_ISLAND_SETTINGS_CHANGED = "com.personal.atmoglass.s26.action.ISLAND_SETTINGS_CHANGED"
+        const val ACTION_ISLAND_SETTINGS_CHANGED = "com.personal.atmoisland.action.ISLAND_SETTINGS_CHANGED"
         const val EXTRA_ISLAND_ENABLED = "island_enabled"
     }
 }

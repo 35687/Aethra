@@ -1,7 +1,7 @@
 # Atmo Island: compilación y uso
 
 Versión personalizada de NOSAtmosphereEffect, licencia MIT.
-Paquete: `com.personal.atmoglass.s26`; se conserva para actualizar Atmo Glass S26.
+Paquete: `com.personal.atmoisland`; es independiente y se instala junto a Atmo Glass S26.
 
 ## Compilar en Android ARM64
 
