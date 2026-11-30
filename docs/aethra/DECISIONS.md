@@ -115,3 +115,27 @@ shaped preview sized from the screen height, an effect strip instead of the two 
 control, the continue button pinned. `AtmoTopBar` and `AtmoSegmentedControl` are now thin Aethra implementations with
 the same signatures, so every editor screen picks them up. Fine tune keeps its three tabs; a live preview there was not
 added because the preview only reflects saved settings, which would mislead while editing.
+
+## ADR-014: Layers are a switch over any effect, not an effect (2026-11-30)
+
+Alpha 5 shipped layers as their own effect (`PARALLAX`, a mode of the Frosted pipeline). Alpha 6 replaced it, for two
+reasons: it could not be combined with the other effects, and its look was wrong. The blurred copy of the photo shown
+behind the subject, with a widened mask, drew a soft ring around the subject even at rest.
+
+Now `LayersPostRenderer` wraps the renderer of whichever effect is active (inside the wake transition wrapper, so a wake
+plays over it). The effect draws as usual; the wrapper copies the finished frame, clock included, and redraws it as two
+layers. Nothing in the effects changed. Off, it only forwards calls.
+
+- Mask: its own `GlesSubjectMask`, made from the photo through `WallpaperFitHelper.buildForAnalysis` (it never takes the
+  prepared image an effect needs). It re-requests when the wallpaper's file stamp or the surface size changes, checked
+  at most once a second.
+- Behind the subject: a low resolution pass blurs the frame counting only pixels that are not subject, so the back layer
+  there is the surroundings' own colour. The composite widens the subject slightly and swaps in that fill, which matches
+  the neighbouring background, so no ring shows. The front layer is the frame cut out by the mask.
+- Not supported: Zoom and Zoom reverse (they move the photo, so the mask would stop fitting). `LayersPolicy`.
+- Motion, battery and settings: tilt from gravity relative to a rest pose, optional drift, sensor only while visible,
+  frames only while moving, 30 or 60 fps cap. Fine tune > Effect > Layers has the switch and the options.
+- The in-app preview wraps its renderer the same way from the saved settings; the live wallpaper reads `LayersConfig`,
+  set by the service whenever it configures its renderer.
+- Verified: glslang compiles and links both shaders with the vertex shader; unit tests cover the shader contract, policy
+  and settings. NOT verified on a device: the look, the motion direction and the frame cost.
