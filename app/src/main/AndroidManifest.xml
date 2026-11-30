@@ -59,6 +59,13 @@
         android:theme="@style/Theme.NOSAtmosphereEffect">
 
         <activity
+            android:name="com.aethra.shell.AethraActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Aethra" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
 

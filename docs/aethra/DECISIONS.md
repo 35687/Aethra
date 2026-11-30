@@ -1,0 +1,46 @@
+# Architecture decision log
+
+## ADR-001: Robolectric runs with app resources at SDK 36 (2026-11-30)
+
+Context: `ModuleRegistryLoopTest` failed with `Resources$NotFoundException` for `R.array.approved_module_certs`.
+Robolectric had no merged resources, and `ModuleRegistry.approvedCerts()` reads that array.
+
+Findings: including resources made every Robolectric test fail, first because the `v36` flavor has minSdk 36 while the tests
+ran at SDK 35 ("Requires newer sdk version #36"), then because Robolectric SDK 36 reads `jdk.internal.access` on JDK 21.
+
+Decision: `isIncludeAndroidResources = true`, the three Robolectric tests run at SDK 36, and the test JVM gets
+`--add-exports=java.base/jdk.internal.access=ALL-UNNAMED`. Certificate checks and `knownCerts` are untouched.
+
+Result: 461 of 461 tests on `v36Fdroid`, `v31Fdroid` and `v36Play`.
+
+## ADR-002: One Compose host, existing activities stay (2026-11-30)
+
+Decision: `com.aethra.shell.AethraActivity` hosts the five sections. Existing activities (editor, gallery, island pages,
+inbox) are not rewritten yet and are opened from the shell. The launcher icon stays on `ProfilesActivity`, which
+forwards MAIN/LAUNCHER launches to the shell, so existing home screen icons and shortcuts keep working. Explicit intents
+to `ProfilesActivity` (gallery) and to the island `MainActivity` (`EXTRA_NAV`, `EXTRA_TAB`) behave as before.
+The island "Wallpapers" tab now opens the shell instead of the gallery.
+
+Alternative rejected: moving the LAUNCHER filter to the new activity, which risks dropping existing pinned icons.
+
+## ADR-003: Own design system on Compose foundation, not Material (2026-11-30)
+
+Decision: tokens and components live in `com.aethra.design` and use Compose foundation only. Material3 stays as a
+dependency for existing screens. The legacy Atmo theme (`AtmoEngineTheme`) is untouched until those screens migrate.
+View screens get the same tokens through `AethraViewBridge`.
+
+## ADR-004: Adaptive accent with enforced contrast (2026-11-30)
+
+Decision: the accent pair is derived from the active wallpaper (Palette: vibrant, light vibrant, dominant) and its
+lightness is moved until it reaches 4.5:1 against the background and surface of the current theme. Backgrounds and text
+never adapt. Unit tests cover the contrast guarantee. The user can turn it off in Settings.
+
+## ADR-005: Namespace, package names and versions unchanged (2026-11-30)
+
+Decision: `com.app.nosatmosphereeffect` and `com.ajit.dynamicisland` packages stay (they carry `knownCerts`, module API
+and permission names). New code lives under `com.aethra`. `versionName` and `versionCode` are not bumped until a release
+is cut, because F-Droid reads them as plain numbers.
+
+## ADR-006: Planned modules are listed, not faked (2026-11-30)
+
+Decision: the Customize section shows modules that do not exist as a plain list labeled "Planned" with no actions.

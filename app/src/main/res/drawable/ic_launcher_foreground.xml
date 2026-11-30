@@ -1,27 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Aethra mark: three nested atmosphere layers rising over a horizon, with a light source behind them. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#EE13212E"
-        android:pathData="M20,30 C20,22 26,16 34,16 H74 C82,16 88,22 88,30 V53 C88,61 82,67 74,67 H34 C26,67 20,61 20,53 Z"
-        android:strokeColor="#99C9F7FF"
-        android:strokeWidth="1.5" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M30,25 C42,19 66,19 78,25"
-        android:strokeColor="#CCFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="2" />
-    <path android:fillColor="#8EEBFF" android:pathData="M37,37 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
-    <path android:fillColor="#8EEBFF" android:pathData="M54,37 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
-    <path android:fillColor="#8EEBFF" android:pathData="M71,37 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M35,79 C45,88 63,88 73,79"
-        android:strokeColor="#668EEBFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="3" />
+    <path android:fillColor="#2EB89CFF" android:pathData="M54,36 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+    <path android:fillColor="#B89CFF" android:pathData="M54,36 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path android:fillColor="#00000000" android:pathData="M28,72 A26,26 0 0 1 80,72"
+        android:strokeColor="#728DB8FF" android:strokeWidth="3.5" android:strokeLineCap="round" />
+    <path android:fillColor="#00000000" android:pathData="M37,72 A17,17 0 0 1 71,72"
+        android:strokeColor="#BF8DB8FF" android:strokeWidth="3.5" android:strokeLineCap="round" />
+    <path android:fillColor="#00000000" android:pathData="M46,72 A8,8 0 0 1 62,72"
+        android:strokeColor="#8DB8FF" android:strokeWidth="3.5" android:strokeLineCap="round" />
+    <path android:fillColor="#00000000" android:pathData="M22,72 H86"
+        android:strokeColor="#668DB8FF" android:strokeWidth="2" android:strokeLineCap="round" />
 </vector>

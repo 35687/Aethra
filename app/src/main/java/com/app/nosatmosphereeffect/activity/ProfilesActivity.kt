@@ -105,6 +105,13 @@ class ProfilesActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The launcher icon keeps pointing at this component so existing home-screen icons keep working;
+        // the Aethra shell is the real entry point, the gallery below is reached from inside it.
+        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            startActivity(Intent(this, com.aethra.shell.AethraActivity::class.java))
+            finish()
+            return
+        }
         enableEdgeToEdge()
         setContent {
             AtmoIslandTheme {

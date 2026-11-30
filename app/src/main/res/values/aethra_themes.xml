@@ -1,0 +1,10 @@
+<resources>
+    <!-- Host theme for the Aethra shell. Compose draws everything; this only sets the window. -->
+    <style name="Theme.Aethra" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/aethra_window_bg</item>
+        <item name="android:colorBackground">@color/aethra_window_bg</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Atmo.Activity</item>
+    </style>
+</resources>

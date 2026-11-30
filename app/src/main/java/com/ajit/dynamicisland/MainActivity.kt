@@ -133,7 +133,10 @@ class MainActivity : AppCompatActivity() {
     private fun navigate(tab: Int) {
         val page = AppNavigation.pageFor(tab)
         if (page == null) {
-            startActivity(Intent(this, ProfilesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            startActivity(
+                Intent(this, com.aethra.shell.AethraActivity::class.java)
+                    .putExtra(com.aethra.shell.AethraSection.EXTRA_SECTION, com.aethra.shell.AethraSection.WALLPAPERS.id)
+            )
         } else {
             show(page)
         }
