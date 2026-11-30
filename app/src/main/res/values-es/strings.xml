@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="share_target_label">Abrir con Atmo Island</string>
+    <string name="share_target_label">Abrir con Atmo Launcher</string>
     <string name="island_service_name">Cápsula de Atmo Island</string>
     <string name="island_accessibility_description">Muestra Atmo Island sobre las apps cuando está activada. No obtiene contenido de ventanas, textos, capturas, toques ni gestos. Solo recibe cambios de ventana para ocultarse en la pantalla de bloqueo o en apps a pantalla completa.</string>
     <string name="island_notification_listener_name">Notificaciones de Atmo Island</string>

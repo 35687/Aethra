@@ -1,9 +1,9 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="app_name" translatable="false">Atmo Island</string>
-    <string name="share_target_label">Set with Atmo Island</string>
+    <string name="app_name" translatable="false">Atmo Launcher</string>
+    <string name="share_target_label">Set with Atmo Launcher</string>
 
-    <string name="app_title" translatable="false">Atmo Island</string>
-    <string name="app_logo_desc">Atmo Island</string>
+    <string name="app_title" translatable="false">Atmo Launcher</string>
+    <string name="app_logo_desc">Atmo Launcher</string>
     <string name="status_instruction">Pick an effect and a photo to\nmake your own live wallpaper.</string>
     <string name="action_select_effect">Select Effect</string>
     <string name="action_change_effect">Change or Update Effect</string>
@@ -87,7 +87,7 @@
     <string name="effects_show_lock_screen">Show lock screen</string>
     <string name="effects_play_transition">Play transition</string>
     <string name="effects_show_home_screen">Show home screen</string>
-    <string name="main_app_title" translatable="false">Atmo Island · Wallpapers</string>
+    <string name="main_app_title" translatable="false">Atmo Launcher · Wallpapers</string>
     <string name="island_service_name">Atmo Island capsule</string>
     <string name="island_accessibility_description">Displays Atmo Island above apps while enabled. It does not retrieve window content, text, screenshots, clicks or gestures. It receives window-state changes only to hide on the lock screen or full-screen apps.</string>
     <string name="island_notification_listener_name">Atmo Island notifications</string>

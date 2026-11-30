@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "NOSAtmosphereEffect"
 include(":app")
- 
+include(":module-sdk")

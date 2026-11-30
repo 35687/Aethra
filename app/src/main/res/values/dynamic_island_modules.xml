@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="approved_module_certs" translatable="false">
+        <item>12178c6a653dd8e19c2414b0f4375270706820c14b0fc42bc5137c44d5416501</item>
+    </string-array>
+    <string name="perm_module_label">Dynamic Island module</string>
+    <string name="perm_module_desc">Identifies an add-on module from an approved developer. Modules can show cards in the island but cannot read notifications.</string>
+</resources>

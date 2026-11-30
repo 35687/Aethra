@@ -8,10 +8,10 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1] / 'output'
 ALLOWED_FILES = {
-    'Atmo-Island-S26.apk',
-    'Atmo-Island-S26.apk.sha256',
-    'Atmo-Island-Android12.apk',
-    'Atmo-Island-Android12.apk.sha256',
+    'Atmo-Launcher-S26.apk',
+    'Atmo-Launcher-S26.apk.sha256',
+    'Atmo-Launcher-Android12.apk',
+    'Atmo-Launcher-Android12.apk.sha256',
 }
 
 class DownloadHandler(BaseHTTPRequestHandler):

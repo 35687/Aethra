@@ -25,8 +25,8 @@ android {
     defaultConfig {
         applicationId = "com.personal.atmoisland"
         if (termuxBuild) ndk { abiFilters += "arm64-v8a" }
-        versionName = "7.4.9-island"
-        versionCode = 500753
+        versionName = "7.5.0-atmo-launcher"
+        versionCode = 500754
         buildConfigField("boolean", "VULKAN_INCLUDED", includeVulkan.toString())
     }
 
@@ -53,28 +53,28 @@ android {
             dimension = "apiLevel"
             minSdk = 31
             targetSdk = 33
-            versionCode = 200753
+            versionCode = 200754
         }
 
         create("v36") {
             dimension = "apiLevel"
             minSdk = 36
             targetSdk = 36
-            versionCode = 500753
+            versionCode = 500754
         }
 
         create("v35") {
             dimension = "apiLevel"
             minSdk = 35
             targetSdk = 36
-            versionCode = 400753
+            versionCode = 400754
         }
 
         create("v33") {
             dimension = "apiLevel"
             minSdk = 33
             targetSdk = 33
-            versionCode = 300753
+            versionCode = 300754
         }
 
         create("play") {
@@ -150,9 +150,17 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":module-sdk"))
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.palette.ktx)
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303")
+    testImplementation("androidx.test:core-ktx:1.6.1")
+    testImplementation("androidx.test.ext:junit:1.2.1")
+    testImplementation("org.robolectric:robolectric:4.17")
 
     "playImplementation"("com.google.android.gms:play-services-base:18.10.0")
     "playImplementation"("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
@@ -180,17 +188,17 @@ dependencies {
     "v31Implementation"("androidx.core:core-ktx:1.12.0")
     "v31Implementation"("androidx.lifecycle:lifecycle-service:2.6.2")
     "v31Implementation"("androidx.appcompat:appcompat:1.6.1")
-    "v31Implementation"("com.google.android.material:material:1.11.0")
+    "v31Implementation"("com.google.android.material:material:1.14.0")
 
     "v35Implementation"("androidx.core:core-ktx:1.15.0")
     "v35Implementation"("androidx.lifecycle:lifecycle-service:2.8.7")
     "v35Implementation"("androidx.appcompat:appcompat:1.7.0")
-    "v35Implementation"("com.google.android.material:material:1.12.0")
+    "v35Implementation"("com.google.android.material:material:1.14.0")
 
     "v33Implementation"("androidx.core:core-ktx:1.12.0")
     "v33Implementation"("androidx.lifecycle:lifecycle-service:2.6.2")
     "v33Implementation"("androidx.appcompat:appcompat:1.6.1")
-    "v33Implementation"("com.google.android.material:material:1.11.0")
+    "v33Implementation"("com.google.android.material:material:1.14.0")
 }
 // ========================================================================
 // CUSTOM VULKAN SHADER COMPILATION TASK
@@ -265,4 +273,15 @@ tasks.named("preBuild") {
 // Generate those fixtures with Termux shaderc; no native runtime is enabled.
 tasks.withType<Test>().configureEach {
     dependsOn("compileVulkanShaders")
+    // Robolectric's Android native runtime has no Linux/aarch64 build. Keep
+    // running all JVM-only tests in Termux and skip only these three
+    // Robolectric suites on ARM64 Linux; they remain enabled on supported hosts.
+    if (System.getProperty("os.name").lowercase().contains("linux") &&
+        System.getProperty("os.arch") == "aarch64") {
+        filter {
+            excludeTestsMatching("com.ajit.dynamicisland.core.IslandOrderTest")
+            excludeTestsMatching("com.ajit.dynamicisland.core.ai.CatchUpTest")
+            excludeTestsMatching("com.ajit.dynamicisland.core.modules.ModuleRegistryLoopTest")
+        }
+    }
 }
