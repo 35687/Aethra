@@ -10,7 +10,7 @@ La isla toma referencias de la presentación compacta/expandida y actividades co
 
 - El módulo Android ya tiene Kotlin, Jetpack Compose/Material 3, un lanzador `ProfilesActivity`, una pantalla de ajustes `MainActivity`, y una paleta `AtmoEngineTheme`.
 - Atmo Island usa un identificador independiente (`com.personal.atmoisland`) para instalarse junto a Atmo Glass S26.
-- El canal previsto, siguiendo la publicación anterior solicitada, es el repo público GitHub `35687/AtmoGlassS26` con APK en GitHub Releases; no se asume publicación en Play Store en esta fase.
+- El canal público es el repositorio GitHub `35687/Atmo-Launcher`, con APK firmadas y checksums en `assets/`; no se asume publicación en Play Store en esta fase.
 - El manifiesto elimina el permiso de Internet y no declara todavía un servicio de isla, superposición, Accesibilidad ni lector de notificaciones.
 - El nivel mínimo de los flavors existentes llega a API 33; este diseño propone llevar la compatibilidad mínima a Android 12/API 31, con configuración específica para el S26 Ultra.
 

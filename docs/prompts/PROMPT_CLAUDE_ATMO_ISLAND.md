@@ -1,6 +1,6 @@
 # Prompt para Claude: completar Atmo Island
 
-Trabajá sobre la rama `atmo-island-handoff` de `35687/AtmoGlassS26`. Antes de editar, leé `AGENTS.md` si existe, este prompt, `docs/superpowers/specs/2026-11-29-atmo-island-design.md`, el README y la implementación completa. La especificación de diseño es la fuente de requisitos y límites.
+Trabajá sobre la rama principal `main` de `35687/Atmo-Launcher`. Antes de editar, leé `AGENTS.md` si existe, este prompt, `docs/superpowers/specs/2026-11-29-atmo-island-design.md`, el README y la implementación completa. La especificación de diseño es la fuente de requisitos y límites.
 
 ## Objetivo
 

@@ -6,8 +6,8 @@ Atmo Launcher integra el código de **Dynamic Island Android v2.4.1** (MIT) con 
 
 Esta versión se distribuye en la rama `atmo-island-handoff` con el paquete independiente `com.personal.atmoisland`, así que se instala junto a Atmo Glass S26:
 
-- [Atmo Launcher para Galaxy S26 / Android 16+](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Launcher-S26.apk) · [SHA-256](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Launcher-S26.apk.sha256)
-- [Atmo Launcher para Android 12+](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Launcher-Android12.apk) · [SHA-256](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Launcher-Android12.apk.sha256)
+- [Atmo Launcher para Galaxy S26 / Android 16+](https://raw.githubusercontent.com/35687/Atmo-Launcher/refs/heads/main/assets/Atmo-Launcher-S26.apk) · [SHA-256](https://raw.githubusercontent.com/35687/Atmo-Launcher/refs/heads/main/assets/Atmo-Launcher-S26.apk.sha256)
+- [Atmo Launcher para Android 12+](https://raw.githubusercontent.com/35687/Atmo-Launcher/refs/heads/main/assets/Atmo-Launcher-Android12.apk) · [SHA-256](https://raw.githubusercontent.com/35687/Atmo-Launcher/refs/heads/main/assets/Atmo-Launcher-Android12.apk.sha256)
 
 La versión 7.5.2 abre directamente **Fondos** y comparte una barra de navegación persistente con **Isla**, **Módulos** y **Ajustes**. Corrige el anclaje de la cápsula durante las animaciones, evita reconstruir paneles sin cambios y actualiza el reloj sin reemplazar sus vistas. La isla también se puede ocultar al bloquear desde **Isla → Settings → Behaviour → Hide → Hide Dynamic Island on lock screen**.
 
