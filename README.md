@@ -2,6 +2,10 @@
 
 Una personalización comunitaria de Atmo Engine para Samsung Galaxy S26 Ultra, basada en NOSAtmosphereEffect y publicada bajo la licencia MIT del proyecto original.
 
+## Próximo rediseño: Atmo Island
+
+La propuesta y los límites técnicos/de privacidad están en la [especificación de Atmo Island](docs/superpowers/specs/2026-11-29-atmo-island-design.md). Para continuar la implementación con Claude, usá el [prompt de trabajo](docs/prompts/PROMPT_CLAUDE_ATMO_ISLAND.md). Estos documentos no afirman que la isla ya esté implementada.
+
 ## Descargar
 
 La APK firmada está en la carpeta `assets/` del repo. El enlace directo para la última versión es:
