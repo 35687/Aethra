@@ -115,3 +115,24 @@ shaped preview sized from the screen height, an effect strip instead of the two 
 control, the continue button pinned. `AtmoTopBar` and `AtmoSegmentedControl` are now thin Aethra implementations with
 the same signatures, so every editor screen picks them up. Fine tune keeps its three tabs; a live preview there was not
 added because the preview only reflects saved settings, which would mislead while editing.
+
+## ADR-014: Parallax layers as a mode of the Frosted pipeline (2026-11-30)
+
+Effect `PARALLAX` splits the photo into a background and a subject layer with the subject mask the engine already
+makes, and moves them against each other.
+
+- Reuse: `FrostedRenderer`, controller, state and service take a `layered` flag. It selects `shaders/parallax/parallax.frag`
+  (the Frosted shader with its `main` replaced, so the clock, glass clock and clock depth come for free), keeps the mask
+  always on, and adds a motion source. No new Vulkan host: `PARALLAX` is not in the Vulkan effect list, so it runs on
+  OpenGL ES, which stays the default anyway.
+- Layers: both layers sample the photo magnified by `1 + 2 * maxShift` so a shift never leaves the image. Far layer
+  depth -0.7, near layer +0.7. Behind the subject the far layer shows the blurred copy of the photo (radius 48) so no
+  ghost of the subject is left. Until a mask exists the whole photo moves as one layer.
+- Motion (`ParallaxMotion`): tilt from gravity (accelerometer fallback), relative to a rest pose that follows the
+  phone over about three seconds; optional slow drift; easing independent of frame rate. No permission is needed.
+- Battery: the sensor is registered only while the wallpaper is visible and only for Tilt or Both; frames are requested
+  only while the layers are still travelling (Tilt) or always (Drift, Both); a 30 or 60 fps cap is enforced on the GL
+  thread. The preview releases its renderer so the sensor does not stay registered.
+- Settings (Fine tune > Effect > Layers): movement mode, depth, smoothness, background shade, frame rate, reverse direction.
+- Verified: glslang compiles and links the shader with the Frosted vertex shader; unit tests cover the shader contract,
+  settings limits and the catalog. NOT verified on a device: motion direction, feel, and frame cost.

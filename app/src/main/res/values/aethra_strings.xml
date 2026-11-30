@@ -142,4 +142,25 @@
     <string name="aethra_lang_en">English</string>
     <string name="aethra_settings_language_note">Applies to Aethra only. On Android 12, a few editor screens keep following the system language.</string>
     <string name="aethra_editor_group">Wallpaper and clock</string>
+    <string name="effect_parallax_title">Parallax layers</string>
+    <string name="effect_parallax_transition">Layers that follow your tilt</string>
+    <string name="effect_parallax_description">The subject and the background split into layers that move against each other as you tilt the phone.</string>
+    <string name="service_parallax">Aethra Layers</string>
+    <string name="parallax_group">Layers</string>
+    <string name="parallax_mode">Movement</string>
+    <string name="parallax_mode_tilt">Tilt</string>
+    <string name="parallax_mode_drift">Drift</string>
+    <string name="parallax_mode_both">Both</string>
+    <string name="parallax_hint_tilt">The layers follow the way you tilt the phone. Nothing runs while it stays still.</string>
+    <string name="parallax_hint_drift">A slow loop moves the layers on its own, without the sensor. It runs whenever the wallpaper is on screen, which uses more battery.</string>
+    <string name="parallax_hint_both">The layers follow your tilt and keep a slow drift while the phone rests. Uses more battery than Tilt.</string>
+    <string name="parallax_no_sensor">This phone reports no tilt sensor, so only Drift will move the layers.</string>
+    <string name="parallax_strength">Depth</string>
+    <string name="parallax_smoothing">Smoothness</string>
+    <string name="parallax_shade">Background shade</string>
+    <string name="parallax_fps">Frame rate while moving</string>
+    <string name="parallax_fps_30">30 fps, saves battery</string>
+    <string name="parallax_fps_60">60 fps</string>
+    <string name="parallax_invert">Reverse direction</string>
+    <string name="parallax_invert_sub">Layers move the other way when you tilt.</string>
 </resources>

@@ -22,7 +22,12 @@ data class FrostedRenderState(
      * clock's depth effect consumes it here — this effect has no subject
      * isolation of its own.
      */
-    val hasSubject: Boolean = false
+    val hasSubject: Boolean = false,
+    /** Settings of the layered (parallax) variant; ignored by the plain Frosted effect. */
+    val parallax: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings =
+        com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings(),
+    /** True while the wallpaper is on screen; the layered variant reads the tilt sensor only then. */
+    val motionActive: Boolean = false
 ) {
     fun sanitized(): FrostedRenderState {
         return copy(
@@ -37,7 +42,8 @@ data class FrostedRenderState(
                 .toFloat(),
             drawerBlur = drawerBlur.finiteOr(0f).coerceIn(0f, 1f),
             clock = clock.sanitized(),
-            hasSubject = hasSubject && clock.needsSubjectMask()
+            hasSubject = hasSubject && clock.needsSubjectMask(),
+            parallax = parallax.sanitized()
         )
     }
 

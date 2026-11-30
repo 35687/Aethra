@@ -33,7 +33,8 @@ class EffectCatalogTest {
                 "VHS",
                 "VHS_REVERSE",
                 "ZOOM",
-                "ZOOM_REVERSE"
+                "ZOOM_REVERSE",
+                "PARALLAX"
             ),
             EffectCatalog.items.map(EffectItem::id)
         )
@@ -64,10 +65,12 @@ class EffectCatalogTest {
         val families = EffectCatalog.families()
 
         assertEquals(
-            listOf("ATMOSPHERE", "GLASS", "COLOR_FILL", "CANVAS_SKETCH", "FROSTED", "HALFTONE", "VHS", "ZOOM"),
+            listOf("ATMOSPHERE", "GLASS", "COLOR_FILL", "CANVAS_SKETCH", "FROSTED", "HALFTONE", "VHS", "ZOOM", "PARALLAX"),
             families.map(EffectFamily::key)
         )
-        families.forEach { family ->
+        // Parallax layers has no transition, so it is offered in one direction only.
+        assertEquals(null, families.single { it.key == "PARALLAX" }.reverse)
+        families.filter { it.key != "PARALLAX" }.forEach { family ->
             assertFalse(EffectCatalog.isReverse(family.forward.id))
             assertTrue(EffectCatalog.isReverse(family.reverse!!.id))
             assertSame(family.reverse, family.pick(reversed = true))
@@ -136,7 +139,8 @@ class EffectCatalogTest {
             "COLOR_FILL_REVERSE",
             "CANVAS_SKETCH_REVERSE",
             "VHS_REVERSE",
-            "ZOOM"
+            "ZOOM",
+            "PARALLAX"
         )
 
         EffectCatalog.items.forEach { effect ->

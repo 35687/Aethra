@@ -142,7 +142,11 @@ data class AdvancedConfig(
     val halftoneBackgroundOnly: Boolean,
     val subjectSegmentationEnabled: Boolean,
     val scrollEnabled: Boolean,
-    val rendererPreference: GraphicsBackendPreference
+    val rendererPreference: GraphicsBackendPreference,
+    /** The Parallax layers effect: its settings are shown only when this is true. */
+    val showParallax: Boolean = false,
+    val parallaxHasTilt: Boolean = true,
+    val parallax: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings = com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings()
 )
 
 data class AdvancedResult(
@@ -178,7 +182,8 @@ data class AdvancedResult(
     val subjectSegmentationEnabled: Boolean,
     val rotationIndex: Int,
     val scrollEnabled: Boolean,
-    val rendererPreference: GraphicsBackendPreference
+    val rendererPreference: GraphicsBackendPreference,
+    val parallax: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings = com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings()
 )
 
 private enum class FineTuneTab(@StringRes val label: Int) {
@@ -207,6 +212,7 @@ fun FineTuneScreen(
     var switchDelay by remember { mutableStateOf(config.switchDelayMs.toString()) }
     var dimness by remember { mutableFloatStateOf(config.dimness) }
     var blurStrength by remember { mutableFloatStateOf(config.blurStrength) }
+    var parallax by remember { mutableStateOf(config.parallax) }
     var rotationIndex by remember { mutableIntStateOf(config.initialRotationIndex) }
     var dotSize by remember { mutableFloatStateOf(config.dotSize) }
     var grayscale by remember { mutableStateOf(config.grayscale) }
@@ -342,7 +348,8 @@ fun FineTuneScreen(
         subjectSegmentationEnabled = subjectSegmentationEnabled,
         rotationIndex = rotationIndex,
         scrollEnabled = scrollEnabled,
-        rendererPreference = rendererPreference
+        rendererPreference = rendererPreference,
+        parallax = parallax
     )
 
     Scaffold(
@@ -464,7 +471,9 @@ fun FineTuneScreen(
                         noiseScale = noiseScale,
                         onNoiseScaleChange = { noiseScale = it },
                         noiseStrength = noiseStrength,
-                        onNoiseStrengthChange = { noiseStrength = it }
+                        onNoiseStrengthChange = { noiseStrength = it },
+                        parallax = parallax,
+                        onParallaxChange = { parallax = it }
                     )
                     FineTuneTab.Timing -> TimingSettings(
                         activeEffectTitle = config.activeEffectTitle,
@@ -571,7 +580,9 @@ private fun EffectSettings(
     noiseScale: String,
     onNoiseScaleChange: (String) -> Unit,
     noiseStrength: String,
-    onNoiseStrengthChange: (String) -> Unit
+    onNoiseStrengthChange: (String) -> Unit,
+    parallax: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings,
+    onParallaxChange: (com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings) -> Unit
 ) {
     val playServicesModel = subjectModelDelivery == SubjectModelDelivery.GOOGLE_PLAY_SERVICES
     // Null while the first check runs, so nothing claims a download is needed before we know.
@@ -579,7 +590,7 @@ private fun EffectSettings(
         subjectModelReady || subjectModelState.phase == SubjectModelPhase.CHECKING
     ) null else stringResource(R.string.model_required)
     val needsSubjectModel = config.showGlass || config.showAtmosphereGlassToggle ||
-        config.showHalftone || config.showCanvasSketch ||
+        config.showHalftone || config.showCanvasSketch || config.showParallax ||
         (config.showClockToggle && !config.isPlaylistMode) ||
         (config.showClockToggle && config.isPlaylistMode && clockEnabled && clockDepthEnabled)
     SettingsScroll {
@@ -616,6 +627,10 @@ private fun EffectSettings(
                     }
                 }
             }
+        }
+
+        if (config.showParallax) {
+            ParallaxSettingsGroup(config, parallax, onParallaxChange)
         }
 
         if (
@@ -1621,4 +1636,84 @@ private fun wakeStyleName(style: WakeTransitionStyle): Int = when (style) {
     WakeTransitionStyle.BUBBLES -> R.string.wake_bubbles
     WakeTransitionStyle.SCALE -> R.string.wake_scale
     WakeTransitionStyle.RANDOM -> R.string.wake_random
+}
+
+/** Controls of the Parallax layers effect: how the layers move, how far, and what it costs in battery. */
+@Composable
+private fun ParallaxSettingsGroup(
+    config: AdvancedConfig,
+    parallax: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings,
+    onChange: (com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings) -> Unit
+) {
+    val modes = com.app.nosatmosphereeffect.renderer.parallax.ParallaxMode.entries
+    SettingsGroup(stringResource(R.string.parallax_group)) {
+        Text(stringResource(R.string.parallax_mode), style = MaterialTheme.typography.titleMedium, modifier = GroupTextInset)
+        Spacer(Modifier.height(8.dp))
+        AtmoSegmentedControl(
+            options = listOf(
+                stringResource(R.string.parallax_mode_tilt),
+                stringResource(R.string.parallax_mode_drift),
+                stringResource(R.string.parallax_mode_both)
+            ),
+            selectedIndex = modes.indexOf(parallax.mode).coerceAtLeast(0),
+            onSelected = { onChange(parallax.copy(mode = modes[it])) }
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(
+                when {
+                    !config.parallaxHasTilt && parallax.mode != com.app.nosatmosphereeffect.renderer.parallax.ParallaxMode.DRIFT ->
+                        R.string.parallax_no_sensor
+                    parallax.mode == com.app.nosatmosphereeffect.renderer.parallax.ParallaxMode.TILT -> R.string.parallax_hint_tilt
+                    parallax.mode == com.app.nosatmosphereeffect.renderer.parallax.ParallaxMode.DRIFT -> R.string.parallax_hint_drift
+                    else -> R.string.parallax_hint_both
+                }
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = GroupTextInset
+        )
+        Spacer(Modifier.height(12.dp))
+        LabeledSlider(
+            label = stringResource(R.string.parallax_strength),
+            value = parallax.strength,
+            onValueChange = { onChange(parallax.copy(strength = it)) },
+            valueRange = 0f..1f,
+            step = 0.05f,
+            valueText = { "${(it * 100).toInt()}%" }
+        )
+        Spacer(Modifier.height(12.dp))
+        LabeledSlider(
+            label = stringResource(R.string.parallax_smoothing),
+            value = parallax.smoothing,
+            onValueChange = { onChange(parallax.copy(smoothing = it)) },
+            valueRange = 0f..1f,
+            step = 0.05f,
+            valueText = { "${(it * 100).toInt()}%" }
+        )
+        Spacer(Modifier.height(12.dp))
+        LabeledSlider(
+            label = stringResource(R.string.parallax_shade),
+            value = parallax.depthShade,
+            onValueChange = { onChange(parallax.copy(depthShade = it)) },
+            valueRange = 0f..1f,
+            step = 0.05f,
+            valueText = { "${(it * 100).toInt()}%" }
+        )
+        Spacer(Modifier.height(12.dp))
+        SettingSwitchRow(
+            title = stringResource(R.string.parallax_invert),
+            subtitle = stringResource(R.string.parallax_invert_sub),
+            checked = parallax.invert,
+            onCheckedChange = { onChange(parallax.copy(invert = it)) }
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.parallax_fps), style = MaterialTheme.typography.titleMedium, modifier = GroupTextInset)
+        Spacer(Modifier.height(8.dp))
+        AtmoSegmentedControl(
+            options = listOf(stringResource(R.string.parallax_fps_30), stringResource(R.string.parallax_fps_60)),
+            selectedIndex = if (parallax.maxFps <= 30) 0 else 1,
+            onSelected = { onChange(parallax.copy(maxFps = if (it == 0) 30 else 60)) }
+        )
+    }
 }

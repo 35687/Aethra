@@ -13,6 +13,7 @@ import com.app.nosatmosphereeffect.service.ColorFillReverseService
 import com.app.nosatmosphereeffect.service.ColorFillService
 import com.app.nosatmosphereeffect.service.FrostedReverseService
 import com.app.nosatmosphereeffect.service.FrostedService
+import com.app.nosatmosphereeffect.service.ParallaxService
 import com.app.nosatmosphereeffect.service.GlassReverseService
 import com.app.nosatmosphereeffect.service.GlassService
 import com.app.nosatmosphereeffect.service.HalftoneReverseService
@@ -45,7 +46,8 @@ internal object WallpaperEffectServices {
         "VHS" to VhsService::class.java,
         "VHS_REVERSE" to VhsReverseService::class.java,
         "ZOOM" to ZoomService::class.java,
-        "ZOOM_REVERSE" to ZoomReverseService::class.java
+        "ZOOM_REVERSE" to ZoomReverseService::class.java,
+        "PARALLAX" to ParallaxService::class.java
     )
 
     private val effectIdByServiceName = serviceByEffectId.entries.associate { (id, service) ->

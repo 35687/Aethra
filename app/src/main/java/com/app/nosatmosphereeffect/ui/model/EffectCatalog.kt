@@ -34,7 +34,8 @@ object EffectCatalog {
         "COLOR_FILL_REVERSE",
         "CANVAS_SKETCH_REVERSE",
         "VHS_REVERSE",
-        "ZOOM"
+        "ZOOM",
+        "PARALLAX"
     )
 
     val items = listOf(
@@ -135,6 +136,12 @@ object EffectCatalog {
             R.string.effect_zoom_reverse_title,
             R.string.effect_zoom_reverse_transition,
             R.string.effect_zoom_reverse_description
+        ),
+        EffectItem(
+            "PARALLAX",
+            R.string.effect_parallax_title,
+            R.string.effect_parallax_transition,
+            R.string.effect_parallax_description
         )
     )
 
@@ -160,6 +167,7 @@ object EffectCatalog {
         id?.contains("COLOR_FILL") == true -> 0f
         id?.contains("CANVAS_SKETCH") == true -> 0f
         id?.contains("GLASS") == true -> 0f
+        id?.contains("PARALLAX") == true -> 0f
         else -> 0.2f
     }
 
@@ -189,6 +197,7 @@ object EffectCatalog {
         id.contains("COLOR_FILL") -> "COLOR_FILL"
         id.contains("CANVAS_SKETCH") -> "CANVAS_SKETCH"
         id.contains("GLASS") -> "GLASS"
+        id.contains("PARALLAX") -> "PARALLAX"
         else -> "ATMOSPHERE"
     }
 }

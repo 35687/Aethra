@@ -122,7 +122,8 @@ object ClockScreenPolicy {
         "CANVAS_SKETCH", "CANVAS_SKETCH_REVERSE",
         "HALFTONE", "HALFTONE_REVERSE",
         "VHS", "VHS_REVERSE",
-        "ZOOM", "ZOOM_REVERSE" -> ClockSharpSide.BOTH
+        "ZOOM", "ZOOM_REVERSE",
+        "PARALLAX" -> ClockSharpSide.BOTH
         "ATMOSPHERE_REVERSE",
         "GLASS_REVERSE",
         "FROSTED_REVERSE" -> ClockSharpSide.HOME

@@ -142,4 +142,25 @@
     <string name="aethra_lang_en">English</string>
     <string name="aethra_settings_language_note">Se aplica solo a Aethra. En Android 12, algunas pantallas del editor siguen el idioma del sistema.</string>
     <string name="aethra_editor_group">Fondo y reloj</string>
+    <string name="effect_parallax_title">Capas con paralaje</string>
+    <string name="effect_parallax_transition">Capas que siguen tu inclinación</string>
+    <string name="effect_parallax_description">El sujeto y el fondo se separan en capas que se mueven en sentido contrario al inclinar el teléfono.</string>
+    <string name="service_parallax">Aethra Capas</string>
+    <string name="parallax_group">Capas</string>
+    <string name="parallax_mode">Movimiento</string>
+    <string name="parallax_mode_tilt">Inclinación</string>
+    <string name="parallax_mode_drift">Deriva</string>
+    <string name="parallax_mode_both">Ambos</string>
+    <string name="parallax_hint_tilt">Las capas siguen la inclinación del teléfono. No consume nada mientras está quieto.</string>
+    <string name="parallax_hint_drift">Un lento bucle mueve las capas por sí solo, sin el sensor. Funciona siempre que el fondo está en pantalla, así que gasta más batería.</string>
+    <string name="parallax_hint_both">Las capas siguen tu inclinación y mantienen una deriva lenta mientras el teléfono descansa. Gasta más batería que Inclinación.</string>
+    <string name="parallax_no_sensor">Este teléfono no informa de un sensor de inclinación, así que solo la Deriva moverá las capas.</string>
+    <string name="parallax_strength">Profundidad</string>
+    <string name="parallax_smoothing">Suavidad</string>
+    <string name="parallax_shade">Sombra del fondo</string>
+    <string name="parallax_fps">Fotogramas al moverse</string>
+    <string name="parallax_fps_30">30 fps, ahorra batería</string>
+    <string name="parallax_fps_60">60 fps</string>
+    <string name="parallax_invert">Invertir dirección</string>
+    <string name="parallax_invert_sub">Las capas se mueven al revés al inclinar.</string>
 </resources>

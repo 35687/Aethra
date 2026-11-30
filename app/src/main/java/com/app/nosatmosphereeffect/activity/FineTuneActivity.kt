@@ -68,12 +68,13 @@ class FineTuneActivity : ComponentActivity() {
         val isGlass = activeEffect.contains("GLASS")
         val isVhs = activeEffect.contains("VHS")
         val isZoom = activeEffect.contains("ZOOM")
+        val isParallax = activeEffect == "PARALLAX"
         val isAtmosphere = AtmosphereGlassPolicy.supportsEffect(activeEffect)
         // Every effect composites the clock now, on both backends, so this is
         // no longer an Atmosphere-only question.
         val supportsClock = AtmosphereClockPolicy.supportsEffect(activeEffect)
         // VHS draws its own tape grain and Zoom has none, so the film-grain switch would do nothing there.
-        val showNoiseSwitch = !isHalftone && !isColorFill && !isCanvasSketch && !isGlass && !isVhs && !isZoom
+        val showNoiseSwitch = !isHalftone && !isColorFill && !isCanvasSketch && !isGlass && !isVhs && !isZoom && !isParallax
         val showBlob = activeEffect == "ATMOSPHERE" || activeEffect == "ATMOSPHERE_REVERSE"
         // Every clock effect needs the subject for the clock's depth, Colour Fill and Frosted included.
         val usesSubjectModel = isCanvasSketch || isGlass || isHalftone || isAtmosphere ||
@@ -170,7 +171,13 @@ class FineTuneActivity : ComponentActivity() {
             subjectSegmentationEnabled =
                 prefs.readBoolean(CanvasSubjectSettings.ENABLED_KEY, false),
             scrollEnabled = WallpaperFitHelper.isScrollEnabled(this),
-            rendererPreference = GraphicsBackendPreferences.read(this)
+            rendererPreference = GraphicsBackendPreferences.read(this),
+            showParallax = isParallax,
+            parallaxHasTilt = (getSystemService(SENSOR_SERVICE) as? android.hardware.SensorManager)?.let {
+                it.getDefaultSensor(android.hardware.Sensor.TYPE_GRAVITY) != null ||
+                    it.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER) != null
+            } ?: false,
+            parallax = com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.read(prefs)
         )
 
         val initialSubjectModelState = SubjectModelState(
@@ -285,6 +292,12 @@ class FineTuneActivity : ComponentActivity() {
             putLong("anim_duration", duration)
             putFloat("dim_level", result.dimness)
             putFloat("frosted_blur_radius", result.blurStrength)
+            putFloat(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_STRENGTH, result.parallax.strength)
+            putInt(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_MODE, result.parallax.mode.id)
+            putFloat(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_SMOOTHING, result.parallax.smoothing)
+            putInt(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_MAX_FPS, result.parallax.maxFps)
+            putFloat(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_DEPTH_SHADE, result.parallax.depthShade)
+            putBoolean(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_INVERT, result.parallax.invert)
             putBoolean("enable_noise", result.enableNoise)
             putFloat("noise_scale", noiseScale)
             putFloat("noise_strength", noiseStrength)
@@ -362,6 +375,12 @@ class FineTuneActivity : ComponentActivity() {
             remove("anim_duration")
             remove("dim_level")
             remove("frosted_blur_radius")
+            remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_STRENGTH)
+            remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_MODE)
+            remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_SMOOTHING)
+            remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_MAX_FPS)
+            remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_DEPTH_SHADE)
+            remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_INVERT)
             remove("enable_noise")
             remove("noise_scale")
             remove("noise_strength")

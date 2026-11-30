@@ -34,6 +34,8 @@ import com.app.nosatmosphereeffect.renderer.colorfill.ColorFillRenderState
 import com.app.nosatmosphereeffect.renderer.colorfill.ColorFillRenderer
 import com.app.nosatmosphereeffect.renderer.frosted.FrostedRenderState
 import com.app.nosatmosphereeffect.renderer.frosted.FrostedRenderer
+import com.app.nosatmosphereeffect.renderer.parallax.ParallaxMode
+import com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings
 import com.app.nosatmosphereeffect.renderer.glass.GlassRenderState
 import com.app.nosatmosphereeffect.renderer.glass.GlassRenderer
 import com.app.nosatmosphereeffect.renderer.halftone.HalftoneProgressPolicy
@@ -508,6 +510,22 @@ class EffectPreviewService(
                 )
             }
 
+            "PARALLAX" -> EffectPreviewRenderState.Frosted(
+                FrostedRenderState(
+                    dimLevel = previewFloat(prefs, "dim_level", 0f),
+                    blurRadius = 48f,
+                    clock = previewClockState(prefs, lockedProgress = 0f, unlockedProgress = 0f),
+                    parallax = ParallaxSettings(
+                        strength = previewFloat(prefs, ParallaxSettings.KEY_STRENGTH, 0.6f),
+                        mode = ParallaxMode.fromId(previewInt(prefs, ParallaxSettings.KEY_MODE, ParallaxMode.TILT.id)),
+                        smoothing = previewFloat(prefs, ParallaxSettings.KEY_SMOOTHING, 0.6f),
+                        maxFps = previewInt(prefs, ParallaxSettings.KEY_MAX_FPS, 60),
+                        depthShade = previewFloat(prefs, ParallaxSettings.KEY_DEPTH_SHADE, 0.25f),
+                        invert = previewBoolean(prefs, ParallaxSettings.KEY_INVERT, false)
+                    )
+                ).sanitized()
+            )
+
             "FROSTED", "FROSTED_REVERSE" -> EffectPreviewRenderState.Frosted(
                 FrostedRenderState(
                     dimLevel = previewFloat(prefs, "dim_level", 0.2f),
@@ -720,7 +738,7 @@ class EffectPreviewService(
                 }
             }
             is EffectPreviewRenderState.Frosted ->
-                FrostedRenderer(appContext, sourceProvider)
+                FrostedRenderer(appContext, sourceProvider, layered = effectId == "PARALLAX")
             is EffectPreviewRenderState.Glass ->
                 GlassRenderer(appContext, sourceProvider)
             is EffectPreviewRenderState.Halftone -> HalftoneRenderer(
@@ -852,6 +870,7 @@ class EffectPreviewService(
                 renderer.blurRadius = value.blurRadius
                 renderer.applyClockState(value.clock)
                 renderer.setDrawerBlurred(value.drawerBlur > 0.5f)
+                renderer.applyParallax(value.parallax)
             }
             renderer is GlassRenderer &&
                 state is EffectPreviewRenderState.Glass -> {
@@ -984,6 +1003,8 @@ class EffectPreviewService(
             }
         }
         when (renderer) {
+            // Frosted (and its layered variant) must be released too, or its tilt sensor would stay registered.
+            is FrostedRenderer -> renderer.release()
             is AtmosphereRenderer -> renderer.release()
             is AtmosphereReverseRenderer -> renderer.release()
             is CanvasSketchRenderer -> renderer.release()
