@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.app.nosatmosphereeffect.R
 
 @Composable
@@ -206,7 +208,7 @@ fun AethraSwitch(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifi
     }
 }
 
-data class AethraNavItem(val label: String, val icon: ImageVector)
+data class AethraNavItem(val label: String, val icon: ImageVector, val badge: String? = null)
 
 /**
  * Bottom navigation. A thin line of light sits above the selected item; unselected items are quiet.
@@ -230,7 +232,16 @@ fun AethraNavBar(items: List<AethraNavItem>, selected: Int, onSelect: (Int) -> U
                 ) {
                     Box(Modifier.padding(top = 0.dp).width(line).height(2.dp).clip(AethraShapes.pill).background(Brush.horizontalGradient(listOf(c.accent, c.accentSecondary))))
                     Spacer(Modifier.height(9.dp))
-                    AethraIcon(item.icon, tint, size = 24.dp)
+                    Box {
+                        AethraIcon(item.icon, tint, size = 24.dp)
+                        if (item.badge != null) {
+                            Box(
+                                Modifier.align(Alignment.TopEnd).padding(start = 14.dp).offset(x = 8.dp, y = (-4).dp)
+                                    .clip(AethraShapes.pill).background(c.warning).padding(horizontal = 5.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { AethraText(item.badge, style = Aethra.type.caption.copy(fontSize = 10.sp, lineHeight = 13.sp), color = c.background, maxLines = 1) }
+                        }
+                    }
                     Spacer(Modifier.height(3.dp))
                     AethraText(item.label, style = Aethra.type.caption, color = tint, maxLines = 1)
                 }

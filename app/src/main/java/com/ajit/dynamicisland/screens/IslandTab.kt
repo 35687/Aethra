@@ -27,6 +27,8 @@ class IslandTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
     private val prefs = Prefs(a)
     private val page = hig.page("Island")
     override val root: View get() = page.root
+    /** Called with the unread Inbox count whenever the tab learns it; the host shows it as a badge. */
+    var onUnread: ((Int) -> Unit)? = null
     private val preview = IslandPreview(a)
     private val dynamic = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
 
@@ -92,7 +94,7 @@ class IslandTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
                 if (items.isEmpty()) s.add(hig.row("No unread notifications", leading = hig.tile(R.drawable.ic_inbox, Hig.Tile.BLUE)))
                 items.forEach { e -> s.add(entryRow(e)) }
                 if (unread > items.size) s.add(hig.action("Show all $unread unread") { a.startActivity(Intent(a, InboxActivity::class.java)) })
-                (a as? com.ajit.dynamicisland.MainActivity)?.setIslandBadge(unread)
+                onUnread?.invoke(unread)
             }
         }.start()
     }

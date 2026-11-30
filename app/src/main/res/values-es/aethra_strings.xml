@@ -81,4 +81,7 @@
     <string name="aethra_settings_version">Versión</string>
     <string name="aethra_settings_package">Paquete</string>
     <string name="aethra_settings_license">Código abierto. Aethra se basa en Dynamic Island Android v2.4.1 (MIT) y en el motor de fondos de NOSAtmosphereEffect. Los avisos completos están en THIRD_PARTY_NOTICES.md.</string>
+    <string name="aethra_island_tab_overview">Resumen</string>
+    <string name="aethra_island_tab_modules">Módulos</string>
+    <string name="aethra_island_tab_config">Ajustes</string>
 </resources>

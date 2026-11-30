@@ -1,18 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <color name="hig_bg">#000000</color>
-    <color name="hig_card">#1C1C1E</color>
-    <color name="hig_label">#FFFFFF</color>
-    <color name="hig_secondary">#98989F</color>
-    <color name="hig_separator">#38383A</color>
-    <color name="hig_fill">#2C2C2E</color>
-    <color name="hig_bar">#F01C1C1E</color>
-    <color name="hig_blue">#409CFF</color>
-    <color name="hig_blue_fill">#0A84FF</color>
-    <color name="hig_green">#30D158</color>
-    <color name="hig_green_fill">#30D158</color>
-    <color name="hig_red">#FF6961</color>
-    <color name="hig_orange">#FFB340</color>
-    <color name="hig_orange_fill">#FF9F0A</color>
-    <color name="hig_gray_fill">#8E8E93</color>
+    <!-- Legacy names (hig_*) kept for existing references; values are the Aethra palette. -->
+    <color name="hig_bg">#0B0D10</color>
+    <color name="hig_card">#151922</color>
+    <color name="hig_label">#F4F7FB</color>
+    <color name="hig_secondary">#A8B0C0</color>
+    <color name="hig_separator">#1AFFFFFF</color>
+    <color name="hig_fill">#1D2330</color>
+    <color name="hig_bar">#F50B0D10</color>
+    <color name="hig_blue">#8DB8FF</color>
+    <color name="hig_blue_fill">#8DB8FF</color>
+    <color name="hig_green">#7FD6A6</color>
+    <color name="hig_green_fill">#7FD6A6</color>
+    <color name="hig_red">#FF8F8F</color>
+    <color name="hig_orange">#F2C46D</color>
+    <color name="hig_orange_fill">#F2C46D</color>
+    <color name="hig_gray_fill">#7C8598</color>
 </resources>

@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.Island" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/hig_blue_fill</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorOnPrimary">@color/aethra_on_accent</item>
         <item name="colorAccent">@color/hig_blue_fill</item>
         <item name="android:colorBackground">@color/hig_bg</item>
         <item name="android:windowBackground">@color/hig_bg</item>

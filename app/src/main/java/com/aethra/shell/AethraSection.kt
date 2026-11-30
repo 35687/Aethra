@@ -11,12 +11,25 @@ enum class AethraSection(val id: Int) {
 
         fun fromId(id: Int): AethraSection = entries.firstOrNull { it.id == id } ?: HOME
 
-        /** Maps the legacy Atmo tab indices (wallpapers, island, modules, settings) used by existing intents. */
+        /** Maps the legacy Atmo tab indices (wallpapers, island, modules, island settings) used by existing intents. */
         fun fromLegacyTab(tab: Int): AethraSection = when (tab) {
             AppNavigation.TAB_WALLPAPERS -> WALLPAPERS
-            AppNavigation.TAB_ISLAND, AppNavigation.TAB_MODULES -> ISLAND
-            AppNavigation.TAB_SETTINGS -> SETTINGS
+            AppNavigation.TAB_ISLAND, AppNavigation.TAB_MODULES, AppNavigation.TAB_SETTINGS -> ISLAND
             else -> HOME
         }
+
+        /** Sub page of the Island section for a legacy tab index; Overview unless Modules or Configuration were asked for. */
+        fun islandPageForLegacyTab(tab: Int): IslandPage = when (tab) {
+            AppNavigation.TAB_MODULES -> IslandPage.MODULES
+            AppNavigation.TAB_SETTINGS -> IslandPage.CONFIGURATION
+            else -> IslandPage.OVERVIEW
+        }
     }
+}
+
+/** Pages inside the Island section. They host the island screens that used to live in separate tabs. */
+enum class IslandPage(val id: Int) {
+    OVERVIEW(0), MODULES(1), CONFIGURATION(2);
+
+    companion object { fun fromId(id: Int) = entries.firstOrNull { it.id == id } ?: OVERVIEW }
 }

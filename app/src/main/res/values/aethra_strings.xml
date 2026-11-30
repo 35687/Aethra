@@ -81,4 +81,7 @@
     <string name="aethra_settings_version">Version</string>
     <string name="aethra_settings_package">Package</string>
     <string name="aethra_settings_license">Open source. Aethra builds on Dynamic Island Android v2.4.1 (MIT) and the NOSAtmosphereEffect wallpaper engine. Full notices are in THIRD_PARTY_NOTICES.md.</string>
+    <string name="aethra_island_tab_overview">Overview</string>
+    <string name="aethra_island_tab_modules">Modules</string>
+    <string name="aethra_island_tab_config">Settings</string>
 </resources>

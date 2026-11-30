@@ -1,13 +1,14 @@
 package com.aethra.shell
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -22,11 +23,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import com.aethra.data.WallpaperRepo
 import com.aethra.data.WallpaperState
 import com.aethra.design.*
+import com.ajit.dynamicisland.MainActivity as LegacyIslandMain
+import com.ajit.dynamicisland.OnboardingActivity
+import com.ajit.dynamicisland.core.Prefs
+import com.ajit.dynamicisland.core.modules.ModuleRegistry
 import com.ajit.dynamicisland.screens.Setup
 import com.app.nosatmosphereeffect.R
 import kotlinx.coroutines.Dispatchers
@@ -34,11 +40,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Aethra host: one Compose activity with five sections. Existing activities (editor, profiles, island pages)
- * stay reachable and keep their intents; this shell only replaces the entry point and navigation.
+ * Aethra host: one Compose activity with five sections. The island screens live inside the Island section;
+ * detail screens (editor, gallery, island sub pages, inbox) are still separate activities and keep their intents.
  */
-class AethraActivity : ComponentActivity() {
+class AethraActivity : AppCompatActivity() {
     private var section by mutableStateOf(AethraSection.HOME)
+    private var islandPage by mutableStateOf(IslandPage.OVERVIEW)
+    private var focusPkg by mutableStateOf<String?>(null)
+    private var islandBadge by mutableStateOf<String?>(null)
     private var resumeTick by mutableIntStateOf(0)
     private var wallpaper by mutableStateOf(WallpaperState.Empty)
     private var mode by mutableStateOf(AethraThemeMode.DARK)
@@ -48,31 +57,48 @@ class AethraActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         mode = AethraPrefs.themeMode(this)
         adaptiveAccent = AethraPrefs.adaptiveAccent(this)
-        section = savedInstanceState?.getInt(STATE_SECTION)?.let(AethraSection::fromId) ?: sectionFrom(intent)
+        // First run: existing users who already granted everything skip onboarding.
+        if (!OnboardingActivity.done(this)) {
+            if (Setup.ready(this)) Prefs(this).set(OnboardingActivity.PREF_DONE, true)
+            else startActivity(Intent(this, OnboardingActivity::class.java))
+        }
+        ModuleRegistry.start(this)
+        if (savedInstanceState != null) {
+            section = AethraSection.fromId(savedInstanceState.getInt(STATE_SECTION))
+            islandPage = IslandPage.fromId(savedInstanceState.getInt(STATE_PAGE))
+        } else apply(intent)
         setContent { AethraApp() }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        section = sectionFrom(intent)
+        apply(intent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_SECTION, section.id)
+        outState.putInt(STATE_PAGE, islandPage.id)
     }
 
     override fun onResume() {
         super.onResume()
+        // Pick up modules installed, removed or changed while we were away (publishes only real changes).
+        ModuleRegistry.rescan()
         resumeTick++
-        lifecycleScope.launch { wallpaper = withContext(Dispatchers.IO) { WallpaperRepo.load(applicationContext) } }
+        lifecycleScope.launch {
+            val loaded = withContext(Dispatchers.IO) { WallpaperRepo.load(applicationContext) }
+            wallpaper = loaded
+            AethraPrefs.setAccentSeed(this@AethraActivity, loaded.seed?.toArgb() ?: 0)
+        }
     }
 
-    private fun sectionFrom(i: Intent?): AethraSection = when {
-        i == null -> AethraSection.HOME
-        i.hasExtra(AethraSection.EXTRA_SECTION) -> AethraSection.fromId(i.getIntExtra(AethraSection.EXTRA_SECTION, 0))
-        else -> AethraSection.HOME
+    private fun apply(i: Intent?) {
+        if (i == null) return
+        if (i.hasExtra(AethraSection.EXTRA_SECTION)) section = AethraSection.fromId(i.getIntExtra(AethraSection.EXTRA_SECTION, 0))
+        if (i.hasExtra(EXTRA_ISLAND_PAGE)) islandPage = IslandPage.fromId(i.getIntExtra(EXTRA_ISLAND_PAGE, 0))
+        i.getStringExtra(LegacyIslandMain.EXTRA_MODULE)?.let { focusPkg = it }
     }
 
     @Composable
@@ -88,7 +114,7 @@ class AethraActivity : ComponentActivity() {
             val items = listOf(
                 AethraNavItem(stringResource(R.string.aethra_nav_home), AethraIcons.Home),
                 AethraNavItem(stringResource(R.string.aethra_nav_wallpapers), AethraIcons.Wallpapers),
-                AethraNavItem(stringResource(R.string.aethra_nav_island), AethraIcons.Island),
+                AethraNavItem(stringResource(R.string.aethra_nav_island), AethraIcons.Island, islandBadge),
                 AethraNavItem(stringResource(R.string.aethra_nav_customize), AethraIcons.Customize),
                 AethraNavItem(stringResource(R.string.aethra_nav_settings), AethraIcons.Settings),
             )
@@ -96,9 +122,13 @@ class AethraActivity : ComponentActivity() {
                 Box(Modifier.weight(1f)) {
                     Crossfade(section, animationSpec = tween(AethraMotion.MEDIUM), label = "section") { s ->
                         when (s) {
-                            AethraSection.HOME -> HomeScreen(this@AethraActivity, wallpaper, remember(resumeTick) { Setup.ready(this@AethraActivity) }) { section = it }
+                            AethraSection.HOME -> HomeScreen(this@AethraActivity, wallpaper, remember(resumeTick) { Setup.ready(this@AethraActivity) }) { sec, page -> section = sec; islandPage = page }
                             AethraSection.WALLPAPERS -> WallpapersScreen(this@AethraActivity, wallpaper)
-                            AethraSection.ISLAND -> IslandScreen(this@AethraActivity, resumeTick)
+                            AethraSection.ISLAND -> IslandSection(
+                                this@AethraActivity, islandPage, { islandPage = it }, resumeTick, focusPkg,
+                                { unread -> islandBadge = if (!Setup.ready(this@AethraActivity)) "!" else unread?.takeIf { it > 0 }?.let { n -> if (n > 99) "99+" else n.toString() } },
+                                { focusPkg = null },
+                            )
                             AethraSection.CUSTOMIZE -> CustomizeScreen(this@AethraActivity)
                             AethraSection.SETTINGS -> SettingsScreen(
                                 this@AethraActivity, resumeTick, mode,
@@ -114,5 +144,24 @@ class AethraActivity : ComponentActivity() {
         }
     }
 
-    private companion object { const val STATE_SECTION = "aethra_section" }
+    companion object {
+        const val EXTRA_ISLAND_PAGE = "com.aethra.extra.ISLAND_PAGE"
+        private const val STATE_SECTION = "aethra_section"
+        private const val STATE_PAGE = "aethra_island_page"
+
+        /** Translates an intent aimed at the legacy island MainActivity into one for the shell. */
+        fun forwardLegacy(ctx: Context, src: Intent): Intent {
+            val out = Intent(ctx, AethraActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (src.hasExtra(LegacyIslandMain.EXTRA_NAV)) {
+                val nav = src.getIntExtra(LegacyIslandMain.EXTRA_NAV, LegacyIslandMain.NAV_ISLAND)
+                out.putExtra(AethraSection.EXTRA_SECTION, AethraSection.fromLegacyTab(nav).id)
+                out.putExtra(EXTRA_ISLAND_PAGE, AethraSection.islandPageForLegacyTab(nav).id)
+            } else {
+                out.putExtra(AethraSection.EXTRA_SECTION, AethraSection.ISLAND.id)
+                out.putExtra(EXTRA_ISLAND_PAGE, IslandPage.fromId(src.getIntExtra(LegacyIslandMain.EXTRA_TAB, LegacyIslandMain.TAB_ISLAND)).id)
+            }
+            src.getStringExtra(LegacyIslandMain.EXTRA_MODULE)?.let { out.putExtra(LegacyIslandMain.EXTRA_MODULE, it) }
+            return out
+        }
+    }
 }

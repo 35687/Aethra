@@ -1,3 +1,4 @@
 <resources>
     <color name="aethra_window_bg">#FF0B0D10</color>
+    <color name="aethra_on_accent">#FFFFFFFF</color>
 </resources>

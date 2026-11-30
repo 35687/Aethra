@@ -37,8 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.aethra.data.ProfileCard
 import com.aethra.data.WallpaperState
 import com.aethra.design.*
-import com.ajit.dynamicisland.InboxActivity
-import com.ajit.dynamicisland.MainActivity as IslandMain
 import com.ajit.dynamicisland.screens.Setup
 import com.app.nosatmosphereeffect.MainActivity as WallpaperEditor
 import com.app.nosatmosphereeffect.R
@@ -50,11 +48,6 @@ private const val THEME_PARK = "com.samsung.android.themedesigner"
 private const val ROUTINES = "com.samsung.android.app.routines"
 
 private fun Activity.open(cls: Class<*>) = startActivity(Intent(this, cls))
-private fun Activity.openIsland(nav: Int) = startActivity(
-    Intent(this, IslandMain::class.java).putExtra(IslandMain.EXTRA_NAV, nav)
-        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-)
-
 private fun Activity.openPackage(pkg: String, label: String) {
     val intent = packageManager.getLaunchIntentForPackage(pkg)
     if (intent == null) Toast.makeText(this, getString(R.string.aethra_customize_not_installed, label), Toast.LENGTH_LONG).show()
@@ -87,7 +80,7 @@ private fun Group(label: String, content: @Composable () -> Unit) {
 // ---------------------------------------------------------------- Home
 
 @Composable
-internal fun HomeScreen(activity: Activity, wallpaper: WallpaperState, ready: Boolean, go: (AethraSection) -> Unit) {
+internal fun HomeScreen(activity: Activity, wallpaper: WallpaperState, ready: Boolean, go: (AethraSection, IslandPage) -> Unit) {
     val c = Aethra.colors
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
@@ -129,12 +122,12 @@ internal fun HomeScreen(activity: Activity, wallpaper: WallpaperState, ready: Bo
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AethraSectionLabel(stringResource(R.string.aethra_home_quick))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                QuickTile(AethraIcons.Wallpapers, stringResource(R.string.aethra_nav_wallpapers), stringResource(R.string.aethra_quick_wallpapers_sub), Modifier.weight(1f)) { go(AethraSection.WALLPAPERS) }
-                QuickTile(AethraIcons.Island, stringResource(R.string.aethra_nav_island), stringResource(R.string.aethra_quick_island_sub), Modifier.weight(1f)) { go(AethraSection.ISLAND) }
+                QuickTile(AethraIcons.Wallpapers, stringResource(R.string.aethra_nav_wallpapers), stringResource(R.string.aethra_quick_wallpapers_sub), Modifier.weight(1f)) { go(AethraSection.WALLPAPERS, IslandPage.OVERVIEW) }
+                QuickTile(AethraIcons.Island, stringResource(R.string.aethra_nav_island), stringResource(R.string.aethra_quick_island_sub), Modifier.weight(1f)) { go(AethraSection.ISLAND, IslandPage.OVERVIEW) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                QuickTile(AethraIcons.Modules, stringResource(R.string.aethra_island_modules), stringResource(R.string.aethra_quick_modules_sub), Modifier.weight(1f)) { activity.openIsland(com.ajit.dynamicisland.core.AppNavigation.TAB_MODULES) }
-                QuickTile(AethraIcons.Settings, stringResource(R.string.aethra_nav_settings), stringResource(R.string.aethra_quick_settings_sub), Modifier.weight(1f)) { go(AethraSection.SETTINGS) }
+                QuickTile(AethraIcons.Modules, stringResource(R.string.aethra_island_modules), stringResource(R.string.aethra_quick_modules_sub), Modifier.weight(1f)) { go(AethraSection.ISLAND, IslandPage.MODULES) }
+                QuickTile(AethraIcons.Settings, stringResource(R.string.aethra_nav_settings), stringResource(R.string.aethra_quick_settings_sub), Modifier.weight(1f)) { go(AethraSection.SETTINGS, IslandPage.OVERVIEW) }
             }
         }
     }
@@ -192,28 +185,6 @@ private fun ProfileThumb(p: ProfileCard, active: Boolean, onClick: () -> Unit) {
             if (p.thumb != null) Image(p.thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
         AethraText(p.name, style = Aethra.type.caption, color = if (active) c.accent else c.textSecondary, maxLines = 1)
-    }
-}
-
-// ---------------------------------------------------------------- Island
-
-@Composable
-internal fun IslandScreen(activity: Activity, resumeTick: Int) {
-    val notif = remember(resumeTick) { Setup.notificationAccess(activity) }
-    val a11y = remember(resumeTick) { Setup.accessibility(activity) }
-    Page(stringResource(R.string.aethra_island_title), stringResource(R.string.aethra_island_sub)) {
-        Group(stringResource(R.string.aethra_island_status)) {
-            PermissionRow(stringResource(R.string.aethra_island_notif), notif) { Setup.openNotificationAccess(activity) }
-            AethraDivider()
-            PermissionRow(stringResource(R.string.aethra_island_a11y), a11y) { Setup.openAccessibility(activity) }
-        }
-        Group(stringResource(R.string.aethra_island_configure)) {
-            AethraRow(stringResource(R.string.aethra_island_setup), subtitle = stringResource(R.string.aethra_island_setup_sub), icon = AethraIcons.Island) { activity.openIsland(com.ajit.dynamicisland.core.AppNavigation.TAB_ISLAND) }
-            AethraDivider()
-            AethraRow(stringResource(R.string.aethra_island_modules), subtitle = stringResource(R.string.aethra_island_modules_sub), icon = AethraIcons.Modules) { activity.openIsland(com.ajit.dynamicisland.core.AppNavigation.TAB_MODULES) }
-            AethraDivider()
-            AethraRow(stringResource(R.string.aethra_island_inbox), subtitle = stringResource(R.string.aethra_island_inbox_sub), icon = AethraIcons.Shield) { activity.open(InboxActivity::class.java) }
-        }
     }
 }
 

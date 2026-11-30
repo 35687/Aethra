@@ -19,7 +19,14 @@ class AethraSectionTest {
         assertEquals(AethraSection.WALLPAPERS, AethraSection.fromLegacyTab(AppNavigation.TAB_WALLPAPERS))
         assertEquals(AethraSection.ISLAND, AethraSection.fromLegacyTab(AppNavigation.TAB_ISLAND))
         assertEquals(AethraSection.ISLAND, AethraSection.fromLegacyTab(AppNavigation.TAB_MODULES))
-        assertEquals(AethraSection.SETTINGS, AethraSection.fromLegacyTab(AppNavigation.TAB_SETTINGS))
+        assertEquals(AethraSection.ISLAND, AethraSection.fromLegacyTab(AppNavigation.TAB_SETTINGS))
         assertEquals(AethraSection.HOME, AethraSection.fromLegacyTab(42))
+    }
+
+    @Test fun legacyTabsPickTheRightIslandPage() {
+        assertEquals(IslandPage.OVERVIEW, AethraSection.islandPageForLegacyTab(AppNavigation.TAB_ISLAND))
+        assertEquals(IslandPage.MODULES, AethraSection.islandPageForLegacyTab(AppNavigation.TAB_MODULES))
+        assertEquals(IslandPage.CONFIGURATION, AethraSection.islandPageForLegacyTab(AppNavigation.TAB_SETTINGS))
+        assertEquals(IslandPage.OVERVIEW, IslandPage.fromId(77))
     }
 }
