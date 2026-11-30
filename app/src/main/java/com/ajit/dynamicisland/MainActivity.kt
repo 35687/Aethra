@@ -3,7 +3,7 @@ package com.ajit.dynamicisland
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import com.aethra.shell.AethraActivity
 import com.ajit.dynamicisland.core.AppNavigation
 
@@ -12,7 +12,7 @@ import com.ajit.dynamicisland.core.AppNavigation
  * with [EXTRA_NAV], [EXTRA_TAB] and [EXTRA_MODULE]; it forwards them to the Aethra shell, which now hosts those pages
  * so there is a single navigation. It never shows anything itself.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_TAB = "tab"
         const val EXTRA_NAV = "nav_destination"

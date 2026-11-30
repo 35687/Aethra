@@ -35,3 +35,13 @@ The light accent values are darker than the dark ones on purpose, to keep that c
 Three nested atmosphere layers rise over a horizon line, with a lilac light source behind them. Source:
 `res/drawable/ic_aethra_mark.xml` (same vector for the launcher foreground; `ic_aethra_mark_mono.xml` for themed icons).
 Background of the adaptive icon is #0B0D10.
+
+## Where the system reaches
+
+- Compose shell: `AethraTheme` (tokens plus a Material3 theme for sheets, dialogs and text fields).
+- Wallpaper engine screens (Material3): `AtmoEngineTheme` maps Aethra tokens to a Material scheme. Target for new work: Aethra components.
+- Island screens (Views): `Hig` renders Aethra tokens (`Hig(ctx, colors)`).
+- Not yet: `IslandOverlay` (the capsule itself), notification and module card content.
+
+Light mode note: Aethra Light uses darker accents (#2D5BBE, #6445C4) than the dark palette because the dark accents fail
+4.5:1 on white.

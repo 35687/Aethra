@@ -62,3 +62,26 @@ Trade-offs of a debug build:
   Trust from the certificate allow-list in `ModuleRegistry` still works, so approved modules are still recognised.
 - Receivers protected by the production HOST permission cannot be reached by the debug host. Test module delivery with a release build.
 - Debug is strictly less privileged than release here (no knownSigner), never more.
+
+## ADR-008: Re-skin Hig instead of rewriting the island screens (2026-11-30)
+
+The island pages (about 2100 lines) are built entirely on `Hig`, a View toolkit that copied iPhone Settings. Its API is
+kept and its rendering replaced: Aethra surfaces with hairline borders, light display titles, accent-wash icon chips
+(the iOS multicolour tiles are gone), tinted switches and sliders. The screens' logic and strings are untouched.
+`Hig` takes an `AethraColors`, so the shell passes its live palette and standalone activities resolve the same one
+from `AethraViewTheme`. Hosting the three tab pages in the Island section removed the separate activity and bottom
+bar; `TabBar` was deleted.
+
+## ADR-009: Wallpaper engine screens inherit Aethra through their theme (2026-11-30)
+
+`AtmoEngineTheme` now builds its Material3 scheme, shapes and typography from Aethra tokens (`AethraMaterialBridge`).
+The legacy appearance options are retired because they contradict one identity: Material You colors and the
+"expressive" shape morphing are replaced by the wallpaper-derived accent, and "pitch black" by the AMOLED mode.
+Preferences stay in `AppearancePreferences` but are no longer read. Haptic feedback on controls is kept.
+
+## ADR-010: The gallery moves into the shell, ProfilesActivity becomes a trampoline (2026-11-30)
+
+The old gallery duplicated a bottom bar with four destinations. Its operations now live in `WallpaperLibrary` (logic
+copied unchanged) and `WallpaperLibraryScreen`. `ProfilesActivity` keeps its class name because the launcher icon, the
+Quick Settings tile, shortcuts and older intents reference it; it uses `Theme.NoDisplay`, forwards to the shell and
+finishes. The legacy island `MainActivity` does the same. Intent forwarding is covered by `AethraForwardTest`.

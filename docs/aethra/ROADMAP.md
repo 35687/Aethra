@@ -30,12 +30,25 @@ verified on a physical device unless the entry says so.
 - Five-section shell: Home, Wallpapers, Island, Customize, Settings. Legacy intents, tiles and shortcuts keep working.
 - Pending in this phase: tune visuals on the Galaxy S26 Ultra after first install.
 
-## Phase 2: migrate remaining screens to Compose and Aethra tokens (PLANNED)
+## Phase 2: one interface (Alpha 2, PARTIAL, not yet seen on a device)
 
-- Island configuration pages (today View based, `Hig`): rebuild in Compose, keep `IslandOverlay` in Views.
-- Make `Hig` read `AethraViewBridge` so the overlay and legacy pages match the palette.
-- Wallpaper gallery (`ProfilesActivity`), editor (`MainScreen`, `FineTuneScreen`) and clock editor: split into components first, then restyle.
-- Onboarding and permission disclosure in Aethra style.
+Done in Alpha 2 (verified by build and 479 unit tests only):
+- Island screens (overview, modules, configuration, detail pages, inbox, onboarding, permission disclosure) render through
+  `Hig`, now an Aethra toolkit. Overview, Modules and Configuration live inside the Island section behind a segmented
+  control. The legacy island `MainActivity` only forwards intents to the shell.
+- Wallpaper library rebuilt in the shell: large swipeable previews, all former gallery operations.
+- Every Material3 screen of the wallpaper engine (editor, effect selector, fine tune, clock editor, playlists, crop,
+  palette diagnostics) takes colors, shapes and type from the Aethra palette through `AtmoEngineTheme`.
+  Shared components lost scalloped spinning badges and pill morphing.
+- One appearance setting (System, Dark, AMOLED, Light, wallpaper accent) for the whole app.
+
+Still to do (structure is the original, only the skin is Aethra):
+- Effect selector, editor hub (`MainScreen`), fine tune, clock/glass/depth editor, playlist editors: rebuild layouts with
+  Aethra components and large live previews. Needs on-device iteration because the previews are GL surfaces.
+- Island sub pages (`PageActivity`) and Inbox still open as their own full screens with a back button.
+- Island screens are English only (hard-coded strings in about 2000 lines); localize to match the shell.
+- Make `IslandOverlay` read `AethraViewBridge`/the Aethra palette.
+- Onboarding restyled by `Hig` but not restructured.
 
 ## Phase 3: Aethra Profiles (PLANNED)
 
