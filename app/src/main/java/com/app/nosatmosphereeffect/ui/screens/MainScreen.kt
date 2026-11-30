@@ -1,5 +1,23 @@
 package com.app.nosatmosphereeffect.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.Role
+import com.aethra.design.Aethra
+import com.aethra.design.AethraButton
+import com.aethra.design.AethraButtonKind
+import com.aethra.design.AethraDivider
+import com.aethra.design.AethraIcons
+import com.aethra.design.AethraRow
+import com.aethra.design.AethraSectionLabel
+import com.aethra.design.AethraShapes
+import com.aethra.design.AethraSurface
+import com.aethra.design.AethraSwitch
+import com.aethra.design.AethraText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -19,6 +37,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -133,123 +152,72 @@ fun MainScreen(
     var showSettingsSheet by remember { mutableStateOf(false) }
     var showAdaptiveClockSheet by remember { mutableStateOf(false) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.main_app_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.clickable(onClick = onTitleTap)
-                    )
-                },
-                actions = {
-                    if (isSamsungDevice) {
-                        AtmoAnimatedIconButton(
-                            imageVector = Icons.AutoMirrored.Rounded.Help,
-                            contentDescription = stringResource(R.string.main_samsung_clock_setup),
-                            onClick = { showAdaptiveClockSheet = true },
-                            motion = AtmoIconMotion.TILT,
-                            filledTonal = true,
-                            modifier = Modifier.size(48.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    AtmoAnimatedIconButton(
-                        imageVector = Icons.Rounded.Settings,
-                        contentDescription = stringResource(R.string.main_appearance_settings),
-                        onClick = { showSettingsSheet = true },
-                        motion = AtmoIconMotion.SPIN,
-                        filledTonal = true,
-                        modifier = Modifier.size(48.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
-        }
-    ) { inner ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(inner),
-            contentAlignment = Alignment.TopCenter
+    val c = Aethra.colors
+    Column(Modifier.fillMaxSize().background(c.background)) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 760.dp)
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 42.dp),
-                verticalArrangement = Arrangement.spacedBy(26.dp)
-            ) {
-                AtmoReveal {
-                    if (wallpaperActive) {
-                        ActiveWallpaperPanel(
-                            effectId = activeEffectId ?: "ATMOSPHERE",
-                            previewBitmap = previewBitmap,
-                            isPlaylistMode = isPlaylistMode,
-                            isThemePlaylistMode = isThemePlaylistMode,
-                            wallpaperBehavior = wallpaperBehavior,
-                            onChangeEffect = onChangeEffect,
-                            onChangeImage = { showImageSheet = true }
-                        )
-                    } else {
-                        EmptyWallpaperPanel(
-                            statusText = statusText,
-                            onSetupWallpaper = onSetupWallpaper
-                        )
-                    }
-                }
+            AethraText(
+                stringResource(R.string.aethra_wallpapers_editor),
+                Modifier.weight(1f).clickable(onClick = onTitleTap),
+                Aethra.type.title, maxLines = 1
+            )
+            if (isSamsungDevice) HeaderIcon(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.main_samsung_clock_setup)) { showAdaptiveClockSheet = true }
+            HeaderIcon(Icons.Rounded.Settings, stringResource(R.string.main_appearance_settings)) { showSettingsSheet = true }
+        }
+        Column(
+            Modifier.weight(1f).fillMaxWidth().widthIn(max = 760.dp).align(Alignment.CenterHorizontally)
+                .verticalScroll(rememberScrollState()).navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            if (wallpaperActive) {
+                ActiveWallpaperPanel(
+                    effectId = activeEffectId ?: "ATMOSPHERE",
+                    previewBitmap = previewBitmap,
+                    isPlaylistMode = isPlaylistMode,
+                    isThemePlaylistMode = isThemePlaylistMode,
+                    wallpaperBehavior = wallpaperBehavior,
+                    onChangeEffect = onChangeEffect,
+                    onChangeImage = { showImageSheet = true }
+                )
+            } else {
+                EmptyWallpaperPanel(statusText = statusText, onSetupWallpaper = onSetupWallpaper)
+            }
 
-                AtmoReveal(delayMillis = 35) {
-                    AtmoOutlinedButton(
-                        text = "Mis fondos",
-                        onClick = onOpenProfiles,
-                        accent = true,
-                        icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Collections),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+            AethraButton(
+                stringResource(R.string.aethra_nav_wallpapers), onOpenProfiles, Modifier.fillMaxWidth(),
+                AethraButtonKind.Secondary, AethraIcons.Wallpapers
+            )
 
-                if (wallpaperActive) {
-                    AtmoReveal(delayMillis = 70) {
-                        AtmoSettingsGroup(title = "Fondos y reloj") {
-                            SettingSwitchRow(
-                                title = stringResource(R.string.main_sync_colors),
-                                subtitle = if (isPlaylistMode) {
-                                    if (isThemePlaylistMode) {
-                                        stringResource(R.string.main_sync_colors_theme)
-                                    } else {
-                                        stringResource(R.string.main_sync_colors_playlist)
-                                    }
-                                } else {
-                                    stringResource(R.string.main_sync_colors_single)
-                                },
-                                checked = syncColors,
-                                onCheckedChange = onSyncColorsChange
+            if (wallpaperActive) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AethraSectionLabel(stringResource(R.string.aethra_editor_group))
+                    AethraSurface(Modifier.fillMaxWidth()) {
+                        Column {
+                            AethraRow(
+                                stringResource(R.string.main_sync_colors),
+                                subtitle = stringResource(
+                                    if (isPlaylistMode) {
+                                        if (isThemePlaylistMode) R.string.main_sync_colors_theme else R.string.main_sync_colors_playlist
+                                    } else R.string.main_sync_colors_single
+                                ),
+                                trailing = { AethraSwitch(syncColors, onSyncColorsChange) },
+                                onClick = { onSyncColorsChange(!syncColors) },
                             )
-                            AtmoOutlinedButton(
-                                text = stringResource(R.string.main_fine_tune),
+                            AethraDivider()
+                            AethraRow(
+                                stringResource(R.string.main_fine_tune),
+                                icon = AethraIcons.Customize,
                                 onClick = onAdvancedSettings,
-                                accent = true,
-                                icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Tune),
-                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
                 }
-
-                if (rendererStatus != null) {
-                    AtmoReveal(delayMillis = 140) {
-                        RendererStatusFooter(status = rendererStatus)
-                    }
-                }
             }
+
+            if (rendererStatus != null) RendererStatusFooter(status = rendererStatus)
         }
     }
 
@@ -604,6 +572,26 @@ private fun AdaptiveClockStep(
 }
 
 @Composable
+private fun HeaderIcon(icon: ImageVector, description: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(AethraShapes.pill).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { Icon(icon, description, tint = Aethra.colors.textSecondary, modifier = Modifier.size(22.dp)) }
+}
+
+/** The preview is phone shaped and as large as the screen allows; the effect and image buttons sit right under it. */
+@Composable
+private fun LargePreview(effectId: String, bitmap: ImageBitmap?, mode: EffectPreviewSettingsMode) {
+    val c = Aethra.colors
+    val height = (LocalConfiguration.current.screenHeightDp * 0.42f).coerceIn(240f, 460f).dp
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(height).aspectRatio(0.62f).clip(AethraShapes.hero).border(1.dp, c.outline, AethraShapes.hero)) {
+            WallpaperTransitionPreview(effectId = effectId, wallpaper = bitmap, settingsMode = mode, modifier = Modifier.fillMaxSize())
+        }
+    }
+}
+
+@Composable
 private fun ActiveWallpaperPanel(
     effectId: String,
     previewBitmap: ImageBitmap?,
@@ -613,145 +601,70 @@ private fun ActiveWallpaperPanel(
     onChangeEffect: () -> Unit,
     onChangeImage: () -> Unit
 ) {
+    val c = Aethra.colors
     val effect = EffectCatalog.find(effectId)
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            LivePulseDot(color = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(6.dp))
-            Text(
-                when {
-                    isThemePlaylistMode -> stringResource(R.string.main_active_theme_playlists)
-                    isPlaylistMode -> stringResource(R.string.main_active_playlist)
-                    else -> stringResource(R.string.main_active_wallpaper)
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            LivePulseDot(color = c.accent)
+            Spacer(Modifier.width(8.dp))
+            AethraText(
+                stringResource(
+                    when {
+                        isThemePlaylistMode -> R.string.main_active_theme_playlists
+                        isPlaylistMode -> R.string.main_active_playlist
+                        else -> R.string.main_active_wallpaper
+                    }
+                ),
+                Modifier.weight(1f), Aethra.type.bodyStrong, maxLines = 1
             )
-            Spacer(Modifier.weight(1f))
-            AtmoChip(
-                when {
-                    isThemePlaylistMode -> stringResource(R.string.main_chip_light_dark)
-                    isPlaylistMode -> stringResource(R.string.main_chip_playlist)
-                    else -> stringResource(R.string.main_chip_single)
-                }
+            AethraText(
+                stringResource(
+                    when {
+                        isThemePlaylistMode -> R.string.main_chip_light_dark
+                        isPlaylistMode -> R.string.main_chip_playlist
+                        else -> R.string.main_chip_single
+                    }
+                ),
+                Modifier.clip(AethraShapes.pill).background(c.accentWash).padding(horizontal = 10.dp, vertical = 5.dp),
+                Aethra.type.caption, c.accent, maxLines = 1
             )
         }
 
-        WallpaperTransitionPreview(
-            effectId = effectId,
-            wallpaper = previewBitmap,
-            settingsMode = EffectPreviewSettingsMode.SAVED_ACTIVE,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(0.92f)
-        )
+        LargePreview(effectId, previewBitmap, EffectPreviewSettingsMode.SAVED_ACTIVE)
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-        AtmoShapeBadge(
-            icon = effectFamilyIcon(effectId),
-            active = true,
-            size = 52.dp
-        )
-        Spacer(Modifier.width(14.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(
-                stringResource(effect.title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            AethraText(stringResource(effect.title), style = Aethra.type.display, maxLines = 2)
+            AethraText(
                 if (wallpaperBehavior.transitionsEnabled) {
                     stringResource(effect.transition, stringResource(effect.name))
                 } else {
-                    when (wallpaperBehavior.alwaysAppliedTarget) {
-                        AlwaysAppliedTarget.HOME ->
-                            stringResource(R.string.main_always_home)
-                        AlwaysAppliedTarget.LOCK ->
-                            stringResource(R.string.main_always_lock)
-                        AlwaysAppliedTarget.BOTH ->
-                            stringResource(R.string.main_always_both)
-                    }
+                    stringResource(
+                        when (wallpaperBehavior.alwaysAppliedTarget) {
+                            AlwaysAppliedTarget.HOME -> R.string.main_always_home
+                            AlwaysAppliedTarget.LOCK -> R.string.main_always_lock
+                            AlwaysAppliedTarget.BOTH -> R.string.main_always_both
+                        }
+                    )
                 },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = Aethra.type.body, color = c.textSecondary
             )
-        }
         }
 
-        // Expressive button group: the pressed button grows, its neighbour gives way.
-        val effectInteraction = remember { MutableInteractionSource() }
-        val imageInteraction = remember { MutableInteractionSource() }
-        val effectWeight by animateFloatAsState(
-            targetValue = groupWeight(effectInteraction.collectIsPressedAsState().value),
-            animationSpec = AtmoMotion.fastSpatial(),
-            label = "effectButtonWeight"
-        )
-        val imageWeight by animateFloatAsState(
-            targetValue = groupWeight(imageInteraction.collectIsPressedAsState().value),
-            animationSpec = AtmoMotion.fastSpatial(),
-            label = "imageButtonWeight"
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            AtmoTonalButton(
-                text = stringResource(R.string.main_button_effect),
-                onClick = onChangeEffect,
-                icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Palette),
-                interactionSource = effectInteraction,
-                modifier = Modifier.weight(effectWeight)
-            )
-            AtmoTonalButton(
-                text = stringResource(R.string.main_button_image),
-                onClick = onChangeImage,
-                icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Wallpaper),
-                interactionSource = imageInteraction,
-                modifier = Modifier.weight(imageWeight)
-            )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AethraButton(stringResource(R.string.main_button_effect), onChangeEffect, Modifier.weight(1f), AethraButtonKind.Primary, AethraIcons.Layers)
+            AethraButton(stringResource(R.string.main_button_image), onChangeImage, Modifier.weight(1f), AethraButtonKind.Secondary, AethraIcons.Wallpapers)
         }
     }
 }
 
 @Composable
-private fun groupWeight(pressed: Boolean): Float =
-    if (pressed && LocalAtmoExpressive.current) 1.18f else 1f
-
-@Composable
-private fun EmptyWallpaperPanel(
-    statusText: String,
-    onSetupWallpaper: () -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
-        WallpaperTransitionPreview(
-            effectId = "ATMOSPHERE",
-            wallpaper = null,
-            settingsMode = EffectPreviewSettingsMode.EFFECT_DEFAULTS,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(0.92f)
-        )
-        Text(
-            stringResource(R.string.main_create_wallpaper),
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            statusText,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        AtmoPrimaryButton(
-            text = stringResource(R.string.main_choose_effect_image),
-            onClick = onSetupWallpaper,
-            icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Wallpaper),
-            modifier = Modifier.fillMaxWidth()
-        )
+private fun EmptyWallpaperPanel(statusText: String, onSetupWallpaper: () -> Unit) {
+    val c = Aethra.colors
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LargePreview("ATMOSPHERE", null, EffectPreviewSettingsMode.EFFECT_DEFAULTS)
+        AethraText(stringResource(R.string.main_create_wallpaper), style = Aethra.type.display)
+        AethraText(statusText, style = Aethra.type.body, color = c.textSecondary)
+        AethraButton(stringResource(R.string.main_choose_effect_image), onSetupWallpaper, Modifier.fillMaxWidth(), AethraButtonKind.Primary, AethraIcons.Wallpapers)
     }
 }
 

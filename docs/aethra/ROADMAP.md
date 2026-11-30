@@ -43,8 +43,9 @@ Done in Alpha 2 (verified by build and 479 unit tests only):
 - One appearance setting (System, Dark, AMOLED, Light, wallpaper accent) for the whole app.
 
 Still to do (structure is the original, only the skin is Aethra):
-- Effect selector, editor hub (`MainScreen`), fine tune, clock/glass/depth editor, playlist editors: rebuild layouts with
-  Aethra components and large live previews. Needs on-device iteration because the previews are GL surfaces.
+- Done in Alpha 4: effect selector (large preview, effect strip, direction, pinned continue) and the editor hub (phone shaped
+  preview, effect and image buttons, wallpaper and clock group). Top bar and segmented control are shared Aethra versions.
+- Still original structure: fine tune (tabs), clock/glass/depth editor (`ClockAdjustActivity`), playlist and crop editors.
 - Island sub pages (`PageActivity`) and Inbox still open as their own full screens with a back button.
 - Island screens: Spanish through a lookup table (ADR-012); move to string resources when those screens are rewritten in Compose.
 - Make `IslandOverlay` read `AethraViewBridge`/the Aethra palette.

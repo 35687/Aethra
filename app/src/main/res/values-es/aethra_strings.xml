@@ -141,4 +141,5 @@
     <string name="aethra_lang_es">Español</string>
     <string name="aethra_lang_en">English</string>
     <string name="aethra_settings_language_note">Se aplica solo a Aethra. En Android 12, algunas pantallas del editor siguen el idioma del sistema.</string>
+    <string name="aethra_editor_group">Fondo y reloj</string>
 </resources>

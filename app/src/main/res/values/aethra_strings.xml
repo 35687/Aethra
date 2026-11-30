@@ -141,4 +141,5 @@
     <string name="aethra_lang_es">Español</string>
     <string name="aethra_lang_en">English</string>
     <string name="aethra_settings_language_note">Applies to Aethra only. On Android 12, a few editor screens keep following the system language.</string>
+    <string name="aethra_editor_group">Wallpaper and clock</string>
 </resources>

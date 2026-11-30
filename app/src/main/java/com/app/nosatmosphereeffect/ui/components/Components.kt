@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -661,7 +662,6 @@ private fun atmoFieldColors() = TextFieldDefaults.colors(
     errorIndicatorColor = MaterialTheme.colorScheme.error
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AtmoTopBar(
     title: String,
@@ -670,31 +670,27 @@ fun AtmoTopBar(
     modifier: Modifier = Modifier,
     actions: @Composable () -> Unit = {}
 ) {
-    TopAppBar(
-        // The bar has a fixed height, so a second line would spill over the screen below it.
-        title = {
-            Text(
-                title,
-                style = MaterialTheme.typography.headlineSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        },
-        navigationIcon = {
-            AtmoAnimatedIconButton(
-                painter = backIcon,
-                contentDescription = stringResource(R.string.common_back),
-                onClick = onBack,
-                motion = AtmoIconMotion.BACK
-            )
-        },
-        actions = { actions() },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            titleContentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        modifier = modifier
-    )
+    // Aethra header: back, a medium title that never wraps, and the screen's actions on the right.
+    Row(
+        modifier = modifier.fillMaxWidth().statusBarsPadding().padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AtmoAnimatedIconButton(
+            painter = backIcon,
+            contentDescription = stringResource(R.string.common_back),
+            onClick = onBack,
+            motion = AtmoIconMotion.BACK
+        )
+        Text(
+            title,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(start = 4.dp).semantics { heading() }
+        )
+        actions()
+    }
 }
 
 @Composable
@@ -704,105 +700,17 @@ fun AtmoSegmentedControl(
     onSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val expressive = LocalAtmoExpressive.current
+    // Same control as the Aethra shell, with the haptic tick the original had.
     val haptics = LocalHapticFeedback.current
-    // Expressive: a connected button group, one container per segment. Otherwise one shared track.
-    Row(
+    com.aethra.design.AethraSegmented(
+        options = options.mapIndexed { i, label -> i to label },
+        selected = selectedIndex,
+        onSelect = { i ->
+            if (i != selectedIndex) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            onSelected(i)
+        },
         modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (expressive) Modifier
-                else Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(5.dp)
-            ),
-        horizontalArrangement = Arrangement.spacedBy(if (expressive) 3.dp else 5.dp)
-    ) {
-        options.forEachIndexed { index, option ->
-            val selected = index == selectedIndex
-            val interaction = remember { MutableInteractionSource() }
-            val pressed by interaction.collectIsPressedAsState()
-            val width by animateFloatAsState(
-                targetValue = if (pressed && expressive) 1.15f else 1f,
-                animationSpec = AtmoMotion.fastSpatial(),
-                label = "segmentWidth"
-            )
-            // Inner corners stay tight until the segment is chosen, then round out fully.
-            val inner by animateFloatAsState(
-                targetValue = if (selected || !expressive) 50f else if (pressed) 30f else 16f,
-                animationSpec = AtmoMotion.fastSpatial(),
-                label = "segmentInnerCorner"
-            )
-            val start = if (index == 0) CornerSize(50) else CornerSize(inner)
-            val end = if (index == options.lastIndex) CornerSize(50) else CornerSize(inner)
-            val shape = RoundedCornerShape(start, end, end, start)
-            val containerColor by animateColorAsState(
-                targetValue = when {
-                    selected && expressive -> MaterialTheme.colorScheme.primary
-                    selected -> MaterialTheme.colorScheme.primaryContainer
-                    expressive -> MaterialTheme.colorScheme.surfaceContainerHigh
-                    else -> Color.Transparent
-                },
-                animationSpec = AtmoMotion.defaultEffects(),
-                label = "segmentColor"
-            )
-            val contentColor by animateColorAsState(
-                targetValue = when {
-                    selected && expressive -> MaterialTheme.colorScheme.onPrimary
-                    selected -> MaterialTheme.colorScheme.onPrimaryContainer
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                animationSpec = AtmoMotion.defaultEffects(),
-                label = "segmentContentColor"
-            )
-            Row(
-                modifier = Modifier
-                    .weight(width)
-                    .heightIn(min = 48.dp)
-                    .clip(shape)
-                    .background(containerColor)
-                    .selectable(
-                        selected = selected,
-                        interactionSource = interaction,
-                        indication = LocalIndication.current,
-                        role = Role.RadioButton,
-                        onClick = {
-                            if (index != selectedIndex && expressive) {
-                                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                            }
-                            onSelected(index)
-                        }
-                    )
-                    .padding(horizontal = 10.dp, vertical = 11.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AnimatedVisibility(
-                    visible = selected && expressive,
-                    enter = expandHorizontally(AtmoMotion.fastSpatial()) +
-                        scaleIn(AtmoMotion.fastSpatial()),
-                    exit = shrinkHorizontally(AtmoMotion.fastSpatial()) +
-                        scaleOut(AtmoMotion.fastSpatial())
-                ) {
-                    Icon(
-                        Icons.Rounded.Check,
-                        contentDescription = null,
-                        tint = contentColor,
-                        modifier = Modifier
-                            .padding(end = 6.dp)
-                            .size(16.dp)
-                    )
-                }
-                Text(
-                    text = option,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = contentColor,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-    }
+    )
 }
 
 @Composable

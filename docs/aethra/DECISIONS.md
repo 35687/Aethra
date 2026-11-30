@@ -107,3 +107,11 @@ arguments match between English and Spanish.
 Known limits: on Android 12 the per-app locale only applies to AppCompat activities (the shell and the island pages);
 the older editor activities follow the system language there. Texts drawn by the island overlay itself and some
 dynamic strings may still be English. English default text now says Aethra instead of Atmo.
+
+## ADR-013: Selector and editor hub rebuilt, shared controls swapped (2026-11-30)
+
+`EffectSelectionScreen` and the body of `MainScreen` keep their signatures and state but use Aethra components: a phone
+shaped preview sized from the screen height, an effect strip instead of the two column grid, direction as a segmented
+control, the continue button pinned. `AtmoTopBar` and `AtmoSegmentedControl` are now thin Aethra implementations with
+the same signatures, so every editor screen picks them up. Fine tune keeps its three tabs; a live preview there was not
+added because the preview only reflects saved settings, which would mislead while editing.
