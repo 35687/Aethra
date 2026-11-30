@@ -92,7 +92,7 @@ class OnboardingActivity : AppCompatActivity() {
             else -> "Continue"
         }
         secondaryBtn.visibility = if (step == 2) View.GONE else View.VISIBLE
-        page.root.contentDescription = "Step ${step + 1} of 3"
+        page.root.contentDescription = com.ajit.dynamicisland.ui.L10n.f(this, "Step %d of 3", step + 1)
     }
 
     private fun welcome(): Hig.Page {
@@ -127,7 +127,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun keepRunning(): Hig.Page {
         val brand = Brand.detect()
-        val p = hig.page("Keep it running", "${brand.label} can stop apps in the background to save battery. These switches keep the island alive.")
+        val p = hig.page("Keep it running", com.ajit.dynamicisland.ui.L10n.f(this, "%s can stop apps in the background to save battery. These switches keep the island alive.", brand.label))
         val s = hig.section(p.column, footer = "Tip: in Recents, long-press Dynamic Island and lock it.")
         Setup.keepAliveSteps(brand).forEach { st -> s.add(hig.nav(st.title, R.drawable.ic_battery, Hig.Tile.GREEN, subtitle = st.subtitle) { st.run(this) }) }
         s.add(hig.nav("Guide for your phone", R.drawable.di_ic_info, Hig.Tile.GRAY, subtitle = "dontkillmyapp.com") {

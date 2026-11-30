@@ -1,0 +1,669 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="perm_module_label">Módulo de Dynamic Island</string>
+    <string name="perm_module_desc">Identifica un módulo complementario de un desarrollador aprobado. Los módulos pueden mostrar tarjetas en la isla, pero no pueden leer notificaciones.</string>
+    <string name="accessibility_desc">Dibuja Dynamic Island alrededor de la cámara frontal y muestra actividades en vivo (música, llamadas, temporizadores, mensajes, descargas). Solo escucha qué app está en pantalla para poder ocultar la actividad de esa misma app. No lee ni recopila el contenido de la pantalla.</string>
+    <string name="shortcut_inbox">Bandeja</string>
+    <string name="perm_host_label">App Dynamic Island</string>
+    <string name="perm_host_desc">Identifica la app auténtica de Dynamic Island ante sus módulos complementarios.</string>
+    <string name="app_logo_desc">Aethra</string>
+    <string name="status_instruction">Elige un efecto y una foto para
+crear tu propio fondo animado.</string>
+    <string name="action_select_effect">Elegir efecto</string>
+    <string name="action_change_effect">Cambiar o actualizar el efecto</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="image_alignment_instructions">Pellizca para ampliar y arrastra para ajustar</string>
+    <string name="dimness_level">Nivel de atenuación</string>
+    <string name="update_wallpaper_dimness">Actualizar la atenuación del fondo</string>
+    <string name="fine_tune">Ajuste fino</string>
+    <string name="renderer_status_label">Motor gráfico</string>
+    <string name="renderer_vulkan_active">Vulkan activo</string>
+    <string name="renderer_vulkan_version">Versión <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="renderer_opengl_active">OpenGL ES activo</string>
+    <string name="renderer_vulkan_fallback_reason">Alternativa a Vulkan: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="renderer_current_wallpaper_renderer">Motor gráfico actual del fondo</string>
+    <string name="renderer_preference_group">Motor de pantalla</string>
+    <string name="renderer_preference_label">API gráfica</string>
+    <string name="renderer_preference_automatic">Automática (recomendada)</string>
+    <string name="renderer_preference_automatic_helper">Usa Vulkan cuando tu teléfono lo admite y cambia a OpenGL ES si no. Los cambios se aplican al instante, en las vistas previas y en tu fondo.</string>
+    <string name="renderer_preference_vulkan_helper">Prueba Vulkan primero. Si tu teléfono no lo admite o da problemas, cambia a OpenGL ES. Los cambios se aplican al instante, en las vistas previas y en tu fondo.</string>
+    <string name="renderer_preference_opengl_helper">Usa siempre OpenGL ES y no intenta Vulkan. Los cambios se aplican al instante, en las vistas previas y en tu fondo.</string>
+    <string name="experimental">Experimental</string>
+    <string name="manualCroppingWillBeDisabled">(Desactiva el recorte manual)</string>
+    <string name="effect_atmosphere_transition">De nítido a desenfocado</string>
+    <string name="effect_atmosphere_description">Color suave y nubes que se desplazan por tu foto.</string>
+    <string name="effect_atmosphere_reverse_transition">De desenfocado a nítido</string>
+    <string name="effect_atmosphere_reverse_description">Las nubes se despejan y muestran tu foto.</string>
+    <string name="effect_glass_transition">De derecha a izquierda o fundido</string>
+    <string name="effect_glass_description">Cristal acanalado sobre tu foto, con una transición a tu elección.</string>
+    <string name="effect_glass_reverse_transition">De izquierda a derecha o fundido de salida</string>
+    <string name="effect_glass_reverse_description">El cristal acanalado se despeja, con una transición a tu elección.</string>
+    <string name="effect_color_fill_transition">De monocromo a color</string>
+    <string name="effect_color_fill_description">El color se extiende desde el punto donde está tu huella.</string>
+    <string name="effect_color_fill_reverse_transition">De color a monocromo</string>
+    <string name="effect_color_fill_reverse_description">El color se retira hacia tu huella.</string>
+    <string name="effect_canvas_sketch_transition">De boceto a imagen</string>
+    <string name="effect_canvas_sketch_description">Un dibujo de líneas limpio se convierte en tu foto.</string>
+    <string name="effect_canvas_sketch_reverse_transition">De imagen a boceto</string>
+    <string name="effect_canvas_sketch_reverse_description">Tu foto se convierte en un dibujo de líneas limpio.</string>
+    <string name="effect_frosted_transition">De nítido a desenfocado</string>
+    <string name="effect_frosted_description">Un desenfoque de cristal esmerilado simple y uniforme.</string>
+    <string name="effect_frosted_reverse_transition">De desenfocado a nítido</string>
+    <string name="effect_frosted_reverse_description">La escarcha gruesa se derrite y deja una foto clara.</string>
+    <string name="effect_halftone_transition">De nítido a <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="effect_halftone_description">Tu foto se convierte en un patrón de puntos impresos.</string>
+    <string name="effect_halftone_reverse_transition">De <xliff:g id="arg1">%1$s</xliff:g> a nítido</string>
+    <string name="effect_halftone_reverse_description">Los puntos impresos vuelven a formar tu foto completa.</string>
+    <string name="effect_vhs_transition">De cinta a nítido</string>
+    <string name="effect_vhs_description">Tu foto se reproduce como una cinta de vídeo gastada y luego el seguimiento se asienta en una imagen limpia.</string>
+    <string name="effect_vhs_reverse_transition">De nítido a cinta</string>
+    <string name="effect_vhs_reverse_description">Tu foto pasa al aspecto suave y ruidoso de una cinta de vídeo antigua.</string>
+    <string name="effect_zoom_transition">De foto a ampliada</string>
+    <string name="effect_zoom_description">Tu foto se acerca al desbloquear. El reloj se queda donde está.</string>
+    <string name="effect_zoom_reverse_transition">De ampliada a foto</string>
+    <string name="effect_zoom_reverse_description">La pantalla de bloqueo empieza ampliada y tu foto vuelve a su tamaño al desbloquear.</string>
+    <string name="effects_continue_with">Continuar con <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="effects_title">Efectos</string>
+    <string name="effects_direction">Dirección</string>
+    <string name="effects_two_directions">Ambas direcciones</string>
+    <string name="effects_show_lock_screen">Mostrar pantalla de bloqueo</string>
+    <string name="effects_play_transition">Reproducir transición</string>
+    <string name="effects_show_home_screen">Mostrar pantalla de inicio</string>
+    <string name="main_samsung_clock_setup">Configuración del reloj adaptable de Samsung</string>
+    <string name="main_appearance_settings">Ajustes de apariencia</string>
+    <string name="main_wallpaper_behavior">Comportamiento del fondo</string>
+    <string name="main_sync_colors">Sincronizar colores del sistema</string>
+    <string name="main_sync_colors_theme">Ajusta los colores del sistema a cada playlist de temas</string>
+    <string name="main_sync_colors_playlist">Ajusta los colores del sistema a cada imagen de la playlist</string>
+    <string name="main_sync_colors_single">Ajusta los colores del sistema a este fondo</string>
+    <string name="main_fine_tune">Ajuste fino</string>
+    <string name="main_wallpaper_image">Imagen del fondo</string>
+    <string name="samsung_status_choose_title">Elige una configuración compatible</string>
+    <string name="samsung_status_choose_message">Usa una sola imagen y un efecto que parta de tu foto original.</string>
+    <string name="samsung_status_single_title">Se requiere una sola imagen</string>
+    <string name="samsung_status_single_message">Esto todavía no funciona con playlists.</string>
+    <string name="samsung_status_direction_title">Cambia la dirección de la transición</string>
+    <string name="samsung_status_direction_message"><xliff:g id="arg1">%1$s</xliff:g> no parte de tu foto original.</string>
+    <string name="samsung_status_ready_title">Todo listo</string>
+    <string name="samsung_status_ready_message"><xliff:g id="arg1">%1$s</xliff:g> parte de tu foto original y usa una sola imagen.</string>
+    <string name="samsung_title">Reloj adaptable</string>
+    <string name="samsung_subtitle">Configuración de la pantalla de bloqueo de Samsung</string>
+    <string name="samsung_step1_title">Aplica Aethra a la pantalla de inicio</string>
+    <string name="samsung_step1_message">Cuando Android muestre la vista previa del fondo animado, elige solo Pantalla de inicio.</string>
+    <string name="samsung_step2_title">Pon la misma imagen en la pantalla de bloqueo</string>
+    <string name="samsung_step2_message">Usa los ajustes de Samsung o LockStar y elige exactamente la misma imagen.</string>
+    <string name="samsung_step3_title">Activa el reloj adaptable</string>
+    <string name="samsung_step3_message">Elige Reloj adaptable en el editor de pantalla de bloqueo de Samsung.</string>
+    <string name="samsung_compatible_effects">Efectos compatibles</string>
+    <string name="samsung_no_playlists">Las playlists todavía no funcionan con esta configuración.</string>
+    <string name="common_got_it">Entendido</string>
+    <string name="main_active_theme_playlists">Playlists de temas activas</string>
+    <string name="main_active_playlist">Playlist activa</string>
+    <string name="main_active_wallpaper">Fondo activo</string>
+    <string name="main_chip_light_dark">Claro + oscuro</string>
+    <string name="main_chip_playlist">Playlist</string>
+    <string name="main_chip_single">Imagen única</string>
+    <string name="main_always_home">Siempre aplicado en inicio · original en bloqueo</string>
+    <string name="main_always_lock">Siempre aplicado en bloqueo · original en inicio</string>
+    <string name="main_always_both">Siempre aplicado en inicio y bloqueo</string>
+    <string name="main_button_effect">Efecto</string>
+    <string name="main_button_image">Imagen</string>
+    <string name="main_create_wallpaper">Crear un fondo</string>
+    <string name="main_choose_effect_image">Elegir efecto e imagen</string>
+    <string name="appearance_title">Apariencia</string>
+    <string name="appearance_theme">Tema</string>
+    <string name="appearance_theme_system">Sistema</string>
+    <string name="appearance_theme_light">Claro</string>
+    <string name="appearance_theme_dark">Oscuro</string>
+    <string name="appearance_pitch_black">Fondo negro puro</string>
+    <string name="appearance_pitch_black_subtitle">Usa negro verdadero en lugar del gris oscuro habitual.</string>
+    <string name="mode_title">Modo del fondo</string>
+    <string name="mode_single">Imagen única</string>
+    <string name="mode_single_subtitle">Usa un solo fondo</string>
+    <string name="mode_new_playlist">Nueva playlist</string>
+    <string name="mode_playlist">Playlist</string>
+    <string name="mode_playlist_subtitle">Rota entre varias imágenes</string>
+    <string name="mode_folder">Playlist desde una carpeta</string>
+    <string name="mode_folder_subtitle">Vigila tus carpetas y añade fotos nuevas por sí sola</string>
+    <string name="mode_new_theme">Nuevas playlists de temas</string>
+    <string name="mode_theme">Playlists de temas</string>
+    <string name="mode_theme_subtitle">Un fondo para el modo claro y otro para el oscuro</string>
+    <string name="mode_edit_theme">Editar las playlists de temas actuales</string>
+    <string name="mode_edit_playlist">Editar la playlist actual</string>
+    <string name="mode_edit_subtitle">Cambia sus imágenes y cómo se recortan</string>
+    <string name="mode_saved">Playlists guardadas</string>
+    <string name="mode_saved_subtitle">Vuelve a una playlist que ya usaste</string>
+    <string name="preview_close">Cerrar vista previa</string>
+    <string name="preview_transition">Vista previa de la transición</string>
+    <string name="preview_always_applied">Vista previa siempre aplicada</string>
+    <string name="preview_pause">Pausar vista previa</string>
+    <string name="preview_play">Reproducir vista previa</string>
+    <string name="apply_next_transitions">A continuación, elige Pantalla de inicio y Pantalla de bloqueo en la pantalla del sistema.</string>
+    <string name="apply_next_always">A continuación, elige Pantalla de inicio y Pantalla de bloqueo. Aethra funciona en ambas y el Ajuste fino decide cuál muestra el efecto.</string>
+    <string name="common_continue">Continuar</string>
+    <string name="preview_effect_always_applied">Vista previa de <xliff:g id="arg1">%1$s</xliff:g> siempre aplicado</string>
+    <string name="preview_effect_transition">Vista previa de la transición de <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="common_home_screen">Pantalla de inicio</string>
+    <string name="common_lock_screen">Pantalla de bloqueo</string>
+    <string name="common_more_info">Más información</string>
+    <string name="common_back">Atrás</string>
+    <string name="fine_tab_effect">Efecto</string>
+    <string name="fine_tab_timing">Tiempo</string>
+    <string name="fine_tab_display">Pantalla</string>
+    <string name="model_checking">Comprobando el modelo</string>
+    <string name="model_download">Descargar el modelo de sujeto</string>
+    <string name="model_installing">Instalando el modelo</string>
+    <string name="model_download_paused">Descarga en pausa</string>
+    <string name="model_downloaded">Modelo de sujeto descargado</string>
+    <string name="model_retry_download">Reintentar la descarga del modelo</string>
+    <string name="model_paused">El modelo de Google está en pausa</string>
+    <string name="model_downloading_percent">Descargando <xliff:g id="percent" example="45%">%1$s</xliff:g></string>
+    <string name="model_downloading">Descargando el modelo</string>
+    <string name="model_group">Modelo de sujeto</string>
+    <string name="timing_playlist_group">Playlist</string>
+    <string name="timing_switch_delay">Retardo de cambio (ms)</string>
+    <string name="timing_switch_delay_helper">Si la pantalla se vuelve a encender dentro de este tiempo, se mantiene la misma imagen, así que un bloqueo y desbloqueo rápidos no la cambian. Cero cambia al instante. Máximo <xliff:g id="arg1">%1$d</xliff:g>.</string>
+    <string name="wake_group">Cuando se enciende la pantalla</string>
+    <string name="wake_animate">Animar la pantalla de bloqueo</string>
+    <string name="wake_animate_on">La pantalla de bloqueo aparece suavemente al despertar la pantalla, desde la pantalla siempre activa o desde apagada.</string>
+    <string name="wake_animate_off">La pantalla de bloqueo aparece tal cual.</string>
+    <string name="wake_zoom">Zoom</string>
+    <string name="wake_color_fill">Relleno de color</string>
+    <string name="wake_blur">Desenfoque</string>
+    <string name="wake_zoom_hint">Tu foto se asienta desde un zoom. El reloj se queda quieto, así que un reloj con profundidad muestra al sujeto encajando delante de él.</string>
+    <string name="wake_color_fill_hint">El color se extiende desde el centro de la pantalla. En una pantalla de bloqueo en blanco y negro, como con <xliff:g id="arg1">%1$s</xliff:g>, empieza en color y pasa a blanco y negro.</string>
+    <string name="wake_blur_hint">La pantalla de bloqueo se afina saliendo de un desenfoque ligero.</string>
+    <string name="wake_style">Estilo</string>
+    <string name="wake_stretch">Estiramiento de esquinas</string>
+    <string name="wake_shake">Sacudida</string>
+    <string name="wake_random">Aleatorio</string>
+    <string name="wake_random_hint">Cada despertar reproduce un estilo distinto, mezclados para que todos suenen antes de repetir. Estiramiento de esquinas, Sacudida, Persiana y Ola de tela también eligen su dirección al azar.</string>
+    <string name="wake_random_customize">Personalizar cada estilo</string>
+    <string name="wake_random_customize_on">Cada estilo se reproduce con sus propios ajustes de abajo, aparte de los que usa cuando se elige solo.</string>
+    <string name="wake_random_customize_off">Todos los estilos se reproducen con sus ajustes predeterminados.</string>
+    <string name="wake_stretch_hint">Las esquinas se estiran hacia fuera de los bordes, o hacia el centro, y vuelven a su sitio con un rebote. El reloj se mueve con la foto.</string>
+    <string name="wake_shake_hint">Toda la pantalla se sacude y luego se asienta. El reloj se mueve con la foto.</string>
+    <string name="wake_stretch_outward">Hacia fuera</string>
+    <string name="wake_stretch_inward">Hacia dentro</string>
+    <string name="wake_shake_sideways">De lado a lado</string>
+    <string name="wake_shake_vertical">Arriba y abajo</string>
+    <string name="wake_shake_twist">Giro</string>
+    <string name="wake_strength">Intensidad</string>
+    <string name="wake_shake_count">Sacudidas</string>
+    <string name="wake_ripple">Onda</string>
+    <string name="wake_glitch">Fallo</string>
+    <string name="wake_blinds">Persiana</string>
+    <string name="wake_breathe">Respiración</string>
+    <string name="wake_ripple_hint">Una onda sale del centro de la pantalla, como una piedra que cae al agua. El reloj se mueve con la foto.</string>
+    <string name="wake_glitch_hint">Una ráfaga de píxeles rotos y color dividido que se asienta en la pantalla de bloqueo.</string>
+    <string name="wake_blinds_hint">La pantalla de bloqueo se abre por tiras, una tras otra, como una persiana veneciana.</string>
+    <string name="wake_breathe_hint">La pantalla de bloqueo respira desde la penumbra y supera un poco el brillo máximo antes de asentarse.</string>
+    <string name="wake_blinds_rows">Filas</string>
+    <string name="wake_blinds_columns">Columnas</string>
+    <string name="wake_blinds_count">Tiras</string>
+    <string name="wake_breathe_swell">Intensidad</string>
+    <string name="wake_twirl">Remolino</string>
+    <string name="wake_fabric">Ola de tela</string>
+    <string name="wake_bubbles">Oleada de burbujas</string>
+    <string name="wake_twirl_hint">La foto empieza retorcida en un remolino desde el centro, con los bordes fijos, y se desenrolla hasta quedar plana.</string>
+    <string name="wake_fabric_hint">Como una tela sacudida por dos bordes opuestos: una ola nace en el centro, llega a ambos bordes y se asienta.</string>
+    <string name="wake_scale">Ampliar</string>
+    <string name="wake_scale_hint">La pantalla de bloqueo crece desde una tarjeta pequeña en el centro hasta llenar la pantalla, con un ligero rebote, sobre un suave desenfoque de sí misma. Un tamaño inicial superior al 100%% empieza ampliado y se asienta hacia atrás.</string>
+    <string name="wake_scale_start">Tamaño inicial</string>
+    <string name="wake_bubbles_hint">Una ráfaga de burbujas diminutas burbujea desde la parte inferior de la pantalla, deformando la foto a su paso, y desaparece.</string>
+    <string name="wake_twirl_twist">Giro</string>
+    <string name="wake_fabric_sides">Izquierda y derecha</string>
+    <string name="wake_fabric_ends">Arriba y abajo</string>
+    <string name="wake_fabric_depth">Profundidad</string>
+    <string name="wake_zoom_level">Nivel de zoom</string>
+    <string name="wake_length">Duración</string>
+    <string name="wake_length_ms"><xliff:g id="arg1">%1$d</xliff:g> ms</string>
+    <string name="model_required">Necesita el modelo de sujeto. Descárgalo en Modelo de sujeto, arriba.</string>
+    <string name="model_status_bundled">Integrado en la app. Código abierto, se ejecuta en tu teléfono y funciona sin conexión.</string>
+    <string name="model_status_checking">Consultando con los servicios de Google Play. Todavía no se ha descargado nada.</string>
+    <string name="model_status_optional">Necesario para el efecto de profundidad, Solo fondo y otras funciones de sujeto. Los servicios de Google Play lo descargan solo cuando tocas el botón.</string>
+    <string name="model_status_downloading">Los servicios de Google Play lo están descargando ahora.</string>
+    <string name="model_status_installing">Casi listo, terminando la instalación.</string>
+    <string name="model_status_paused">En pausa. Continuará cuando vuelvas a tener conexión.</string>
+    <string name="model_status_ready">Instalado y listo. Se ejecuta en tu teléfono, incluso sin conexión.</string>
+    <string name="model_status_failed">No se pudo comprobar el modelo. Inténtalo de nuevo cuando los servicios de Google Play funcionen.</string>
+    <string name="model_status_broken">Instalado, pero cerró la app en este teléfono, así que está en pausa. Toca Reintentar en la pantalla del reloj para probar otra vez, o se volverá a usar cuando se actualicen los servicios de Play.</string>
+    <string name="fine_title">Ajuste fino</string>
+    <string name="common_reset">Restablecer</string>
+    <string name="common_save">Guardar</string>
+    <string name="common_done">Listo</string>
+    <string name="info_poll_title">Intervalo de comprobación de desbloqueo</string>
+    <string name="info_poll_message">Los números bajos hacen que el fondo reaccione más rápido al desbloquear, pero comprueba con más frecuencia y usa un poco más de batería. En teléfonos Samsung usa 30000 ms. Si la animación empieza tarde, prueba con 50 ms.</string>
+    <string name="info_delay_title">Retardo de bloqueo</string>
+    <string name="info_delay_message">Súbelo solo si ves que el fondo se reinicia antes de que se apague la pantalla. En Samsung usa 0 ms; si no, de 500 a 800 ms si lo necesitas.</string>
+    <string name="common_about">Acerca de <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="glass_add">Añadir <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="glass_on_sharp">El lado nítido de <xliff:g id="arg1">%1$s</xliff:g> recibe el aspecto de cristal.</string>
+    <string name="glass_off_sharp">El lado nítido de <xliff:g id="arg1">%1$s</xliff:g> muestra tu foto original.</string>
+    <string name="glass_lines">Número de líneas</string>
+    <string name="common_line_thickness">Grosor de línea</string>
+    <string name="glass_transition_style">Estilo de transición</string>
+    <string name="glass_left_to_right">De izquierda a derecha</string>
+    <string name="glass_fade_out">Fundido de salida</string>
+    <string name="glass_right_to_left">De derecha a izquierda</string>
+    <string name="glass_fade_in">Fundido de entrada</string>
+    <string name="common_background_only">Solo el fondo</string>
+    <string name="glass_forced_background">Siempre activo mientras el efecto de profundidad del reloj o Adaptar al sujeto estén activados, para que el cristal nunca cubra al sujeto que está delante del reloj.</string>
+    <string name="glass_inactive">Pone líneas de cristal sobre todo el fondo.</string>
+    <string name="glass_active">Mantiene nítido al sujeto y convierte en cristal solo el fondo.</string>
+    <string name="common_waiting_model">Tu fondo se queda como está hasta que el modelo de sujeto esté listo.</string>
+    <string name="clock_show">Mostrar el reloj en el fondo</string>
+    <string name="clock_show_on_hint">Desactiva el reloj propio de la pantalla de bloqueo de tu teléfono para no ver dos.</string>
+    <string name="clock_show_off_hint">Dibuja un reloj directamente en tu fondo.</string>
+    <string name="clock_show_on">Mostrar en</string>
+    <string name="common_both">Ambas</string>
+    <string name="clock_adapt">Adaptar al sujeto</string>
+    <string name="clock_adapt_on">Los dígitos se estiran hacia abajo hasta justo encima del sujeto y quedan delante de él.</string>
+    <string name="clock_adapt_off">Desactivado: los dígitos ocupan toda la altura e ignoran al sujeto.</string>
+    <string name="clock_depth_hint">Pone al sujeto delante del reloj, de modo que parece que el reloj está detrás. Funciona mejor con un sujeto claro.</string>
+    <string name="clock_choose_style">Elegir estilo, posición y tamaño</string>
+    <string name="halftone_dot_size">Tamaño del punto</string>
+    <string name="halftone_bw">Blanco y negro</string>
+    <string name="halftone_inactive">Imprime todo el fondo en <xliff:g id="arg1">%1$s</xliff:g>.</string>
+    <string name="halftone_active">Mantiene nítido al sujeto e imprime solo el fondo.</string>
+    <string name="origin_group">Origen del color</string>
+    <string name="origin_horizontal">Posición horizontal</string>
+    <string name="origin_vertical">Posición vertical</string>
+    <string name="canvas_segmentation">Segmentación del sujeto</string>
+    <string name="canvas_inactive">Dibuja un boceto de todo el fondo.</string>
+    <string name="canvas_active">El boceto se construye alrededor del contorno del sujeto.</string>
+    <string name="canvas_waiting">Dibuja un boceto de todo el fondo hasta que el modelo esté listo.</string>
+    <string name="canvas_detail">Detalle del boceto</string>
+    <string name="atmos_color_group">Color de <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="atmos_saturation">Saturación</string>
+    <string name="atmos_contrast">Contraste</string>
+    <string name="grain_group">Grano de película</string>
+    <string name="grain_add">Añadir grano</string>
+    <string name="grain_hint">Una ligera textura de película sobre el fondo desenfocado.</string>
+    <string name="grain_size">Tamaño del grano</string>
+    <string name="grain_strength">Intensidad del grano</string>
+    <string name="model_uses_bundled">Usa el modelo integrado en la app. <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="model_uses_installed">Usa el modelo instalado en tu teléfono. <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="timing_always_home">El efecto permanece en la pantalla de inicio. La pantalla de bloqueo muestra la foto original.</string>
+    <string name="timing_always_lock">El efecto permanece en la pantalla de bloqueo. La pantalla de inicio muestra la foto original.</string>
+    <string name="timing_always_both">El efecto permanece en ambas pantallas.</string>
+    <string name="timing_behavior_group">Comportamiento del efecto</string>
+    <string name="timing_animate">Animar las transiciones</string>
+    <string name="timing_animate_on">Reproduce el efecto al bloquear o desbloquear el teléfono.</string>
+    <string name="timing_animate_off">Mantiene el efecto completo en las pantallas que elijas.</string>
+    <string name="timing_unlock_group">Respuesta al desbloqueo</string>
+    <string name="timing_poll">Intervalo de comprobación de desbloqueo (ms)</string>
+    <string name="timing_poll_helper">Estándar: 50 | Samsung: 30000</string>
+    <string name="timing_delay">Retardo de bloqueo (ms)</string>
+    <string name="timing_delay_helper">Estándar: 800 | Samsung: 0</string>
+    <string name="timing_animation_group">Animación</string>
+    <string name="timing_duration">Duración (ms)</string>
+    <string name="timing_duration_helper">Recomendado para <xliff:g id="arg1">%1$s</xliff:g>: <xliff:g id="arg2">%2$d</xliff:g> ms</string>
+    <string name="timing_keep_group">Mantener el efecto aplicado en</string>
+    <string name="timing_still_live"><xliff:g id="arg1">%1$s</xliff:g> Sigue siendo un fondo animado.</string>
+    <string name="display_appearance_group">Aspecto del fondo</string>
+    <string name="display_dimness">Atenuación</string>
+    <string name="display_blur">Intensidad del desenfoque</string>
+    <string name="display_scrolling">Desplazamiento del fondo</string>
+    <string name="display_playlist_group">Playlist</string>
+    <string name="display_rotation">Modo de rotación</string>
+    <string name="rotation_every_lock">En cada bloqueo (instantáneo)</string>
+    <string name="settings_saved">Ajustes guardados</string>
+    <string name="clock_style_liquid_glass">Cristal</string>
+    <string name="clock_style_liquid_glass_description">Dígitos de cristal en una fila</string>
+    <string name="clock_style_liquid_glass_stacked">Cristal apilado</string>
+    <string name="clock_style_liquid_glass_stacked_description">Dígitos de cristal, horas sobre minutos</string>
+    <string name="clock_style_translucent">Translúcido</string>
+    <string name="clock_style_translucent_description">Una sola pieza de cristal, horas y minutos en una fila</string>
+    <string name="clock_style_translucent_stacked">Translúcido apilado</string>
+    <string name="clock_style_translucent_stacked_description">Una sola pieza de cristal, horas sobre minutos</string>
+    <string name="clock_style_adaptive">Adaptable</string>
+    <string name="clock_style_adaptive_description">Los dígitos se estiran alrededor del sujeto</string>
+    <string name="clock_style_adaptive_stacked">Adaptable apilado</string>
+    <string name="clock_style_adaptive_stacked_description">Horas sobre minutos, estirándose alrededor del sujeto</string>
+    <string name="clock_style_normal">Normal</string>
+    <string name="clock_style_normal_description">Dígitos sólidos en una fila, con cualquier fuente</string>
+    <string name="clock_style_normal_stacked">Normal apilado</string>
+    <string name="clock_style_normal_stacked_description">Dígitos sólidos, horas sobre minutos, con cualquier fuente</string>
+    <string name="clock_layout">Disposición</string>
+    <string name="clock_layout_row">Una fila</string>
+    <string name="clock_layout_stacked">Apilado</string>
+    <string name="clock_show_colon">Mostrar los dos puntos</string>
+    <string name="clock_show_colon_hint">Los dos puntos entre las horas y los minutos</string>
+    <string name="clock_font_default">Clásica</string>
+    <string name="clock_font_tower">Torre</string>
+    <string name="clock_font_heavy">Pesada</string>
+    <string name="clock_font_narrow">Estrecha</string>
+    <string name="clock_font_geometric">Geométrica</string>
+    <string name="clock_font_soft">Suave</string>
+    <string name="clock_font_chunky">Robusta</string>
+    <string name="clock_font_bubble">Burbuja</string>
+    <string name="clock_font_techno">Techno</string>
+    <string name="clock_font_block">Bloque</string>
+    <string name="clock_font_wireframe">Alambre</string>
+    <string name="clock_font_dots">Matriz de puntos</string>
+    <string name="clock_font_neon">Líneas de neón</string>
+    <string name="clock_font_brush">Pincel</string>
+    <string name="clock_font_didone">Didone</string>
+    <string name="clock_font_serif">Serif</string>
+    <string name="clock_font_poster">Cartel</string>
+    <string name="clock_font_hanzi">Números chinos</string>
+    <string name="clock_variant_tall">Alta</string>
+    <string name="clock_variant_short">Baja</string>
+    <string name="clock_variant_regular">Normal</string>
+    <string name="clock_variant_bold">Negrita</string>
+    <string name="clock_variant_light">Ligera</string>
+    <string name="clock_variant_heavy">Pesada</string>
+    <string name="clock_colour_white">Blanco</string>
+    <string name="clock_colour_warm_white">Blanco cálido</string>
+    <string name="clock_colour_cool_white">Blanco frío</string>
+    <string name="clock_colour_sand">Arena</string>
+    <string name="clock_colour_blush">Rubor</string>
+    <string name="clock_colour_coral">Coral</string>
+    <string name="clock_colour_amber">Ámbar</string>
+    <string name="clock_colour_mint">Menta</string>
+    <string name="clock_colour_sky">Cielo</string>
+    <string name="clock_colour_periwinkle">Pervinca</string>
+    <string name="clock_colour_lilac">Lila</string>
+    <string name="clock_colour_slate">Pizarra</string>
+    <string name="clock_pick_colour">Elegir un color</string>
+    <string name="clock_hint_eyedropper">Toca la foto para tomar su color</string>
+    <string name="clock_hint_gestures">Arrastra para mover · Pellizca para cambiar el tamaño · Tira de una esquina para remodelar</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="clock_colour_adaptive">Adaptable</string>
+    <string name="clock_colour_auto">Automático</string>
+    <string name="clock_hide_wheel">Ocultar rueda</string>
+    <string name="clock_colour_wheel">Rueda de color</string>
+    <string name="clock_from_photo">De la foto</string>
+    <string name="clock_colour_solid_hint">Los dígitos se dibujan en este color.</string>
+    <string name="clock_colour_glass_hint">Los dígitos de cristal reciben un tinte de este color y los brillos siguen siendo blancos.</string>
+    <string name="clock_fit_to_clock">Ajustar al reloj</string>
+    <string name="clock_date_above">Fecha encima</string>
+    <string name="clock_weight">Grosor</string>
+    <string name="clock_weight_thin">Fina</string>
+    <string name="clock_weight_bold">Negrita</string>
+    <string name="clock_show_date_hint">Se coloca encima del reloj con un tamaño acorde. Muévela y cámbiale el tamaño igual que al reloj.</string>
+    <string name="common_try_again">Reintentar</string>
+    <string name="clock_detection_off">La detección de sujeto se cerraba continuamente, así que está desactivada por ahora. Toca Reintentar para probar otra vez.</string>
+    <string name="clock_cant_fit">Los dígitos todavía no caben alrededor del sujeto. <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="clock_no_depth">Todavía no hay efecto de profundidad. <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="clock_brightness">Brillo</string>
+    <string name="guide_pixel_summary">Los teléfonos Pixel no tienen un ajuste para ocultar el reloj de la pantalla de bloqueo. Puedes hacerlo más pequeño para que tape menos el reloj del fondo.</string>
+    <string name="guide_pixel_step1">Mantén pulsado un espacio vacío de la pantalla de inicio y toca Fondo y estilo.</string>
+    <string name="guide_pixel_step2">Abre la pestaña Pantalla de bloqueo y elige el estilo de reloj más pequeño.</string>
+    <string name="guide_pixel_step3">En Android 16 y posteriores, desactiva Tamaño grande del reloj.</string>
+    <string name="guide_oppo_summary">OxygenOS, ColorOS y realme UI permiten cambiar el estilo del reloj de la pantalla de bloqueo, pero todavía no hemos encontrado cómo ocultarlo.</string>
+    <string name="guide_oppo_step1">Mantén pulsada la pantalla de bloqueo (o abre Ajustes &gt; Fondos y estilo) para editarla.</string>
+    <string name="guide_oppo_step2">Toca el reloj y elige el estilo más pequeño o más fino.</string>
+    <string name="guide_oppo_step3">Si tu versión ofrece color u opacidad del reloj, prueba el valor más bajo.</string>
+    <string name="guide_xiaomi_summary">HyperOS y MIUI permiten cambiar el estilo del reloj de la pantalla de bloqueo, pero todavía no hemos encontrado cómo ocultarlo.</string>
+    <string name="guide_xiaomi_step1">Abre Ajustes y busca «Pantalla siempre activa y bloqueo».</string>
+    <string name="guide_xiaomi_step2">Toca Formato del reloj de la pantalla de bloqueo y elige el estilo menos intrusivo.</string>
+    <string name="guide_xiaomi_step3">La app Temas a veces tiene estilos de pantalla de bloqueo con un reloj más pequeño.</string>
+    <string name="guide_nothing_summary">Nothing OS 3 y posteriores permiten personalizar el reloj de la pantalla de bloqueo. Que se pueda quitar depende de tu versión.</string>
+    <string name="guide_nothing_step1">Mantén pulsada la pantalla de bloqueo y toca Personalizar pantalla de bloqueo.</string>
+    <string name="guide_nothing_step2">Toca el reloj y busca entre los estilos el más pequeño, o una opción para quitarlo.</string>
+    <string name="guide_motorola_summary">Los teléfonos Motorola no tienen un ajuste para ocultar el reloj de la pantalla de bloqueo. Puedes cambiar su estilo o hacerlo más pequeño.</string>
+    <string name="guide_motorola_step1">Abre Ajustes &gt; Pantalla &gt; Pantalla de bloqueo.</string>
+    <string name="guide_motorola_step2">Elige un estilo de reloj más pequeño.</string>
+    <string name="guide_unknown_summary">Todavía no tenemos instrucciones para esta marca.</string>
+    <string name="guide_brand_samsung_new">Samsung (One UI 7 o posterior)</string>
+    <string name="guide_brand_samsung_old">Samsung (One UI 6 o anterior)</string>
+    <string name="guide_samsung_old_summary">La app Good Lock de Samsung puede quitar el reloj de la pantalla de bloqueo en esta versión.</string>
+    <string name="guide_samsung_old_step1">Instala Good Lock desde Galaxy Store y abre el módulo LockStar.</string>
+    <string name="guide_samsung_old_step2">Activa LockStar y toca la vista previa de la pantalla de bloqueo.</string>
+    <string name="guide_samsung_old_step3">Toca el reloj y usa el icono menos (–) para quitarlo; luego guarda.</string>
+    <string name="help_title">Reloj del fondo</string>
+    <string name="help_subtitle">Funciona mejor solo</string>
+    <string name="help_intro">Se ve mejor cuando puedes ocultar el reloj propio de la pantalla de bloqueo de tu teléfono. Si no puedes, verás dos relojes en la pantalla de bloqueo.</string>
+    <string name="help_your_device">Tu dispositivo</string>
+    <string name="help_on_brand">En <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="help_on_your_device">En tu dispositivo</string>
+    <string name="help_search_hint">Haz una búsqueda rápida en línea para ver si tu teléfono permite ocultar el reloj de la pantalla de bloqueo.</string>
+    <string name="help_search_button">Buscar tu dispositivo en la web</string>
+    <string name="help_disclaimer">Es posible que estos pasos no coincidan con tu modelo o versión de software, porque los fabricantes cambian cosas en las actualizaciones. Si no funcionan, una búsqueda rápida de tu teléfono debería ayudar.</string>
+    <string name="playlist_edit_title">Editar playlist</string>
+    <string name="playlist_new_title">Nueva playlist</string>
+    <string name="playlist_apply_title">Aplicar fondo</string>
+    <string name="playlist_apply_message">En la siguiente pantalla, toca:
+
+Establecer fondo › Pantalla de inicio y pantalla de bloqueo.
+
+Así el efecto de la pantalla de bloqueo funciona bien.</string>
+    <string name="playlist_set_wallpaper">Establecer fondo</string>
+    <string name="playlist_processing">Procesando <xliff:g id="arg1">%1$d</xliff:g> de <xliff:g id="arg2">%2$d</xliff:g> imágenes…</string>
+    <string name="playlist_getting_ready">Preparando tu playlist…</string>
+    <string name="playlist_error_storage">No se pudo guardar la playlist. Comprueba que tengas espacio libre e inténtalo de nuevo.</string>
+    <string name="playlist_error_metadata">Algo salió mal al guardar la playlist. Inténtalo de nuevo.</string>
+    <string name="playlist_error_folder_image">No se pueden abrir algunas fotos. ¿Se movió o renombró su carpeta?</string>
+    <string name="playlist_image_unavailable">No se puede abrir esta foto. Puede que su carpeta se haya movido o renombrado.</string>
+    <string name="playlist_error_unexpected">No se pudo preparar la playlist. Inténtalo de nuevo.</string>
+    <string name="playlist_applied">Todo listo. Ahora elige Pantalla de inicio y Pantalla de bloqueo.</string>
+    <string name="playlist_no_picker">Tu teléfono no parece tener un selector de fondos animados.</string>
+    <string name="playlist_saved_missing">Esta playlist guardada ya no existe.</string>
+    <string name="playlist_crops_not_restored">No se pudieron restaurar algunos recortes.</string>
+    <string name="playlist_empty">La playlist está vacía</string>
+    <string name="theme_playlists_title">Playlists de temas</string>
+    <string name="theme_tab_light">Claro</string>
+    <string name="theme_tab_dark">Oscuro</string>
+    <string name="theme_set_playlists">Establecer playlists</string>
+    <string name="theme_apply_title">Aplicar playlists de temas</string>
+    <string name="theme_apply_message">En la siguiente pantalla, toca:
+
+Establecer fondo › Pantalla de inicio y pantalla de bloqueo.</string>
+    <string name="theme_getting_ready">Preparando tus playlists de temas…</string>
+    <string name="theme_need_both">Añade al menos una imagen a cada playlist</string>
+    <string name="theme_error_storage">No se pudieron guardar las playlists. Comprueba que tengas espacio libre e inténtalo de nuevo.</string>
+    <string name="theme_error_metadata">Algo salió mal al guardar las playlists. Inténtalo de nuevo.</string>
+    <string name="theme_error_unexpected">No se pudieron preparar las playlists. Inténtalo de nuevo.</string>
+    <string name="theme_ready">Las playlists de temas están listas</string>
+    <string name="playlist_apply">Aplicar playlist</string>
+    <string name="playlist_rename">Renombrar playlist</string>
+    <string name="crop_default_options">Opciones de recorte predeterminadas</string>
+    <string name="theme_light_wallpapers">Fondos del tema claro</string>
+    <string name="theme_dark_wallpapers">Fondos del tema oscuro</string>
+    <string name="playlist_empty_hint">Toca Añadir para elegir fotos para esta playlist.</string>
+    <string name="playlist_empty_hint_light">Toca Añadir para elegir fotos para la playlist clara.</string>
+    <string name="playlist_empty_hint_dark">Toca Añadir para elegir fotos para la playlist oscura.</string>
+    <string name="playlist_page_of"><xliff:g id="arg1">%1$d</xliff:g> de <xliff:g id="arg2">%2$d</xliff:g></string>
+    <string name="glass_add_subtitle">Mantiene la animación de <xliff:g id="arg1">%1$s</xliff:g> y termina en cristal acanalado.</string>
+    <string name="playlist_add">Añadir</string>
+    <string name="playlist_follow_hint">Sigue una carpeta y sus fotos nuevas se añaden solas</string>
+    <string name="playlist_following_hint">Las fotos nuevas de estas carpetas se añaden al abrir la app</string>
+    <string name="playlist_stop_following">Dejar de seguir <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="playlist_follow_folder">Seguir carpeta</string>
+    <string name="playlist_folders">Carpetas</string>
+    <string name="playlist_edited">Editada</string>
+    <string name="playlist_remove_image">Quitar imagen</string>
+    <string name="playlist_no_images">Aún no hay imágenes</string>
+    <string name="fit_fill">Llenar pantalla (recortar)</string>
+    <string name="fit_show_all">Ajustar imagen (mostrar todo)</string>
+    <string name="fit_stretch">Estirar</string>
+    <string name="fit_rotate">Girar para ajustar (horizontal)</string>
+    <string name="fill_black">Barras negras</string>
+    <string name="fill_repeat">Repetir patrón</string>
+    <string name="fill_mirror">Reflejar patrón</string>
+    <string name="crop_fill_space_with">Rellenar el espacio vacío con:</string>
+    <string name="crop_title">Encuadrar fondo</string>
+    <string name="crop_image_fit">Ajuste de la imagen</string>
+    <string name="crop_empty_fill">Relleno del espacio vacío</string>
+    <string name="saved_title">Playlists guardadas</string>
+    <string name="saved_empty">Cada playlist que aplicas se guarda aquí, para que puedas volver a ella después de usar una sola imagen durante un tiempo.</string>
+    <string name="saved_delete_title">¿Eliminar la playlist?</string>
+    <string name="saved_delete_active">«<xliff:g id="arg1">%1$s</xliff:g>» es tu fondo ahora mismo. Seguirá reproduciéndose, pero cuando cambies a otra cosa no se guardará aquí.</string>
+    <string name="common_delete">Eliminar</string>
+    <string name="saved_current">Fondo actual</string>
+    <string name="common_more_options">Más opciones</string>
+    <string name="common_rename">Renombrar</string>
+    <string name="saved_name_title">Nombre de la playlist</string>
+    <string name="folders_unreadable">No se pudo abrir esa carpeta. Elige una carpeta del almacenamiento de tu teléfono.</string>
+    <string name="folders_unavailable">Este teléfono no tiene selector de carpetas, así que las playlists de carpeta no están disponibles.</string>
+    <string name="saved_rename_failed">No se pudo renombrar la playlist. Inténtalo de nuevo.</string>
+    <string name="saved_delete_failed">No se pudo eliminar la playlist. Inténtalo de nuevo.</string>
+    <string name="crop_no_image">No llegó ninguna imagen. Elige una de nuevo.</string>
+    <string name="crop_preview_transition">Vista previa de la transición</string>
+    <string name="crop_saving">Guardando el fondo…</string>
+    <string name="crop_error_decode">No se pudo abrir esta imagen. Prueba con otra.</string>
+    <string name="crop_error_unexpected">No se pudo preparar la imagen. Inténtalo de nuevo.</string>
+    <string name="crop_applying">Aplicando…</string>
+    <string name="crop_error_storage">No se pudo guardar el fondo. Comprueba que tengas espacio libre e inténtalo de nuevo.</string>
+    <string name="crop_error_storage_blocked">No se pudo guardar el fondo porque se bloqueó el acceso al almacenamiento.</string>
+    <string name="crop_error_apply">No se pudo establecer el fondo. Inténtalo de nuevo.</string>
+    <string name="crop_error_open">No se pudo abrir esta imagen. Prueba con otra.</string>
+    <string name="crop_error_prepare">No se pudo preparar esta imagen. Inténtalo de nuevo.</string>
+    <string name="crop_error_save">No se pudo guardar la imagen recortada. Comprueba que tengas espacio libre e inténtalo de nuevo.</string>
+    <string name="crop_error_save_blocked">No se pudo guardar la imagen recortada porque se bloqueó el acceso al almacenamiento.</string>
+    <string name="crop_error_save_prepare">No se pudo preparar la imagen recortada. Inténtalo de nuevo.</string>
+    <string name="effects_change_title">Cambiar efecto</string>
+    <string name="effects_choose_title">Elegir efecto</string>
+    <string name="folders_updated">Carpetas actualizadas. <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="status_live">Tu fondo está activo. Puedes ajustarlo abajo.</string>
+    <string name="palette_title">Diagnóstico de paleta</string>
+    <string name="palette_pipeline">Proceso de color de <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="palette_reading">Leyendo los valores actuales</string>
+    <string name="palette_comparison">Comparación entre fondo y sistema</string>
+    <string name="palette_sync_on">Sincronización activada</string>
+    <string name="palette_sync_off">Sincronización desactivada</string>
+    <string name="palette_extracted">Colores extraídos</string>
+    <string name="palette_api_colors">Colores de la API de fondos</string>
+    <string name="palette_system">Paleta de colores del sistema</string>
+    <string name="palette_theme_state">Estado del tema del sistema</string>
+    <string name="palette_source">Origen: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="palette_seed">Semilla: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="palette_unknown">desconocido</string>
+    <string name="palette_unavailable">no disponible</string>
+    <string name="palette_applying">Aplicando la paleta…</string>
+    <string name="palette_force_apply">Forzar aplicación de la paleta</string>
+    <string name="palette_sync_needed">Activa Sincronizar colores del sistema en la pantalla principal para ejecutar esta prueba.</string>
+    <string name="palette_not_available">N/D</string>
+    <string name="palette_force_requested">Aethra pidió al fondo activo que actualizara sus colores en <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="palette_force_request_failed">Aethra no pudo pedir al fondo que actualizara sus colores en <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="palette_decode_failed">No se pudo decodificar la imagen del fondo</string>
+    <string name="palette_extraction_failed">Falló la extracción de color</string>
+    <string name="palette_api_read_failed">No se pudieron leer los colores de la API de fondos</string>
+    <string name="palette_system_read_failed">No se pudo leer la paleta del sistema</string>
+    <string name="palette_theme_read_failed">No se pudo leer el estado del tema del sistema</string>
+    <string name="palette_no_errors">Errores de la app: ninguno</string>
+    <string name="palette_no_errors_detail">La extracción de color y la devolución de llamada de colores del fondo de Android terminaron en <xliff:g id="arg1">%1$s</xliff:g>.</string>
+    <string name="palette_api_empty">La API de fondos no tiene colores</string>
+    <string name="palette_api_empty_detail">Android todavía no ha guardado una paleta del fondo activo.</string>
+    <string name="palette_api_accepted">Android aceptó la paleta de Aethra</string>
+    <string name="palette_api_accepted_detail">WallpaperManager devuelve los mismos tres colores que el extractor de Aethra.</string>
+    <string name="palette_api_differs">Los colores de la API de fondos son distintos</string>
+    <string name="palette_api_differs_detail">El fondo activo y Android no coinciden ahora mismo en los colores publicados.</string>
+    <string name="palette_system_differs">La paleta del sistema es distinta en <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="palette_system_differs_detail">Android aceptó los colores del fondo de Aethra, pero los colores de acento de <xliff:g id="arg1">%1$s</xliff:g> siguen usando otra paleta.</string>
+    <string name="palette_seed_unavailable">una semilla no disponible</string>
+    <string name="palette_preset_source">El origen del color en <xliff:g id="arg1">%1$s</xliff:g> es un preajuste</string>
+    <string name="palette_preset_source_detail"><xliff:g id="arg1">%1$s</xliff:g> indica <xliff:g id="arg2">%2$s</xliff:g> como su semilla fija de tema en lugar de usar el fondo activo.</string>
+    <string name="palette_force_unchanged">Resultado del forzado: <xliff:g id="arg1">%1$s</xliff:g> no cambió</string>
+    <string name="palette_force_unchanged_detail">El fondo publicó sus colores, pero el tema del sistema en <xliff:g id="arg1">%1$s</xliff:g> no se actualizó.</string>
+    <string name="palette_force_changed">Resultado del forzado: la paleta del sistema cambió</string>
+    <string name="palette_force_changed_detail">Los colores de acento de <xliff:g id="arg1">%1$s</xliff:g> cambiaron después de que Aethra publicara los colores.</string>
+    <string name="palette_stage_waiting">Esperando al fondo</string>
+    <string name="palette_stage_queued">Actualización del fondo en cola</string>
+    <string name="palette_stage_extracting">El fondo está extrayendo colores</string>
+    <string name="palette_stage_published">El fondo publicó sus colores</string>
+    <string name="palette_stage_disabled">La sincronización de colores del fondo está desactivada</string>
+    <string name="palette_stage_missing">Falta la imagen del fondo</string>
+    <string name="palette_stage_extraction_failed">Falló la extracción de color del fondo</string>
+    <string name="palette_stage_publish_failed">Falló la devolución de llamada de colores del fondo</string>
+    <string name="palette_stage_force_failed">Falló la solicitud de forzar la paleta</string>
+    <string name="palette_stage_other">Estado del fondo: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="palette_device">Dispositivo</string>
+    <string name="palette_trace_queued"><xliff:g id="arg1">%1$s</xliff:g> puso en cola una actualización de la paleta</string>
+    <string name="palette_trace_disabled">La sincronización de colores del sistema está desactivada</string>
+    <string name="palette_trace_missing">El archivo del fondo activo falta o no se puede leer</string>
+    <string name="palette_trace_extracting"><xliff:g id="arg1">%1$s</xliff:g> está extrayendo colores</string>
+    <string name="palette_trace_published"><xliff:g id="arg1">%1$s</xliff:g> terminó notifyColorsChanged()</string>
+    <string name="palette_trace_rejected">Android rechazó la devolución de llamada de colores del fondo</string>
+    <string name="palette_trace_failed">El fondo no pudo publicar sus colores</string>
+    <string name="palette_trace_unknown_failure">Fallo de extracción desconocido</string>
+    <string name="palette_trace_rejected_empty">Android rechazó la devolución de llamada de colores vacía del fondo</string>
+    <string name="grain_size_very_fine">Muy fino</string>
+    <string name="grain_size_fine">Fino</string>
+    <string name="grain_size_medium">Medio</string>
+    <string name="grain_size_coarse">Grueso</string>
+    <string name="grain_size_very_coarse">Muy grueso</string>
+    <string name="grain_strength_barely">Apenas perceptible</string>
+    <string name="grain_strength_subtle">Sutil</string>
+    <string name="grain_strength_medium">Medio</string>
+    <string name="grain_strength_strong">Fuerte</string>
+    <string name="grain_strength_heavy">Intenso</string>
+    <string name="subject_failure">Algo salió mal (<xliff:g id="arg1">%1$s</xliff:g>, <xliff:g id="arg2">%2$s</xliff:g>)</string>
+    <string name="subject_failure_detail">Algo salió mal (<xliff:g id="arg1">%1$s</xliff:g>, <xliff:g id="arg2">%2$s</xliff:g>: <xliff:g id="arg3">%3$s</xliff:g>)</string>
+    <string name="subject_model_paused">La detección de sujeto de Google cerró la app en este teléfono, así que está en pausa. Es un problema de una actualización reciente de los servicios de Google Play, no de tu foto. Toca Reintentar para probar otra vez, o lo intentará solo cuando se actualicen los servicios de Play.</string>
+    <string name="subject_turned_off">La detección de sujeto cerraba la app continuamente, así que está desactivada. Puedes volver a activarla desde la pantalla del reloj.</string>
+    <string name="subject_skipping">La detección de sujeto cerró la app la última vez, así que se omite esta vez. Lo intentará de nuevo en breve.</string>
+    <string name="subject_unusable_answer">El modelo de sujeto de Google dio una respuesta inutilizable para esta foto (marcó toda la imagen como sujeto). Es el modelo, no tu foto. Toca Reintentar o prueba con otra foto.</string>
+    <string name="subject_model_missing">El modelo de sujeto de Google todavía no está en este teléfono. Puedes descargarlo en Ajuste fino, con el botón Descargar el modelo de sujeto.</string>
+    <string name="subject_no_result">El modelo no devolvió ningún resultado</string>
+    <string name="subject_unexpected_result">El modelo devolvió algo inesperado</string>
+    <string name="subject_too_large">El sujeto ocupa demasiado de la foto (<xliff:g id="percent" example="80%">%1$s</xliff:g>). Prueba con una donde se vea más fondo.</string>
+    <string name="subject_not_found">No se encontró un sujeto claro en esta foto</string>
+    <string name="subject_unclear">Se encontró algo, pero no con la claridad suficiente para usarlo</string>
+    <string name="subject_too_small">El sujeto es demasiado pequeño o fino para usarlo</string>
+    <string name="vulkan_reason_query_failed">No se pudo comprobar Vulkan en este teléfono</string>
+    <string name="vulkan_reason_no_11">Este teléfono no ofrece Vulkan 1.1</string>
+    <string name="vulkan_reason_no_runtime">No se encontró un controlador Vulkan compatible</string>
+    <string name="renderer_vulkan_blocked_hint">Vulkan se desactivó tras fallar antes, así que tu fondo usa OpenGL ES. Puedes volver a intentarlo: si falla de nuevo, Aethra simplemente vuelve a OpenGL ES.</string>
+    <string name="renderer_try_vulkan_again">Probar Vulkan de nuevo</string>
+    <string name="vulkan_reason_blocked">Vulkan se desactivó después de que el controlador gráfico fallara antes</string>
+    <string name="vulkan_reason_no_renderer">Este efecto no tiene un motor de render Vulkan</string>
+    <string name="vulkan_reason_driver_crash">El controlador gráfico de tu teléfono cerró el fondo en Vulkan</string>
+    <string name="saved_default_name">Playlist</string>
+    <string name="saved_default_name_dated">Playlist · <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="folders_unnamed">Carpeta sin nombre</string>
+    <plurals name="rotation_minutes">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> minuto</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> minutos</item>
+    </plurals>
+    <plurals name="rotation_hours">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> hora</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> horas</item>
+    </plurals>
+    <plurals name="playlist_images_added">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> imagen añadida</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> imágenes añadidas</item>
+    </plurals>
+    <plurals name="playlist_deleted_removed">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> imagen eliminada quitada</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> imágenes eliminadas quitadas</item>
+    </plurals>
+    <plurals name="playlist_folder_images_added">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> imagen añadida desde carpetas</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> imágenes añadidas desde carpetas</item>
+    </plurals>
+    <plurals name="theme_light_images_added">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> imagen clara añadida</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> imágenes claras añadidas</item>
+    </plurals>
+    <plurals name="theme_dark_images_added">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> imagen oscura añadida</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> imágenes oscuras añadidas</item>
+    </plurals>
+    <plurals name="saved_delete_message">
+        <item quantity="one">Esto elimina «<xliff:g id="arg1">%1$s</xliff:g>» y su <xliff:g id="arg2">%2$d</xliff:g> imagen.</item>
+        <item quantity="other">Esto elimina «<xliff:g id="arg1">%1$s</xliff:g>» y sus <xliff:g id="arg2">%2$d</xliff:g> imágenes.</item>
+    </plurals>
+    <plurals name="common_image_count">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> imagen</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> imágenes</item>
+    </plurals>
+    <plurals name="saved_watches_folders">
+        <item quantity="one">vigila <xliff:g id="arg1">%1$d</xliff:g> carpeta</item>
+        <item quantity="other">vigila <xliff:g id="arg1">%1$d</xliff:g> carpetas</item>
+    </plurals>
+    <plurals name="folders_added">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> imagen nueva añadida.</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> imágenes nuevas añadidas.</item>
+    </plurals>
+    <plurals name="folders_removed">
+        <item quantity="one"><xliff:g id="arg1">%1$d</xliff:g> imagen eliminada quitada.</item>
+        <item quantity="other"><xliff:g id="arg1">%1$d</xliff:g> imágenes eliminadas quitadas.</item>
+    </plurals>
+    <plurals name="subject_crashed_streak">
+        <item quantity="one">La detección de sujeto cerró la app <xliff:g id="arg1">%1$d</xliff:g> vez seguida, así que está desactivada. Puedes volver a activarla desde la pantalla del reloj.</item>
+        <item quantity="other">La detección de sujeto cerró la app <xliff:g id="arg1">%1$d</xliff:g> veces seguidas, así que está desactivada. Puedes volver a activarla desde la pantalla del reloj.</item>
+    </plurals>
+</resources>

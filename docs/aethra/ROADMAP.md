@@ -46,7 +46,7 @@ Still to do (structure is the original, only the skin is Aethra):
 - Effect selector, editor hub (`MainScreen`), fine tune, clock/glass/depth editor, playlist editors: rebuild layouts with
   Aethra components and large live previews. Needs on-device iteration because the previews are GL surfaces.
 - Island sub pages (`PageActivity`) and Inbox still open as their own full screens with a back button.
-- Island screens are English only (hard-coded strings in about 2000 lines); localize to match the shell.
+- Island screens: Spanish through a lookup table (ADR-012); move to string resources when those screens are rewritten in Compose.
 - Make `IslandOverlay` read `AethraViewBridge`/the Aethra palette.
 - Onboarding restyled by `Hig` but not restructured.
 

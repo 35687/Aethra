@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import androidx.compose.ui.graphics.toArgb
 import com.aethra.design.AethraColors
 import com.aethra.design.AethraViewTheme
+import com.ajit.dynamicisland.ui.L10n
 import com.app.nosatmosphereeffect.R
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
@@ -80,7 +81,7 @@ class Hig(val ctx: Context, private val colors: AethraColors = AethraViewTheme.c
     }
 
     fun text(t: CharSequence?, style: Style = Style.BODY, color: Int = label, lines: Int = Int.MAX_VALUE) = TextView(ctx).apply {
-        text = t; setTextColor(color); setTextSize(TypedValue.COMPLEX_UNIT_SP, style.sp)
+        text = L10n.tr(ctx, t); setTextColor(color); setTextSize(TypedValue.COMPLEX_UNIT_SP, style.sp)
         if (style.bold) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         if (style == Style.LARGE_TITLE) { typeface = Typeface.create("sans-serif-light", Typeface.NORMAL); letterSpacing = -0.02f }
         if (style == Style.LABEL) letterSpacing = 0.12f
@@ -140,9 +141,9 @@ class Hig(val ctx: Context, private val colors: AethraColors = AethraViewTheme.c
         val wrap = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(22), 0, 0) }
         if (header != null || action != null) {
             val h = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM; setPadding(dp(16), 0, dp(12), dp(6)) }
-            h.addView(text(header?.uppercase(), Style.LABEL, tertiary).apply { isAccessibilityHeading = true },
+            h.addView(text(L10n.tr(ctx, header)?.toString()?.uppercase(), Style.LABEL, tertiary).apply { isAccessibilityHeading = true },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            action?.let { (t, f) -> h.addView(link(t, Style.FOOTNOTE) { f() }) }
+            action?.let { (t, f) -> h.addView(link(L10n.tr(ctx, t).toString(), Style.FOOTNOTE) { f() }) }
             wrap.addView(h)
         }
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = surface(22); clipToOutline = true }
@@ -191,7 +192,7 @@ class Hig(val ctx: Context, private val colors: AethraColors = AethraViewTheme.c
         trailing?.let { r.addView(it) }
         if (chevron) r.addView(ImageView(ctx).apply { setImageResource(R.drawable.ic_chevron); setColorFilter(tertiary); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
             LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginStart = dp(6) })
-        r.contentDescription = listOfNotNull(title, subtitle, value).joinToString(", ")
+        r.contentDescription = listOfNotNull(title, subtitle, value).joinToString(", ") { L10n.tr(ctx, it).toString() }
         return r
     }
 
@@ -200,7 +201,7 @@ class Hig(val ctx: Context, private val colors: AethraColors = AethraViewTheme.c
 
     fun toggle(title: CharSequence, checked: Boolean, subtitle: CharSequence? = null, iconRes: Int? = null, tileColor: Int = Tile.GREEN, onChange: (Boolean) -> Unit): LinearLayout {
         val sw = MaterialSwitch(ctx).apply {
-            isChecked = checked; contentDescription = title
+            isChecked = checked; contentDescription = L10n.tr(ctx, title)
             val on = intArrayOf(android.R.attr.state_checked); val off = intArrayOf()
             trackTintList = ColorStateList(arrayOf(on, off), intArrayOf(accent, raised))
             thumbTintList = ColorStateList(arrayOf(on, off), intArrayOf(onAccent, secondary))
@@ -225,7 +226,7 @@ class Hig(val ctx: Context, private val colors: AethraColors = AethraViewTheme.c
         box.addView(head)
         box.addView(Slider(ctx).apply {
             valueFrom = from; valueTo = to; stepSize = step; this.value = value.coerceIn(from, to)
-            contentDescription = title; isTickVisible = false; trackStopIndicatorSize = 0
+            contentDescription = L10n.tr(ctx, title); isTickVisible = false; trackStopIndicatorSize = 0
             trackActiveTintList = ColorStateList.valueOf(accent); trackInactiveTintList = ColorStateList.valueOf(raised)
             thumbTintList = ColorStateList.valueOf(accent); haloTintList = ColorStateList.valueOf((accent and 0x00FFFFFF) or (0x33 shl 24))
             addOnChangeListener { _, x, _ -> v.text = format(x); onChange(x) }
@@ -237,7 +238,7 @@ class Hig(val ctx: Context, private val colors: AethraColors = AethraViewTheme.c
 
     /** The one filled button of a screen. */
     fun primary(t: String, onClick: () -> Unit) = TextView(ctx).apply {
-        text = t; setTextColor(onAccent); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        text = L10n.tr(ctx, t); setTextColor(onAccent); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); gravity = Gravity.CENTER
         minHeight = dp(50); setPadding(dp(18), dp(12), dp(18), dp(12))
         background = ripple(rounded(accent, 16), 16)
@@ -245,7 +246,7 @@ class Hig(val ctx: Context, private val colors: AethraColors = AethraViewTheme.c
     }
 
     fun link(t: String, style: Style = Style.BODY, onClick: () -> Unit) = TextView(ctx).apply {
-        text = t; setTextColor(blue); setTextSize(TypedValue.COMPLEX_UNIT_SP, style.sp)
+        text = L10n.tr(ctx, t); setTextColor(blue); setTextSize(TypedValue.COMPLEX_UNIT_SP, style.sp)
         gravity = Gravity.CENTER; minHeight = dp(48); minWidth = dp(48); setPadding(dp(8), 0, dp(8), 0)
         background = ripple(null, 8); setOnClickListener { onClick() }; isClickable = true
     }
@@ -262,7 +263,7 @@ class Hig(val ctx: Context, private val colors: AethraColors = AethraViewTheme.c
             iconRes?.let { addView(ImageView(ctx).apply { setImageResource(it); setColorFilter(fg); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
                 LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginEnd = dp(6) }) }
             addView(text(t, Style.SUBHEAD, fg, lines = 1).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) })
-            setOnClickListener { onClick() }; isClickable = true; contentDescription = t
+            setOnClickListener { onClick() }; isClickable = true; contentDescription = L10n.tr(ctx, t)
         }
     }
 

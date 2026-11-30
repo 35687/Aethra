@@ -75,7 +75,7 @@ class IslandPreview(ctx: Context, private val demo: Boolean = false) : FrameLayo
                     }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(8) })
                 }
                 pill.addView(label(a.compactText ?: a.title, 13f, Color.WHITE, true).apply { maxWidth = dp(200) })
-                contentDescription = "The island now shows: ${a.title}"
+                contentDescription = com.ajit.dynamicisland.ui.L10n.f(context, "The island now shows: %s", a.title)
             }
             else -> {
                 pill.orientation = LinearLayout.HORIZONTAL

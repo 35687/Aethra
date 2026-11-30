@@ -136,4 +136,9 @@
     <string name="aethra_lib_err_routines_missing">Instala o actualiza Modos y Rutinas de Samsung</string>
     <string name="aethra_lib_err_routine_run">No se pudo ejecutar la rutina; puedes abrir Theme Park manualmente</string>
     <string name="aethra_lib_err_themepark">Instala Theme Park desde Galaxy Store para aplicar el paquete</string>
+    <string name="aethra_settings_language">Idioma</string>
+    <string name="aethra_lang_system">Sistema</string>
+    <string name="aethra_lang_es">Español</string>
+    <string name="aethra_lang_en">English</string>
+    <string name="aethra_settings_language_note">Se aplica solo a Aethra. En Android 12, algunas pantallas del editor siguen el idioma del sistema.</string>
 </resources>

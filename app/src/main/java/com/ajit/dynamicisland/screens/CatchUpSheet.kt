@@ -87,8 +87,8 @@ class CatchUpSheet(
         order.forEach { st ->
             val pos = order.indexOf(st).compareTo(order.indexOf(current))
             val title = when (st) {
-                Step.INBOX -> if (w.count > 0) "Gathered ${w.count} notification${if (w.count == 1) "" else "s"}" else "Gather notifications"
-                Step.LOADING -> if (w.step == Step.WAITING) "Wait for AI Engine" else "Load ${w.model ?: "AI model"}"
+                Step.INBOX -> if (w.count > 0) com.ajit.dynamicisland.ui.L10n.f(ctx, if (w.count == 1) "Gathered %d notification" else "Gathered %d notifications", w.count) else "Gather notifications"
+                Step.LOADING -> if (w.step == Step.WAITING) "Wait for AI Engine" else com.ajit.dynamicisland.ui.L10n.f(ctx, "Load %s", w.model ?: com.ajit.dynamicisland.ui.L10n.tr(ctx, "AI model").toString())
                 Step.READING -> "Read them"
                 Step.WRITING -> "Write summary"
                 Step.WAITING -> ""
@@ -120,9 +120,9 @@ class CatchUpSheet(
 
     private fun result(d: State.Done) {
         val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(d.at))
-        hig.note(body, if (d.unchanged) "No new notifications since $time." else "${d.count} notification${if (d.count == 1) "" else "s"} · $time")
+        hig.note(body, if (d.unchanged) com.ajit.dynamicisland.ui.L10n.f(ctx, "No new notifications since %s.", time) else com.ajit.dynamicisland.ui.L10n.f(ctx, if (d.count == 1) "%d notification · %s" else "%d notifications · %s", d.count, time))
         summary(d.text, live = false)
-        val s = hig.section(body, footer = "Written on this phone by AI Engine${d.model?.let { " ($it)" } ?: ""}. It can make mistakes.")
+        val s = hig.section(body, footer = com.ajit.dynamicisland.ui.L10n.f(ctx, "Written on this phone by AI Engine%s. It can make mistakes.", d.model?.let { " ($it)" } ?: ""))
         s.add(hig.action("Mark All as Read") { onMarkRead() })
     }
 

@@ -45,7 +45,7 @@ class SettingsTab(private val a: AppCompatActivity, private val hig: Hig) : Tab 
         })
 
         val notif = hig.section(dynamic, "Notifications")
-        notif.add(hig.nav("Inbox", R.drawable.ic_inbox, Hig.Tile.BLUE, value = if (prefs.inboxEnabled) "${prefs.inboxDays} days" else "Off") { open(PageActivity.INBOX) })
+        notif.add(hig.nav("Inbox", R.drawable.ic_inbox, Hig.Tile.BLUE, value = if (prefs.inboxEnabled) com.ajit.dynamicisland.ui.L10n.f(a, "%d days", prefs.inboxDays) else "Off") { open(PageActivity.INBOX) })
         notif.add(hig.nav("Smart Inbox", R.drawable.ic_spark, Hig.Tile.PURPLE, value = if (prefs.smartDigest || prefs.smartReplies) "On" else "Off") { open(PageActivity.SMART) })
         notif.add(hig.nav("Duplicate pop-ups", R.drawable.ic_bell_off, Hig.Tile.RED) { open(PageActivity.POPUPS) })
 
@@ -60,7 +60,7 @@ class SettingsTab(private val a: AppCompatActivity, private val hig: Hig) : Tab 
         help.add(hig.nav("Diagnostics", R.drawable.di_ic_info, Hig.Tile.GRAY) { open(PageActivity.DIAGNOSTICS) })
 
         val about = hig.section(dynamic, "About",
-            "v${a.packageManager.getPackageInfo(a.packageName, 0).versionName} · Open source (MIT) · Android 12+ phones with a punch-hole or notch")
+            com.ajit.dynamicisland.ui.L10n.f(a, "v%s · Open source (MIT) · Android 12+ phones with a punch-hole or notch", a.packageManager.getPackageInfo(a.packageName, 0).versionName))
         // Like iPhone Settings → General → Software Update. Updates come from the optional Updater module,
         // so this app keeps no internet permission.
         val updater = com.ajit.dynamicisland.core.modules.ModuleRegistry.modules.value.firstOrNull { it.pkg == UPDATER_PKG }
@@ -81,6 +81,6 @@ class SettingsTab(private val a: AppCompatActivity, private val hig: Hig) : Tab 
     private fun appsValue(): String {
         val seen = prefs.seenApps().size
         val blocked = prefs.blockedApps().size
-        return if (seen == 0) "" else "${seen - blocked} of $seen"
+        return if (seen == 0) "" else com.ajit.dynamicisland.ui.L10n.f(a, "%d of %d", seen - blocked, seen)
     }
 }

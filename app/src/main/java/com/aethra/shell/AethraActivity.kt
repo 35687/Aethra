@@ -44,7 +44,7 @@ import kotlinx.coroutines.withContext
  * detail screens (editor, gallery, island sub pages, inbox) are still separate activities and keep their intents.
  */
 class AethraActivity : AppCompatActivity() {
-    private var section by mutableStateOf(AethraSection.HOME)
+    private var section by mutableStateOf(AethraSection.START)
     private var islandPage by mutableStateOf(IslandPage.OVERVIEW)
     private var focusPkg by mutableStateOf<String?>(null)
     private var islandBadge by mutableStateOf<String?>(null)
@@ -122,7 +122,7 @@ class AethraActivity : AppCompatActivity() {
                 enableEdgeToEdge(statusBarStyle = bar, navigationBarStyle = bar)
             }
             LaunchedEffect(section) { if (section == AethraSection.WALLPAPERS) reloadWallpapers(ensureInitial = true) }
-            BackHandler(enabled = section != AethraSection.HOME) { section = AethraSection.HOME }
+            BackHandler(enabled = section != AethraSection.START) { section = AethraSection.START }
             val items = listOf(
                 AethraNavItem(stringResource(R.string.aethra_nav_home), AethraIcons.Home),
                 AethraNavItem(stringResource(R.string.aethra_nav_wallpapers), AethraIcons.Wallpapers),

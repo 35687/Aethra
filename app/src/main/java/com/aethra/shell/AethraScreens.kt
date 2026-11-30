@@ -26,6 +26,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -226,6 +229,21 @@ internal fun SettingsScreen(
                 subtitle = stringResource(R.string.aethra_settings_accent_sub),
                 trailing = { AethraSwitch(adaptiveAccent, onAdaptiveAccent) },
             )
+        }
+        var language by remember { mutableStateOf(AethraLanguage.current()) }
+        Group(stringResource(R.string.aethra_settings_language)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AethraSegmented(
+                    listOf(
+                        AethraLanguage.SYSTEM to stringResource(R.string.aethra_lang_system),
+                        AethraLanguage.SPANISH to stringResource(R.string.aethra_lang_es),
+                        AethraLanguage.ENGLISH to stringResource(R.string.aethra_lang_en),
+                    ),
+                    language,
+                    { language = it; AethraLanguage.apply(it) },
+                )
+                AethraText(stringResource(R.string.aethra_settings_language_note), style = Aethra.type.caption, color = c.textSecondary)
+            }
         }
         Group(stringResource(R.string.aethra_settings_permissions)) {
             PermissionRow(stringResource(R.string.aethra_island_notif), notif) { Setup.openNotificationAccess(activity) }

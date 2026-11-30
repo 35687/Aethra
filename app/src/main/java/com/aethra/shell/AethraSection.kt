@@ -7,6 +7,9 @@ enum class AethraSection(val id: Int) {
     HOME(0), WALLPAPERS(1), ISLAND(2), CUSTOMIZE(3), SETTINGS(4);
 
     companion object {
+        /** What opens first and where Back returns to: the wallpaper library. */
+        val START = WALLPAPERS
+
         const val EXTRA_SECTION = "com.aethra.extra.SECTION"
 
         fun fromId(id: Int): AethraSection = entries.firstOrNull { it.id == id } ?: HOME

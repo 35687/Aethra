@@ -10,6 +10,10 @@ class AethraSectionTest {
         AethraSection.entries.forEachIndexed { i, s -> assertEquals(i, s.ordinal); assertEquals(s, AethraSection.fromId(s.id)) }
     }
 
+    @Test fun appOpensOnTheWallpaperLibrary() {
+        assertEquals(AethraSection.WALLPAPERS, AethraSection.START)
+    }
+
     @Test fun unknownIdFallsBackToHome() {
         assertEquals(AethraSection.HOME, AethraSection.fromId(99))
         assertEquals(AethraSection.HOME, AethraSection.fromId(-1))

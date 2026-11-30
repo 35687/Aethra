@@ -55,14 +55,14 @@ class ModulesTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
         }
         val s = hig.section(dynamic)
         val more = ImageView(a).apply {
-            setImageResource(R.drawable.ic_more); setColorFilter(hig.blue); contentDescription = "More options for ${m.label}"
+            setImageResource(R.drawable.ic_more); setColorFilter(hig.blue); contentDescription = com.ajit.dynamicisland.ui.L10n.f(a, "More options for %s", m.label)
             setPadding(hig.dp(12), hig.dp(12), hig.dp(12), hig.dp(12)); isClickable = true
             setOnClickListener { menu(this, m) }
         }
         s.add(hig.row(m.label, "${if (m.version.isNotEmpty()) "v${m.version} · " else ""}$trustText", hig.iconView(m.icon, 40), trailing = more,
             onClick = if (m.approved) ({ ModuleRegistry.openModule(a, m) }) else null))
         ModuleUpdates.load(a).firstOrNull { it.pkg == m.pkg }?.let { u ->
-            s.add(hig.row("Update available · v${u.version}", "Installed v${m.version}", titleColor = hig.blue, chevron = true, onClick = { openUpdates() }))
+            s.add(hig.row(com.ajit.dynamicisland.ui.L10n.f(a, "Update available · v%s", u.version), com.ajit.dynamicisland.ui.L10n.f(a, "Installed v%s", m.version), titleColor = hig.blue, chevron = true, onClick = { openUpdates() }))
         }
         if (m.description.isNotBlank()) s.add(hig.text(m.description, Hig.Style.SUBHEAD, hig.secondary).apply { setPadding(hig.dp(16), hig.dp(10), hig.dp(16), hig.dp(10)) })
 
@@ -88,7 +88,7 @@ class ModulesTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
     private fun updates(mods: List<ModuleInfo>) {
         val ups = ModuleUpdates.load(a)
         if (ups.isEmpty()) return
-        val s = hig.section(dynamic, if (ups.size == 1) "1 Update Available" else "${ups.size} Updates Available",
+        val s = hig.section(dynamic, if (ups.size == 1) "1 Update Available" else com.ajit.dynamicisland.ui.L10n.f(a, "%d Updates Available", ups.size),
             footer = "Updates are downloaded, checked and installed by the Updater module. Android asks you to confirm each app.")
         s.add(hig.row(ups.joinToString(", ") { "${it.name} ${it.version}" }, null, titleColor = hig.label))
         s.add(hig.action(if (ups.size == 1) "Update" else "Update All") { openUpdates() })
@@ -122,7 +122,7 @@ class ModulesTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
         val tools = ModuleRegistry.tools.value.filter { it.pkg == m.pkg }
         tools.forEach { t ->
             val shown = ModuleRegistry.isToolShown(t.fullId)
-            items += (if (shown) "Remove \"${t.label}\" from island tools" else "Add \"${t.label}\" to island tools") to { ModuleRegistry.setToolShown(t.fullId, !shown); refresh() }
+            items += (if (shown) com.ajit.dynamicisland.ui.L10n.f(a, "Remove \"%s\" from island tools", t.label) else com.ajit.dynamicisland.ui.L10n.f(a, "Add \"%s\" to island tools", t.label)) to { ModuleRegistry.setToolShown(t.fullId, !shown); refresh() }
         }
         if (m.approved) items += "Turn off" to { ModuleRegistry.setApproved(m.pkg, false) }
         items += "Uninstall…" to { uninstall(m) }
@@ -134,9 +134,9 @@ class ModulesTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
     private fun approve(m: ModuleInfo) {
         val perms = if (m.permissions.isEmpty()) "No special permissions." else m.permissions.joinToString("\n") { (n, g) -> (if (g) "• " else "○ ") + n }
         MaterialAlertDialogBuilder(a)
-            .setTitle("Turn on ${m.label}?")
-            .setMessage((if (m.trust == Trust.UNVERIFIED) "⚠ This module isn't from a verified developer.\n\n" else "") +
-                "It can show cards and add shortcuts in your island. It can't read your notifications or the Inbox.\n\nIts permissions:\n$perms\n\nCertificate ${m.certSha256.take(16)}…")
+            .setTitle(com.ajit.dynamicisland.ui.L10n.f(a, "Turn on %s?", m.label))
+            .setMessage((if (m.trust == Trust.UNVERIFIED) com.ajit.dynamicisland.ui.L10n.tr(a, "⚠ This module isn't from a verified developer.\n\n").toString() else "") +
+                com.ajit.dynamicisland.ui.L10n.f(a, "It can show cards and add shortcuts in your island. It can't read your notifications or the Inbox.\n\nIts permissions:\n%s\n\nCertificate %s…", perms, m.certSha256.take(16)))
             .setPositiveButton("Turn on") { _, _ -> ModuleRegistry.setApproved(m.pkg, true) }
             .setNegativeButton("Cancel", null).show()
     }
@@ -146,8 +146,8 @@ class ModulesTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
         // The Updater first: it keeps everything else current.
         val missing = Catalog.load(a).filter { it.pkg !in installed }.sortedBy { if (it.pkg.endsWith(".updater")) 0 else 1 }
         if (missing.isEmpty()) return
-        val updated = if (Catalog.live) " List updated " + android.text.format.DateFormat.getMediumDateFormat(a).format(java.util.Date(Catalog.serial * 1000)) + " by the Updater." else ""
-        val s = hig.section(dynamic, "Get more", "Downloads open in your browser. After installing, the module turns on by itself if it's from this developer.$updated")
+        val updated = if (Catalog.live) com.ajit.dynamicisland.ui.L10n.f(a, " List updated %s by the Updater.", android.text.format.DateFormat.getMediumDateFormat(a).format(java.util.Date(Catalog.serial * 1000))) else ""
+        val s = hig.section(dynamic, "Get more", com.ajit.dynamicisland.ui.L10n.f(a, "Downloads open in your browser. After installing, the module turns on by itself if it's from this developer.%s", updated))
         missing.forEach { c ->
             s.add(hig.row(c.name, c.summary, hig.text(c.icon, Hig.Style.TITLE2).apply { gravity = Gravity.CENTER; minWidth = hig.dp(40) },
                 value = "Get", valueColor = hig.blue, onClick = {

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="share_target_label">Abrir con Aethra</string>
-    <string name="island_service_name">Cápsula de Atmo Island</string>
-    <string name="island_accessibility_description">Muestra Atmo Island sobre las apps cuando está activada. No obtiene contenido de ventanas, textos, capturas, toques ni gestos. Solo recibe cambios de ventana para ocultarse en la pantalla de bloqueo o en apps a pantalla completa.</string>
-    <string name="island_notification_listener_name">Notificaciones de Atmo Island</string>
+    <string name="island_service_name">Cápsula de Aethra</string>
+    <string name="island_accessibility_description">Muestra Aethra sobre las apps cuando está activada. No obtiene contenido de ventanas, textos, capturas, toques ni gestos. Solo recibe cambios de ventana para ocultarse en la pantalla de bloqueo o en apps a pantalla completa.</string>
+    <string name="island_notification_listener_name">Notificaciones de Aethra</string>
     <string name="island_notification_access_description">Muestra actividades de las apps que selecciones expresamente. Solo lee textos y acciones si activas las vistas previas; los procesa en memoria y nunca los guarda ni envía.</string>
-    <string name="samsung_intro">Conserva el reloj adaptable de Samsung en la pantalla de bloqueo y deja que Atmo Island anime tus fondos.</string>
-    <string name="playlist_error_permission">Atmo Island ya no puede abrir una de las imágenes. Intenta añadirla otra vez.</string>
-    <string name="crop_error_permission">Atmo Island ya no puede abrir esta imagen. Selecciónala otra vez.</string>
+    <string name="samsung_intro">Conserva el reloj adaptable de Samsung en la pantalla de bloqueo y deja que Aethra anime tus fondos.</string>
+    <string name="playlist_error_permission">Aethra ya no puede abrir una de las imágenes. Intenta añadirla otra vez.</string>
+    <string name="crop_error_permission">Aethra ya no puede abrir esta imagen. Selecciónala otra vez.</string>
     <string name="clock_refraction">Intensidad de refracción</string>
     <string name="clock_opacity">Opacidad</string>
     <string name="clock_frost">Desenfoque del cristal</string>
@@ -23,11 +23,11 @@
     <string name="clock_hour_24">24 horas</string>
     <string name="clock_animate_digits">Animar los números</string>
     <string name="clock_animate_digits_hint">Los números se deslizan al cambiar la hora.</string>
-    <string name="guide_samsung_new_summary">Atmo dibuja su reloj dentro del fondo. Good Lock permite personalizar el reloj nativo con ClockFace y LockStar. Ocultarlo depende de tu versión de One UI; si la opción no existe, podrían verse ambos relojes.</string>
+    <string name="guide_samsung_new_summary">Aethra dibuja su reloj dentro del fondo. Good Lock permite personalizar el reloj nativo con ClockFace y LockStar. Ocultarlo depende de tu versión de One UI; si la opción no existe, podrían verse ambos relojes.</string>
     <string name="guide_samsung_new_step1">Mantené pulsada la pantalla de bloqueo y abrí su editor.</string>
     <string name="guide_samsung_new_step2">Seleccioná el reloj y comprobá las opciones oficiales de estilo y color.</string>
     <string name="guide_samsung_new_step3">Si tu versión ofrece transparencia, probá reducirla. Si no aparece, comprobá las opciones de ClockFace y LockStar en Good Lock.</string>
-    <string name="guide_samsung_new_step4">Ajustá la posición del reloj de Atmo para dejar espacio a las notificaciones, la huella y Now Bar. La aplicación no cambia esos elementos.</string>
+    <string name="guide_samsung_new_step4">Ajustá la posición del reloj de Aethra para dejar espacio a las notificaciones, la huella y Now Bar. La aplicación no cambia esos elementos.</string>
     <string name="clock_depth_subject">Hora y fecha detrás del sujeto</string>
     <string name="clock_depth_subject_hint">Detecta la persona u objeto y lo coloca delante del reloj y la fecha. En una playlist, vuelve a calcularse con cada foto.</string>
     <string name="clock_depth">Efecto de profundidad</string>

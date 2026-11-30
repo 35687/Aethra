@@ -49,7 +49,7 @@ class SettingsPages(private val a: AppCompatActivity, private val hig: Hig, priv
         s.add(hig.toggle(title, prefs.sp.getBoolean(key, def), subtitle) { prefs.set(key, it) })
 
     private fun slider(s: Hig.Section, title: String, key: String, from: Float, to: Float, def: Float, unit: String = "") =
-        s.add(hig.slider(title, from, to, prefs.sp.getInt(key, def.toInt()).toFloat(), format = { "${it.toInt()}$unit" }) { prefs.setInt(key, it.toInt()) })
+        s.add(hig.slider(title, from, to, prefs.sp.getInt(key, def.toInt()).toFloat(), format = { "${it.toInt()}${com.ajit.dynamicisland.ui.L10n.tr(a, unit)}" }) { prefs.setInt(key, it.toInt()) })
 
     // ---- Look and fit ----
     private fun look() {
@@ -71,7 +71,7 @@ class SettingsPages(private val a: AppCompatActivity, private val hig: Hig, priv
         listOf("Narrow", "Standard", "Wide").forEachIndexed { i, label ->
             pop.add(hig.row(label, if (i == 1) "Default" else null, trailing = if (prefs.popupWidth == i) check() else null,
                 onClick = { prefs.setInt(Prefs.POPUP_WIDTH, i); build(PAGE_LOOK) }).apply {
-                contentDescription = "Pop-up width $label" + if (prefs.popupWidth == i) ", selected" else ""
+                contentDescription = com.ajit.dynamicisland.ui.L10n.f(a, "Pop-up width %s", label) + if (prefs.popupWidth == i) com.ajit.dynamicisland.ui.L10n.tr(a, ", selected") else ""
             })
         }
         sw(pop, "Larger text in pop-ups", Prefs.POPUP_LARGE_TEXT, false)
@@ -170,7 +170,7 @@ class SettingsPages(private val a: AppCompatActivity, private val hig: Hig, priv
         val ids = prefs.tools
         val perPage = prefs.toolsPerPage
         ToolLayout.pages(ids, perPage).forEachIndexed { p, pageIds ->
-            val s = hig.section(column, "Page ${p + 1}", if (p == 0) "Long-press the empty island to open your tools; swipe sideways for more pages." else null)
+            val s = hig.section(column, com.ajit.dynamicisland.ui.L10n.f(a, "Page %d", p + 1), if (p == 0) "Long-press the empty island to open your tools; swipe sideways for more pages." else null)
             if (pageIds.isEmpty()) s.add(hig.row("No tools", titleColor = hig.secondary))
             pageIds.forEach { id ->
                 val i = ids.indexOf(id)
@@ -212,7 +212,7 @@ class SettingsPages(private val a: AppCompatActivity, private val hig: Hig, priv
         val current = prefs.tools.toSet()
         ModuleRegistry.start(a)
         val builtIn = ToolCatalog.builtIn.filter { it.id !in current }
-            .map { it.id to "${it.label}  ·  ${it.category}" + if (it.need == ToolNeed.DND_ACCESS) " (asks for DND access)" else "" }
+            .map { it.id to "${it.label}  ·  ${it.category}" + if (it.need == ToolNeed.DND_ACCESS) com.ajit.dynamicisland.ui.L10n.tr(a, " (asks for DND access)") else "" }
         val fromModules = ModuleRegistry.tools.value.filter { it.fullId !in current }
             .map { t -> t.fullId to "${t.label}  ·  ${NotificationParser.appLabel(a, t.pkg)}" }
         val available = builtIn + fromModules
@@ -247,13 +247,13 @@ class SettingsPages(private val a: AppCompatActivity, private val hig: Hig, priv
     private fun smart() {
         val ai = com.ajit.dynamicisland.sdk.ai.AiClient
         val footer = when {
-            !ai.isInstalled(a) -> "Install the AI Engine module to use these. Everything runs on your phone."
-            !ai.isTrusted(a) -> "⚠ The installed AI Engine isn't signed by the same developer as this app, so Smart Inbox won't use it."
+            !ai.isInstalled(a) -> com.ajit.dynamicisland.ui.L10n.tr(a, "Install the AI Engine module to use these. Everything runs on your phone.").toString()
+            !ai.isTrusted(a) -> com.ajit.dynamicisland.ui.L10n.tr(a, "⚠ The installed AI Engine isn't signed by the same developer as this app, so Smart Inbox won't use it.").toString()
             else -> "Uses the AI Engine module on this phone. When a feature is on, the text of the notifications involved goes to that module only, never to the internet. One-time codes are masked first."
         }
         val s = hig.section(column, footer = footer)
         sw(s, "Catch me up", Prefs.SMART_DIGEST, false, "A summary of what's unread, in the Inbox and as an island tool")
-        sw(s, "Suggest replies", Prefs.SMART_REPLIES, false, "✨ next to Reply in the island")
+        sw(s, "Suggest replies", Prefs.SMART_REPLIES, false, com.ajit.dynamicisland.ui.L10n.tr(a, "✨ next to Reply in the island").toString())
         if (!ai.isInstalled(a)) hig.section(column).add(hig.action("Get the AI Engine") {
             Setup.tryStart(a, Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ajitpal/dynamic-island-android/releases/latest")))
         })
@@ -322,7 +322,7 @@ class SettingsPages(private val a: AppCompatActivity, private val hig: Hig, priv
             "Status bar (overlay)" to d.statusBarReported.toString(), "Foreground app" to d.foreground,
             "Last peek" to d.lastPeek, "Last notification" to d.lastNotification, "Geometry" to d.geometry,
             "Modules" to ModuleRegistry.summary(),
-            "Activities (${acts.size})" to acts.joinToString { it.kind.name + ":" + it.title }.ifEmpty { "none" },
+            com.ajit.dynamicisland.ui.L10n.f(a, "Activities (%d)", acts.size) to acts.joinToString { it.kind.name + ":" + it.title }.ifEmpty { "none" },
             "Phone" to "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE}",
         )
         val s = hig.section(column, footer = "If something doesn't appear, take a screenshot of this page and attach it to a GitHub issue.")

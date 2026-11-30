@@ -87,14 +87,14 @@ object Setup {
         val prefs = Prefs(a)
         if (prefs.sp.getBoolean("disclosure_ok", false)) { then(); return }
         com.google.android.material.dialog.MaterialAlertDialogBuilder(a)
-            .setTitle("How Dynamic Island uses this access")
+            .setTitle(com.ajit.dynamicisland.ui.L10n.tr(a, "How Dynamic Island uses this access"))
             .setMessage(
-                "• Notification access: reads notifications and media sessions on this phone only, to show them in the island and let you reply or control playback.\n\n" +
-                    "• Accessibility service: used only to draw the island above the status bar and lock screen, and to know which app is open so it can hide that app's own activity. It does not read text on your screen.\n\n" +
-                    "• Nothing leaves your phone: the app has no internet permission, no ads and no analytics."
+                com.ajit.dynamicisland.ui.L10n.tr(a, "• Notification access: reads notifications and media sessions on this phone only, to show them in the island and let you reply or control playback.\n\n").toString() +
+                    com.ajit.dynamicisland.ui.L10n.tr(a, "• Accessibility service: used only to draw the island above the status bar and lock screen, and to know which app is open so it can hide that app's own activity. It does not read text on your screen.\n\n") +
+                    com.ajit.dynamicisland.ui.L10n.tr(a, "• Nothing leaves your phone: the app has no internet permission, no ads and no analytics.")
             )
-            .setPositiveButton("Agree and continue") { _, _ -> prefs.set("disclosure_ok", true); then() }
-            .setNegativeButton("Not now", null)
+            .setPositiveButton(com.ajit.dynamicisland.ui.L10n.tr(a, "Agree and continue")) { _, _ -> prefs.set("disclosure_ok", true); then() }
+            .setNegativeButton(com.ajit.dynamicisland.ui.L10n.tr(a, "Not now"), null)
             .show()
     }
 }

@@ -85,3 +85,25 @@ The old gallery duplicated a bottom bar with four destinations. Its operations n
 copied unchanged) and `WallpaperLibraryScreen`. `ProfilesActivity` keeps its class name because the launcher icon, the
 Quick Settings tile, shortcuts and older intents reference it; it uses `Theme.NoDisplay`, forwards to the shell and
 finishes. The legacy island `MainActivity` does the same. Intent forwarding is covered by `AethraForwardTest`.
+
+## ADR-011: The app opens on the wallpaper library (2026-11-30)
+
+`AethraSection.START` is `WALLPAPERS`: a cold start, the Back button from any other section and the legacy launcher
+path all land on the library. Home stays as the second tab. A warm start resumes whatever section was open.
+
+## ADR-012: App language, Spanish and English (2026-11-30)
+
+Mechanism: Android per-app locales through `AppCompatDelegate.setApplicationLocales` (`AethraLanguage`), with
+`locales_config.xml` for the system per-app language screen (Android 13+) and `AppLocalesMetadataHolderService` to persist
+the choice on Android 12. Choices: System, Spanish, English. Settings > Language.
+
+Coverage: every translatable resource has a Spanish version (607 engine strings and 13 plurals were added) and
+`LocalizationTest` fails if a key is missing or orphaned. The island screens write their texts in English in code
+(about 330 strings). Rather than rewrite about 2000 lines of logic, display text goes through `L10n.tr/f` and is looked
+up in `IslandStringsEs` by its exact English text; unknown text stays English. Hig, dialogs and the composed
+messages are routed through it. Logic, keys and comparisons never use translated text. A test checks that format
+arguments match between English and Spanish.
+
+Known limits: on Android 12 the per-app locale only applies to AppCompat activities (the shell and the island pages);
+the older editor activities follow the system language there. Texts drawn by the island overlay itself and some
+dynamic strings may still be English. English default text now says Aethra instead of Atmo.

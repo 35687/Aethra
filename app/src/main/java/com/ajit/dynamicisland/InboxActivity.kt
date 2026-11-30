@@ -98,7 +98,7 @@ class InboxActivity : AppCompatActivity() {
         val prefs = com.ajit.dynamicisland.core.Prefs(this)
         if (prefs.smartDigest && com.ajit.dynamicisland.sdk.ai.AiClient.isTrusted(this)) {
             root.addView(MaterialButton(this).apply {
-                text = "✨ Catch Me Up"; setOnClickListener { catchUp() }
+                text = com.ajit.dynamicisland.ui.L10n.tr(this@InboxActivity, "✨ Catch Me Up"); setOnClickListener { catchUp() }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
@@ -169,7 +169,7 @@ class InboxActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val items = withContext(Dispatchers.IO) { InboxStore.query(this@InboxActivity, filter, search) }
             val unread = items.count { !it.read }
-            count.text = "${items.size} notification${if (items.size == 1) "" else "s"} · $unread unread · kept for ${com.ajit.dynamicisland.core.Prefs(this@InboxActivity).inboxDays} days"
+            count.text = com.ajit.dynamicisland.ui.L10n.f(this@InboxActivity, if (items.size == 1) "%d notification · %d unread · kept for %d days" else "%d notifications · %d unread · kept for %d days", items.size, unread, com.ajit.dynamicisland.core.Prefs(this@InboxActivity).inboxDays)
             adapter.submit(items)
             empty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         }
@@ -190,7 +190,7 @@ class InboxActivity : AppCompatActivity() {
             } catch (_: Exception) {}
         }
         packageManager.getLaunchIntentForPackage(e.pkg)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            ?: Toast.makeText(this, "Can't open ${e.app}", Toast.LENGTH_SHORT).show()
+            ?: Toast.makeText(this, com.ajit.dynamicisland.ui.L10n.f(this, "Can't open %s", e.app), Toast.LENGTH_SHORT).show()
     }
 
     private fun copy(e: InboxEntry) {

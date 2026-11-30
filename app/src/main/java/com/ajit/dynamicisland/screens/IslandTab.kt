@@ -61,7 +61,7 @@ class IslandTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
         when {
             !Setup.ready(a) -> s.add(hig.row("Finish setup",
                 listOfNotNull(if (!Setup.notificationAccess(a)) "Notification access" else null, if (!Setup.accessibility(a)) "Accessibility service" else null)
-                    .joinToString(" and ") + " still off",
+                    .joinToString(com.ajit.dynamicisland.ui.L10n.tr(a, " and ").toString()) { com.ajit.dynamicisland.ui.L10n.tr(a, it).toString() } + com.ajit.dynamicisland.ui.L10n.tr(a, " still off"),
                 hig.tile(R.drawable.di_ic_info, Hig.Tile.ORANGE), chevron = true,
                 onClick = { a.startActivity(Intent(a, OnboardingActivity::class.java).putExtra(OnboardingActivity.EXTRA_STEP, 1)) }))
             !IslandAccessibilityService.running -> s.add(hig.row("The island isn't running",
@@ -93,7 +93,7 @@ class IslandTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
                         onClick = { a.startActivity(Intent(a, InboxActivity::class.java).putExtra(InboxActivity.EXTRA_CATCH_UP, true)) }))
                 if (items.isEmpty()) s.add(hig.row("No unread notifications", leading = hig.tile(R.drawable.ic_inbox, Hig.Tile.BLUE)))
                 items.forEach { e -> s.add(entryRow(e)) }
-                if (unread > items.size) s.add(hig.action("Show all $unread unread") { a.startActivity(Intent(a, InboxActivity::class.java)) })
+                if (unread > items.size) s.add(hig.action(com.ajit.dynamicisland.ui.L10n.f(a, "Show all %d unread", unread)) { a.startActivity(Intent(a, InboxActivity::class.java)) })
                 onUnread?.invoke(unread)
             }
         }.start()
@@ -122,14 +122,14 @@ class IslandTab(private val a: AppCompatActivity, private val hig: Hig) : Tab {
         val ids = prefs.tools
         val pages = ToolLayout.pages(ids, prefs.toolsPerPage).size
         val s = hig.section(dynamic, "Island tools", "Long-press the empty island to open them.")
-        s.add(hig.nav("Your tools", R.drawable.ic_apps, Hig.Tile.INDIGO, value = "${ids.size} on $pages ${if (pages == 1) "page" else "pages"}") {
+        s.add(hig.nav("Your tools", R.drawable.ic_apps, Hig.Tile.INDIGO, value = com.ajit.dynamicisland.ui.L10n.f(a, if (pages == 1) "%d on %d page" else "%d on %d pages", ids.size, pages)) {
             PageActivity.open(a, PageActivity.TOOLS)
         })
         s.add(hig.nav("Pinned note", R.drawable.ic_note, Hig.Tile.YELLOW, value = prefs.note.ifBlank { "None" }) { pinNote() })
     }
 
     private fun pinNote() {
-        val til = com.google.android.material.textfield.TextInputLayout(a, null, com.google.android.material.R.attr.textInputOutlinedStyle).apply { hint = "e.g. Gate B12 · Boarding 18:40" }
+        val til = com.google.android.material.textfield.TextInputLayout(a, null, com.google.android.material.R.attr.textInputOutlinedStyle).apply { hint = com.ajit.dynamicisland.ui.L10n.tr(a, "e.g. Gate B12 · Boarding 18:40") }
         val et = com.google.android.material.textfield.TextInputEditText(til.context).apply { setText(prefs.note) }
         til.addView(et); til.setPadding(hig.dp(20), hig.dp(8), hig.dp(20), 0)
         com.google.android.material.dialog.MaterialAlertDialogBuilder(a).setTitle("Pin a note to the island").setView(til)
