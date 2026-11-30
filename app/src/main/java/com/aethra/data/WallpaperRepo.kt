@@ -10,7 +10,14 @@ import androidx.palette.graphics.Palette
 import com.app.nosatmosphereeffect.profiles.ProfileLibrary
 import com.app.nosatmosphereeffect.storage.WallpaperStorageCoordinator
 
-internal data class ProfileCard(val id: String, val name: String, val thumb: ImageBitmap?)
+internal data class ProfileCard(
+    val id: String,
+    val name: String,
+    val thumb: ImageBitmap?,
+    val iconPackName: String? = null,
+    val iconRoutineUri: String? = null,
+    val iconRoutineName: String? = null,
+)
 
 internal data class WallpaperState(val profiles: List<ProfileCard>, val activeId: String?, val seed: Color?) {
     val active: ProfileCard? get() = profiles.firstOrNull { it.id == activeId }
@@ -19,13 +26,17 @@ internal data class WallpaperState(val profiles: List<ProfileCard>, val activeId
 
 /** Read-only view over the existing wallpaper profiles. Never creates or modifies a profile. Call off the main thread. */
 internal object WallpaperRepo {
-    fun load(context: Context): WallpaperState = runCatching {
-        val (list, active) = WallpaperStorageCoordinator.runExclusive { ProfileLibrary.list(context) to ProfileLibrary.activeId(context) }
+    /** @param ensureInitial creates the first profile from the current wallpaper when none exists, like the old gallery did. */
+    fun load(context: Context, ensureInitial: Boolean = false): WallpaperState = runCatching {
+        val (list, active) = WallpaperStorageCoordinator.runExclusive {
+            if (ensureInitial) ProfileLibrary.ensureInitialProfile(context)
+            ProfileLibrary.list(context) to ProfileLibrary.activeId(context)
+        }
         var seed: Color? = null
         val cards = list.map { p ->
             val bmp = decode(p.image)
             if (p.id == active && bmp != null) seed = dominant(bmp)
-            ProfileCard(p.id, p.name, bmp?.asImageBitmap())
+            ProfileCard(p.id, p.name, bmp?.asImageBitmap(), p.iconPackName, p.iconRoutineUri, p.iconRoutineName)
         }
         WallpaperState(cards, active, seed)
     }.getOrDefault(WallpaperState.Empty)

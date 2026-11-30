@@ -93,9 +93,12 @@ fun AethraTheme(
         val base = aethraBasePalette(mode, systemDark)
         if (accentSeed != null) AethraAdaptive.apply(base, accentSeed) else base
     }
+    val scheme = remember(colors) { colors.toMaterialColorScheme() }
     CompositionLocalProvider(
         LocalAethraColors provides colors,
         LocalAethraTypography provides remember { typography() },
-        content = content,
-    )
+    ) {
+        // Material components (sheets, dialogs, text fields) inside the shell use the same palette.
+        androidx.compose.material3.MaterialTheme(colorScheme = scheme, typography = remember { aethraMaterialTypography() }, shapes = AethraMaterialShapes, content = content)
+    }
 }

@@ -84,4 +84,56 @@
     <string name="aethra_island_tab_overview">Overview</string>
     <string name="aethra_island_tab_modules">Modules</string>
     <string name="aethra_island_tab_config">Settings</string>
+    <string name="aethra_lib_hint">Swipe to switch wallpaper</string>
+    <string name="aethra_lib_use">Use wallpaper</string>
+    <string name="aethra_lib_customize">Customize</string>
+    <string name="aethra_lib_add">Add wallpaper</string>
+    <string name="aethra_lib_save_current">Save current design</string>
+    <string name="aethra_lib_active">ACTIVE</string>
+    <string name="aethra_lib_more">Wallpaper options</string>
+    <string name="aethra_lib_meta_pack" formatted="true">Icons: %1$s</string>
+    <string name="aethra_lib_meta_routine" formatted="true">Routine: %1$s</string>
+    <string name="aethra_lib_icon_pack">Link icon pack</string>
+    <string name="aethra_lib_icon_pack_change" formatted="true">Change pack: %1$s</string>
+    <string name="aethra_lib_routine_link">Link icon routine</string>
+    <string name="aethra_lib_routine_change" formatted="true">Change routine: %1$s</string>
+    <string name="aethra_lib_routine_unlink">Unlink routine</string>
+    <string name="aethra_lib_duplicate">Duplicate</string>
+    <string name="aethra_lib_rename">Rename</string>
+    <string name="aethra_lib_delete">Delete</string>
+    <string name="aethra_lib_save">Save</string>
+    <string name="aethra_lib_cancel">Cancel</string>
+    <string name="aethra_lib_name">Name</string>
+    <string name="aethra_lib_not_now">Not now</string>
+    <string name="aethra_lib_dlg_add">Add current wallpaper</string>
+    <string name="aethra_lib_dlg_new_name">New wallpaper</string>
+    <string name="aethra_lib_dlg_save_into" formatted="true">Save changes to %1$s</string>
+    <string name="aethra_lib_dlg_duplicate">Duplicate wallpaper</string>
+    <string name="aethra_lib_dlg_copy" formatted="true">%1$s copy</string>
+    <string name="aethra_lib_dlg_rename">Rename wallpaper</string>
+    <string name="aethra_lib_dlg_pack_title" formatted="true">Icon pack for %1$s</string>
+    <string name="aethra_lib_dlg_pack_label">Name saved in Theme Park (empty to remove)</string>
+    <string name="aethra_lib_pack_prompt_title" formatted="true">Icon pack: %1$s</string>
+    <string name="aethra_lib_pack_prompt_text" formatted="true">The wallpaper changed. Android does not let Aethra apply a saved icon pack by itself. In Theme Park open Icon, choose “%1$s” and tap Apply.</string>
+    <string name="aethra_lib_open_themepark">Open Theme Park</string>
+    <string name="aethra_lib_routine_text">First create a manual routine in Modes and Routines with the Theme Park action that applies the pack you want. Mark that pack as a favourite in Theme Park, then choose the routine here. Aethra opens its shortcut when this wallpaper becomes active.</string>
+    <string name="aethra_lib_routine_choose">Choose routine</string>
+    <string name="aethra_lib_empty_title">Create your first screen</string>
+    <string name="aethra_lib_empty_text">Pick a wallpaper and set up your clock, then save it here to switch whenever you like.</string>
+    <string name="aethra_lib_empty_cta">Set up wallpaper</string>
+    <string name="aethra_lib_linked" formatted="true">Routine linked to %1$s</string>
+    <string name="aethra_lib_err_activate">Could not activate the wallpaper</string>
+    <string name="aethra_lib_err_open">Could not open the profile</string>
+    <string name="aethra_lib_err_save">Could not save the wallpaper</string>
+    <string name="aethra_lib_err_save_changes">Could not save the changes</string>
+    <string name="aethra_lib_err_duplicate">Could not duplicate</string>
+    <string name="aethra_lib_err_rename">Could not rename</string>
+    <string name="aethra_lib_err_pack">Could not save the icon pack</string>
+    <string name="aethra_lib_err_delete">Could not delete</string>
+    <string name="aethra_lib_err_unlink">Could not unlink the routine</string>
+    <string name="aethra_lib_err_link">Could not link the routine</string>
+    <string name="aethra_lib_err_routine_invalid">Samsung did not return a compatible routine</string>
+    <string name="aethra_lib_err_routines_missing">Install or update Samsung Modes and Routines</string>
+    <string name="aethra_lib_err_routine_run">Could not run the routine; you can open Theme Park manually</string>
+    <string name="aethra_lib_err_themepark">Install Theme Park from Galaxy Store to apply the pack</string>
 </resources>

@@ -52,6 +52,7 @@ class AethraActivity : AppCompatActivity() {
     private var wallpaper by mutableStateOf(WallpaperState.Empty)
     private var mode by mutableStateOf(AethraThemeMode.DARK)
     private var adaptiveAccent by mutableStateOf(true)
+    internal val library = WallpaperLibrary(this) { reloadWallpapers(ensureInitial = true) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,8 +88,18 @@ class AethraActivity : AppCompatActivity() {
         // Pick up modules installed, removed or changed while we were away (publishes only real changes).
         ModuleRegistry.rescan()
         resumeTick++
+        reloadWallpapers(ensureInitial = section == AethraSection.WALLPAPERS)
+    }
+
+    override fun onDestroy() {
+        library.close()
+        super.onDestroy()
+    }
+
+    /** Reloads the wallpaper profiles. The library creates the first profile from the current wallpaper if none exists. */
+    internal fun reloadWallpapers(ensureInitial: Boolean = false) {
         lifecycleScope.launch {
-            val loaded = withContext(Dispatchers.IO) { WallpaperRepo.load(applicationContext) }
+            val loaded = withContext(Dispatchers.IO) { WallpaperRepo.load(applicationContext, ensureInitial) }
             wallpaper = loaded
             AethraPrefs.setAccentSeed(this@AethraActivity, loaded.seed?.toArgb() ?: 0)
         }
@@ -110,6 +121,7 @@ class AethraActivity : AppCompatActivity() {
                 val bar = if (c.isLight) SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) else SystemBarStyle.dark(AndroidColor.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = bar, navigationBarStyle = bar)
             }
+            LaunchedEffect(section) { if (section == AethraSection.WALLPAPERS) reloadWallpapers(ensureInitial = true) }
             BackHandler(enabled = section != AethraSection.HOME) { section = AethraSection.HOME }
             val items = listOf(
                 AethraNavItem(stringResource(R.string.aethra_nav_home), AethraIcons.Home),
@@ -122,14 +134,14 @@ class AethraActivity : AppCompatActivity() {
                 Box(Modifier.weight(1f)) {
                     Crossfade(section, animationSpec = tween(AethraMotion.MEDIUM), label = "section") { s ->
                         when (s) {
-                            AethraSection.HOME -> HomeScreen(this@AethraActivity, wallpaper, remember(resumeTick) { Setup.ready(this@AethraActivity) }) { sec, page -> section = sec; islandPage = page }
-                            AethraSection.WALLPAPERS -> WallpapersScreen(this@AethraActivity, wallpaper)
+                            AethraSection.HOME -> HomeScreen(this@AethraActivity, wallpaper, remember(resumeTick) { Setup.ready(this@AethraActivity) }, { library.openEditor() }) { sec, page -> section = sec; islandPage = page }
+                            AethraSection.WALLPAPERS -> WallpaperLibraryScreen(this@AethraActivity, wallpaper, library)
                             AethraSection.ISLAND -> IslandSection(
                                 this@AethraActivity, islandPage, { islandPage = it }, resumeTick, focusPkg,
                                 { unread -> islandBadge = if (!Setup.ready(this@AethraActivity)) "!" else unread?.takeIf { it > 0 }?.let { n -> if (n > 99) "99+" else n.toString() } },
                                 { focusPkg = null },
                             )
-                            AethraSection.CUSTOMIZE -> CustomizeScreen(this@AethraActivity)
+                            AethraSection.CUSTOMIZE -> CustomizeScreen(this@AethraActivity) { section = AethraSection.WALLPAPERS }
                             AethraSection.SETTINGS -> SettingsScreen(
                                 this@AethraActivity, resumeTick, mode,
                                 { mode = it; AethraPrefs.setThemeMode(this@AethraActivity, it) },

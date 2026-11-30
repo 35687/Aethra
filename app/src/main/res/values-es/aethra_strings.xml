@@ -84,4 +84,56 @@
     <string name="aethra_island_tab_overview">Resumen</string>
     <string name="aethra_island_tab_modules">Módulos</string>
     <string name="aethra_island_tab_config">Ajustes</string>
+    <string name="aethra_lib_hint">Desliza para cambiar de fondo</string>
+    <string name="aethra_lib_use">Usar fondo</string>
+    <string name="aethra_lib_customize">Personalizar</string>
+    <string name="aethra_lib_add">Añadir fondo</string>
+    <string name="aethra_lib_save_current">Guardar diseño actual</string>
+    <string name="aethra_lib_active">ACTIVO</string>
+    <string name="aethra_lib_more">Opciones del fondo</string>
+    <string name="aethra_lib_meta_pack" formatted="true">Iconos: %1$s</string>
+    <string name="aethra_lib_meta_routine" formatted="true">Rutina: %1$s</string>
+    <string name="aethra_lib_icon_pack">Asociar paquete de iconos</string>
+    <string name="aethra_lib_icon_pack_change" formatted="true">Cambiar paquete: %1$s</string>
+    <string name="aethra_lib_routine_link">Vincular rutina de iconos</string>
+    <string name="aethra_lib_routine_change" formatted="true">Cambiar rutina: %1$s</string>
+    <string name="aethra_lib_routine_unlink">Desvincular rutina</string>
+    <string name="aethra_lib_duplicate">Duplicar</string>
+    <string name="aethra_lib_rename">Renombrar</string>
+    <string name="aethra_lib_delete">Eliminar</string>
+    <string name="aethra_lib_save">Guardar</string>
+    <string name="aethra_lib_cancel">Cancelar</string>
+    <string name="aethra_lib_name">Nombre</string>
+    <string name="aethra_lib_not_now">Ahora no</string>
+    <string name="aethra_lib_dlg_add">Añadir fondo actual</string>
+    <string name="aethra_lib_dlg_new_name">Nuevo fondo</string>
+    <string name="aethra_lib_dlg_save_into" formatted="true">Guardar cambios en %1$s</string>
+    <string name="aethra_lib_dlg_duplicate">Duplicar fondo</string>
+    <string name="aethra_lib_dlg_copy" formatted="true">%1$s copia</string>
+    <string name="aethra_lib_dlg_rename">Renombrar fondo</string>
+    <string name="aethra_lib_dlg_pack_title" formatted="true">Paquete de iconos para %1$s</string>
+    <string name="aethra_lib_dlg_pack_label">Nombre guardado en Theme Park (vacío para quitar)</string>
+    <string name="aethra_lib_pack_prompt_title" formatted="true">Paquete de iconos: %1$s</string>
+    <string name="aethra_lib_pack_prompt_text" formatted="true">El fondo ya cambió. Android no permite que Aethra aplique por sí sola un paquete guardado. En Theme Park, entra en Icono, elige «%1$s» y toca Aplicar.</string>
+    <string name="aethra_lib_open_themepark">Abrir Theme Park</string>
+    <string name="aethra_lib_routine_text">Primero crea una rutina manual en Modos y Rutinas con la acción de Theme Park que aplica el paquete que quieras. Marca ese paquete como favorito en Theme Park y elige aquí la rutina. Aethra abre su acceso directo cuando este fondo pasa a estar activo.</string>
+    <string name="aethra_lib_routine_choose">Elegir rutina</string>
+    <string name="aethra_lib_empty_title">Crea tu primera pantalla</string>
+    <string name="aethra_lib_empty_text">Elige un fondo y configura tu reloj; luego guárdalo aquí para cambiarlo cuando quieras.</string>
+    <string name="aethra_lib_empty_cta">Configurar fondo</string>
+    <string name="aethra_lib_linked" formatted="true">Rutina vinculada a %1$s</string>
+    <string name="aethra_lib_err_activate">No se pudo activar el fondo</string>
+    <string name="aethra_lib_err_open">No se pudo abrir el perfil</string>
+    <string name="aethra_lib_err_save">No se pudo guardar el fondo</string>
+    <string name="aethra_lib_err_save_changes">No se pudieron guardar los cambios</string>
+    <string name="aethra_lib_err_duplicate">No se pudo duplicar</string>
+    <string name="aethra_lib_err_rename">No se pudo renombrar</string>
+    <string name="aethra_lib_err_pack">No se pudo guardar el paquete de iconos</string>
+    <string name="aethra_lib_err_delete">No se pudo eliminar</string>
+    <string name="aethra_lib_err_unlink">No se pudo desvincular la rutina</string>
+    <string name="aethra_lib_err_link">No se pudo vincular la rutina</string>
+    <string name="aethra_lib_err_routine_invalid">Samsung no devolvió una rutina compatible</string>
+    <string name="aethra_lib_err_routines_missing">Instala o actualiza Modos y Rutinas de Samsung</string>
+    <string name="aethra_lib_err_routine_run">No se pudo ejecutar la rutina; puedes abrir Theme Park manualmente</string>
+    <string name="aethra_lib_err_themepark">Instala Theme Park desde Galaxy Store para aplicar el paquete</string>
 </resources>

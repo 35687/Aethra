@@ -80,7 +80,7 @@ private fun Group(label: String, content: @Composable () -> Unit) {
 // ---------------------------------------------------------------- Home
 
 @Composable
-internal fun HomeScreen(activity: Activity, wallpaper: WallpaperState, ready: Boolean, go: (AethraSection, IslandPage) -> Unit) {
+internal fun HomeScreen(activity: Activity, wallpaper: WallpaperState, ready: Boolean, openEditor: () -> Unit, go: (AethraSection, IslandPage) -> Unit) {
     val c = Aethra.colors
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
@@ -109,10 +109,10 @@ internal fun HomeScreen(activity: Activity, wallpaper: WallpaperState, ready: Bo
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (wallpaper.active != null) {
-                            AethraButton(stringResource(R.string.aethra_action_change_wallpaper), { activity.open(ProfilesActivity::class.java) }, Modifier.fillMaxWidth())
-                            AethraButton(stringResource(R.string.aethra_action_edit_effect), { activity.open(WallpaperEditor::class.java) }, Modifier.fillMaxWidth(), AethraButtonKind.Secondary)
+                            AethraButton(stringResource(R.string.aethra_action_change_wallpaper), { go(AethraSection.WALLPAPERS, IslandPage.OVERVIEW) }, Modifier.fillMaxWidth())
+                            AethraButton(stringResource(R.string.aethra_action_edit_effect), openEditor, Modifier.fillMaxWidth(), AethraButtonKind.Secondary)
                         } else {
-                            AethraButton(stringResource(R.string.aethra_action_create_wallpaper), { activity.open(WallpaperEditor::class.java) }, Modifier.fillMaxWidth())
+                            AethraButton(stringResource(R.string.aethra_action_create_wallpaper), openEditor, Modifier.fillMaxWidth())
                         }
                     }
                 }
@@ -147,47 +147,6 @@ private fun QuickTile(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
     }
 }
 
-// ---------------------------------------------------------------- Wallpapers
-
-@Composable
-internal fun WallpapersScreen(activity: Activity, wallpaper: WallpaperState) {
-    val c = Aethra.colors
-    Page(stringResource(R.string.aethra_wallpapers_title), stringResource(R.string.aethra_wallpapers_sub)) {
-        if (wallpaper.profiles.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AethraSectionLabel(stringResource(R.string.aethra_wallpapers_profiles))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(wallpaper.profiles, key = { it.id }) { p -> ProfileThumb(p, p.id == wallpaper.activeId) { activity.open(ProfilesActivity::class.java) } }
-                }
-            }
-        }
-        Group(stringResource(R.string.aethra_wallpapers_tools)) {
-            AethraRow(stringResource(R.string.aethra_wallpapers_gallery), subtitle = stringResource(R.string.aethra_wallpapers_gallery_sub), icon = AethraIcons.Wallpapers) { activity.open(ProfilesActivity::class.java) }
-            AethraDivider()
-            AethraRow(stringResource(R.string.aethra_wallpapers_editor), subtitle = stringResource(R.string.aethra_wallpapers_editor_sub), icon = AethraIcons.Layers) { activity.open(WallpaperEditor::class.java) }
-            AethraDivider()
-            AethraRow(stringResource(R.string.aethra_wallpapers_playlists), subtitle = stringResource(R.string.aethra_wallpapers_playlists_sub), icon = AethraIcons.Customize) { activity.open(SavedPlaylistsActivity::class.java) }
-            AethraDivider()
-            AethraRow(stringResource(R.string.aethra_wallpapers_palette), subtitle = stringResource(R.string.aethra_wallpapers_palette_sub), icon = AethraIcons.Open) { activity.open(PaletteDiagnosticsActivity::class.java) }
-        }
-    }
-}
-
-@Composable
-private fun ProfileThumb(p: ProfileCard, active: Boolean, onClick: () -> Unit) {
-    val c = Aethra.colors
-    val shape = RoundedCornerShape(18.dp)
-    Column(Modifier.width(96.dp).clickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(
-            Modifier.fillMaxWidth().height(168.dp).clip(shape).background(c.surfaceRaised)
-                .border(if (active) 2.dp else 1.dp, if (active) c.accent else c.outline, shape),
-        ) {
-            if (p.thumb != null) Image(p.thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        }
-        AethraText(p.name, style = Aethra.type.caption, color = if (active) c.accent else c.textSecondary, maxLines = 1)
-    }
-}
-
 @Composable
 private fun PermissionRow(title: String, granted: Boolean, onOpen: () -> Unit) {
     AethraRow(
@@ -206,11 +165,11 @@ private val plannedModules = listOf(
 )
 
 @Composable
-internal fun CustomizeScreen(activity: Activity) {
+internal fun CustomizeScreen(activity: Activity, goWallpapers: () -> Unit) {
     val c = Aethra.colors
     Page(stringResource(R.string.aethra_customize_title), stringResource(R.string.aethra_customize_sub)) {
         Group(stringResource(R.string.aethra_customize_available)) {
-            AethraRow(stringResource(R.string.aethra_customize_profiles), subtitle = stringResource(R.string.aethra_customize_profiles_sub), icon = AethraIcons.Layers) { activity.open(ProfilesActivity::class.java) }
+            AethraRow(stringResource(R.string.aethra_customize_profiles), subtitle = stringResource(R.string.aethra_customize_profiles_sub), icon = AethraIcons.Layers, onClick = goWallpapers)
             AethraDivider()
             AethraRow(stringResource(R.string.aethra_customize_themepark), subtitle = stringResource(R.string.aethra_customize_themepark_sub), icon = AethraIcons.Customize) { activity.openPackage(THEME_PARK, "Theme Park") }
             AethraDivider()
