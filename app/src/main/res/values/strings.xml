@@ -1,9 +1,9 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="app_name" translatable="false">Atmo Glass S26</string>
-    <string name="share_target_label">Set with Atmo Engine</string>
+    <string name="app_name" translatable="false">Atmo Island</string>
+    <string name="share_target_label">Set with Atmo Island</string>
 
-    <string name="app_title" translatable="false">Atmo Engine</string>
-    <string name="app_logo_desc">App Logo</string>
+    <string name="app_title" translatable="false">Atmo Island</string>
+    <string name="app_logo_desc">Atmo Island</string>
     <string name="status_instruction">Pick an effect and a photo to\nmake your own live wallpaper.</string>
     <string name="action_select_effect">Select Effect</string>
     <string name="action_change_effect">Change or Update Effect</string>
@@ -87,7 +87,11 @@
     <string name="effects_show_lock_screen">Show lock screen</string>
     <string name="effects_play_transition">Play transition</string>
     <string name="effects_show_home_screen">Show home screen</string>
-    <string name="main_app_title" translatable="false">Atmo Engine</string>
+    <string name="main_app_title" translatable="false">Atmo Island · Wallpapers</string>
+    <string name="island_service_name">Atmo Island capsule</string>
+    <string name="island_accessibility_description">Displays Atmo Island above apps while enabled. It does not retrieve window content, text, screenshots, clicks or gestures. It receives window-state changes only to hide on the lock screen or full-screen apps.</string>
+    <string name="island_notification_listener_name">Atmo Island notifications</string>
+    <string name="island_notification_access_description">Shows current activity from apps you explicitly select. Notification text and actions are read only when you enable previews, processed in memory, and never saved or sent.</string>
     <string name="main_samsung_clock_setup">Samsung adaptive clock setup</string>
     <string name="main_appearance_settings">Appearance settings</string>
     <string name="main_wallpaper_behavior">Wallpaper behavior</string>
@@ -107,7 +111,7 @@
     <string name="samsung_status_ready_message"><xliff:g id="arg1">%1$s</xliff:g> starts from your original photo and uses one image.</string>
     <string name="samsung_title">Adaptive clock</string>
     <string name="samsung_subtitle">Samsung lock screen setup</string>
-    <string name="samsung_intro">Keep Samsung\'s Adaptive clock on your lock screen and let Atmo Engine animate the home screen.</string>
+    <string name="samsung_intro">Keep Samsung\'s Adaptive clock on your lock screen and let Atmo Island animate your backgrounds.</string>
     <string name="samsung_step1_title">Apply Atmo to the Home screen</string>
     <string name="samsung_step1_message">When Android shows the live wallpaper preview, pick Home screen only.</string>
     <string name="samsung_step2_title">Set the same Lock screen image</string>
@@ -502,7 +506,7 @@
     <string name="playlist_processing">Processing <xliff:g id="arg1">%1$d</xliff:g> of <xliff:g id="arg2">%2$d</xliff:g> images…</string>
     <string name="playlist_getting_ready">Getting your playlist ready…</string>
     <string name="playlist_error_storage">Couldn\'t save the playlist. Check you have some free space and try again.</string>
-    <string name="playlist_error_permission">Atmo Engine can\'t open one of the images anymore. Try adding it again.</string>
+    <string name="playlist_error_permission">Atmo Island can\'t open one of the images anymore. Try adding it again.</string>
     <string name="playlist_error_metadata">Something went wrong saving the playlist. Please try again.</string>
     <string name="playlist_error_folder_image">Can\'t open some photos. Was their folder moved or renamed?</string>
     <string name="playlist_image_unavailable">Can\'t open this photo. Its folder may have been moved or renamed.</string>
@@ -603,7 +607,7 @@
     <string name="crop_preview_transition">Preview transition</string>
     <string name="crop_saving">Saving wallpaper…</string>
     <string name="crop_error_decode">Couldn\'t open this image. Try a different one.</string>
-    <string name="crop_error_permission">Atmo Engine can\'t open this image anymore. Please pick it again.</string>
+    <string name="crop_error_permission">Atmo Island can\'t open this image anymore. Please pick it again.</string>
     <string name="crop_error_unexpected">Couldn\'t get the image ready. Please try again.</string>
     <string name="crop_applying">Applying…</string>
     <string name="crop_error_storage">Couldn\'t save the wallpaper. Check you have some free space and try again.</string>

@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="share_target_label">Abrir con Atmo Island</string>
+    <string name="island_service_name">Cápsula de Atmo Island</string>
+    <string name="island_accessibility_description">Muestra Atmo Island sobre las apps cuando está activada. No obtiene contenido de ventanas, textos, capturas, toques ni gestos. Solo recibe cambios de ventana para ocultarse en la pantalla de bloqueo o en apps a pantalla completa.</string>
+    <string name="island_notification_listener_name">Notificaciones de Atmo Island</string>
+    <string name="island_notification_access_description">Muestra actividades de las apps que selecciones expresamente. Solo lee textos y acciones si activas las vistas previas; los procesa en memoria y nunca los guarda ni envía.</string>
+    <string name="samsung_intro">Conserva el reloj adaptable de Samsung en la pantalla de bloqueo y deja que Atmo Island anime tus fondos.</string>
+    <string name="playlist_error_permission">Atmo Island ya no puede abrir una de las imágenes. Intenta añadirla otra vez.</string>
+    <string name="crop_error_permission">Atmo Island ya no puede abrir esta imagen. Selecciónala otra vez.</string>
     <string name="clock_refraction">Intensidad de refracción</string>
     <string name="clock_opacity">Opacidad</string>
     <string name="clock_frost">Desenfoque del cristal</string>

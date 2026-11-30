@@ -25,8 +25,8 @@ android {
     defaultConfig {
         applicationId = "com.personal.atmoglass.s26"
         if (termuxBuild) ndk { abiFilters += "arm64-v8a" }
-        versionName = "7.4.8-s26.7"
-        versionCode = 500752
+        versionName = "7.4.9-island"
+        versionCode = 500753
         buildConfigField("boolean", "VULKAN_INCLUDED", includeVulkan.toString())
     }
 
@@ -49,25 +49,32 @@ android {
     flavorDimensions += "distribution"
 
     productFlavors {
+        create("v31") {
+            dimension = "apiLevel"
+            minSdk = 31
+            targetSdk = 33
+            versionCode = 200753
+        }
+
         create("v36") {
             dimension = "apiLevel"
             minSdk = 36
             targetSdk = 36
-            versionCode = 500752
+            versionCode = 500753
         }
 
         create("v35") {
             dimension = "apiLevel"
             minSdk = 35
             targetSdk = 36
-            versionCode = 400746
+            versionCode = 400753
         }
 
         create("v33") {
             dimension = "apiLevel"
             minSdk = 33
             targetSdk = 33
-            versionCode = 300746
+            versionCode = 300753
         }
 
         create("play") {
@@ -169,6 +176,11 @@ dependencies {
     "v36Implementation"("androidx.lifecycle:lifecycle-service:2.11.0")
     "v36Implementation"("androidx.appcompat:appcompat:1.7.1")
     "v36Implementation"("com.google.android.material:material:1.14.0")
+
+    "v31Implementation"("androidx.core:core-ktx:1.12.0")
+    "v31Implementation"("androidx.lifecycle:lifecycle-service:2.6.2")
+    "v31Implementation"("androidx.appcompat:appcompat:1.6.1")
+    "v31Implementation"("com.google.android.material:material:1.11.0")
 
     "v35Implementation"("androidx.core:core-ktx:1.15.0")
     "v35Implementation"("androidx.lifecycle:lifecycle-service:2.8.7")

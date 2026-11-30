@@ -53,7 +53,7 @@ import com.app.nosatmosphereeffect.profiles.ProfileSelectionPolicy
 import com.app.nosatmosphereeffect.profiles.ProfileSummary
 import com.app.nosatmosphereeffect.profiles.SamsungRoutineShortcutPolicy
 import com.app.nosatmosphereeffect.storage.WallpaperStorageCoordinator
-import com.app.nosatmosphereeffect.ui.theme.AtmoEngineTheme
+import com.app.nosatmosphereeffect.ui.island.AtmoIslandTheme
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -105,7 +105,7 @@ class ProfilesActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AtmoEngineTheme {
+            AtmoIslandTheme {
                 val pagerState = rememberPagerState(pageCount = { profiles.size })
                 val scope = rememberCoroutineScope()
                 LaunchedEffect(active, profiles) {

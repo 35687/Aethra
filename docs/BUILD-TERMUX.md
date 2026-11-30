@@ -1,16 +1,16 @@
-# Atmo Glass S26: compilación y uso
+# Atmo Island: compilación y uso
 
-Versión personalizada de NOSAtmosphereEffect (base 7455bc3), licencia MIT.
-Paquete: `com.personal.atmoglass.s26`; las clases internas conservan el namespace original por compatibilidad. Puede coexistir con Atmo Engine.
+Versión personalizada de NOSAtmosphereEffect, licencia MIT.
+Paquete: `com.personal.atmoglass.s26`; se conserva para actualizar Atmo Glass S26.
 
 ## Compilar en Android ARM64
 
-Instalar herramientas de los repositorios oficiales de Termux:
+Instalar herramientas de los repositorios oficiales de Termux. Usa la clave de firma existente:
 
 ```sh
 pkg install openjdk-21 python aapt2 apksigner shaderc glslang
-cd ~/NOSAtmosphereEffect
-scripts/build-termux.sh
+cd ~/AtmoGlassS26-handoff
+ATMOS_SIGNING_DIR=~/NOSAtmosphereEffect/.signing scripts/build-termux.sh
 ```
 
 El script descarga las plataformas y JAR del SDK desde Google y verifica sus hashes fijados; no ejecuta los binarios Linux x86 del SDK. Gradle utiliza el `aapt2` nativo de Termux y el JDK 21 local. No se necesita root, Shizuku, Xposed, depuración USB ni desactivar ninguna protección de Android. La primera compilación necesita Internet para descargar herramientas y dependencias; la aplicación no solicita acceso a Internet.
@@ -19,11 +19,13 @@ El SDK está en `~/.local/share/atmo-android-sdk`. Gradle 9.6.1 tiene fijado su 
 
 Esta distribución utiliza **OpenGL ES** y previsualización **AGSL**. Vulkan no se ofrece en los controles y su biblioteca no se carga. Los tests originales requieren generar algunos SPIR-V: se compilan con shaderc nativo como fixtures; no habilitan el backend Vulkan. Los símbolos de las bibliotecas de terceros se conservan al no ejecutar el strip x86 del NDK.
 
-La firma se genera la primera vez en `.signing/s26-release.p12`. La contraseña aleatoria se conserva en `.signing/store-password`, con acceso privado. **Conservar ambos archivos para futuras actualizaciones; no compartirlos ni subirlos a Git.** La APK final está en `output/Atmo-Glass-S26.apk`. El script verifica su firma y crea un SHA-256; copia ambos a Descargas si Android concede a Termux acceso a esa carpeta.
+El script requiere el almacén de firma existente y su archivo de contraseña. **Nunca genera una clave de reemplazo**: una firma distinta impediría instalar la actualización sobre Atmo Glass S26. No compartas ni subas esos archivos. Los APK firmados son `output/Atmo-Island-S26.apk` (S26 Ultra/API 36) y `output/Atmo-Island-Android12.apk` (Android 12/API 31). Ambos mantienen el mismo paquete y la misma clave; el script verifica la firma, crea SHA-256 y copia a Descargas si Android lo permite.
+
+El flavor Android 12 usa `minSdk 31`/`targetSdk 33`; el flavor S26 usa `minSdk 36`/`targetSdk 36`. Los versionCodes de cada flavor avanzan sin cambiar el ID de paquete.
 
 ## Pruebas
 
-El script ejecuta los tests JVM originales y nuevos antes de generar la APK. Los nuevos prueban rangos y valores no finitos de refracción, reconstrucción del campo de distancia en la vista alternativa del editor y conservación de intensidad al pasar por el estado de Atmosphere.
+El script ejecuta la suite JVM del flavor API 36 antes de generar las APK. Los tests de Atmo Island verifican fuentes permitidas, texto oculto por defecto, límites visuales, retención en memoria, ocultación al bloquear y movimiento reducido.
 
 ```sh
 python scripts/check-glass-shaders.py
@@ -31,6 +33,16 @@ python scripts/test-glass-gpu.py
 ```
 
 La primera orden valida sintaxis de los 27 shaders GLES. La segunda utiliza EGL con un pbuffer privado para compilar y enlazar los 12 shaders del reloj en la GPU del teléfono; renderiza una imagen de prueba y verifica que la intensidad cambie los píxeles dentro del reloj sin cambiar el exterior. Prueba los tratamientos de cristal clásico y translúcido, y que volver a cero restaure la imagen anterior. No captura la pantalla ni accede al contenido de otras aplicaciones.
+
+## Usar Atmo Island
+
+1. Instala la variante adecuada: `Atmo-Island-S26.apk` para API 36/S26 Ultra o `Atmo-Island-Android12.apk` para Android 12/API 31+.
+2. Abre **Privacidad y permisos** desde la app. Lee cada explicación antes de abrir los ajustes de Android.
+3. Activa **Acceso a notificaciones** si quieres mostrar actividades. Activa el descubrimiento, recibe una notificación de una app, selecciónala y luego detén el descubrimiento.
+4. Activa **Servicio de isla** en Accesibilidad para permitir la cápsula sobre la barra superior. El servicio declara que no puede recuperar contenido de ventanas y solo observa el estado de ventana para ocultarse en bloqueo/pantalla completa.
+5. En Inicio, activa Atmo Island. En Apariencia puedes ajustar tamaño, posición, fuente, color, transparencia, reflejo, redondez y movimiento. Los textos de notificación permanecen ocultos hasta que los habilites.
+
+Atmo Island se oculta en la pantalla bloqueada y al apagar la pantalla. Conserva el bloqueo de Samsung, la huella, las notificaciones y Now Bar. El efecto de cristal de la cápsula usa gradientes/reflejos; no captura ni refracta píxeles de otras apps. Las apps que no publiquen actividades mediante notificaciones no pueden ser detectadas.
 
 ## Usar el reloj
 
@@ -48,10 +60,10 @@ Si Termux no tiene permiso para escribir en Descargas, la exportación puede hac
 
 ```sh
 python scripts/serve-apk-local.py
-# En otra sesión de Termux:
-termux-open-url http://127.0.0.1:8765/Atmo-Glass-S26.apk
+# En otra sesión de Termux, para el S26 Ultra:
+termux-open-url http://127.0.0.1:8765/Atmo-Island-S26.apk
 ```
 
 El servidor escucha únicamente en `127.0.0.1` y sirve sólo la APK y su checksum, sin exponer la clave ni el proyecto. El navegador puede pedir confirmar la descarga de un APK; usar su flujo normal y detener el servidor con Ctrl+C al terminar. No se utiliza ningún servidor externo ni se necesita conceder acceso general a los archivos a Termux. Confirmar en Descargas del navegador el destino final.
 
-La actualización s26.2 incluye el control de profundidad siempre visible en el editor. Para comprobar la composición de su vista previa en Android, ejecutar `scripts/test-preview-agsl.sh`: utiliza RenderNode, HardwareRenderer e ImageReader con una superficie privada, sin capturar la pantalla ni acceder a otras aplicaciones.
+Para Android 12/API 31, abre `http://127.0.0.1:8765/Atmo-Island-Android12.apk` en el navegador.

@@ -7,11 +7,17 @@ import argparse
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1] / 'output'
+ALLOWED_FILES = {
+    'Atmo-Island-S26.apk',
+    'Atmo-Island-S26.apk.sha256',
+    'Atmo-Island-Android12.apk',
+    'Atmo-Island-Android12.apk.sha256',
+}
 
 class DownloadHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         name = urlsplit(self.path).path.lstrip('/')
-        if name not in ('Atmo-Glass-S26.apk', 'Atmo-Glass-S26.apk.sha256'):
+        if name not in ALLOWED_FILES:
             self.send_error(404)
             return
         path = ROOT / name
@@ -33,8 +39,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args()
-    if not (ROOT/'Atmo-Glass-S26.apk').is_file():
+    available = sorted(name for name in ALLOWED_FILES if name.endswith('.apk') and (ROOT/name).is_file())
+    if not available:
         raise SystemExit('Build and sign the APK first')
     server = ThreadingHTTPServer(('127.0.0.1', args.port), DownloadHandler)
-    print(f'Local APK download: http://127.0.0.1:{server.server_port}/Atmo-Glass-S26.apk', flush=True)
+    print('Local APK downloads (this device only):', flush=True)
+    for name in available:
+        print(f'http://127.0.0.1:{server.server_port}/{name}', flush=True)
     server.serve_forever()
