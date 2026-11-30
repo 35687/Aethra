@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.app.nosatmosphereeffect.MainActivity
+import com.app.nosatmosphereeffect.R
 import com.ajit.dynamicisland.MainActivity as IslandMainActivity
 import com.app.nosatmosphereeffect.profiles.ProfileLibrary
 import com.app.nosatmosphereeffect.profiles.ProfileSelectionPolicy
@@ -122,17 +123,17 @@ class ProfilesActivity : ComponentActivity() {
                                 IconButton(onClick = ::closePicker) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver") }
                             },
                             actions = {
-                                TextButton(onClick = ::openIsland) { Text("Isla") }
                                 IconButton(onClick = { startActivity(android.content.Intent(this@ProfilesActivity, MainActivity::class.java)) }) {
-                                    Icon(Icons.Rounded.Settings, contentDescription = "Ajustes de Atmo")
+                                    Icon(Icons.Rounded.Settings, contentDescription = "Ajustes de fondos")
                                 }
                             },
                             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
                         )
                     },
                     bottomBar = {
-                        Surface(color = MaterialTheme.colorScheme.background.copy(alpha = 0.96f), tonalElevation = 2.dp) {
-                            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column {
+                            Surface(color = MaterialTheme.colorScheme.background.copy(alpha = 0.96f), tonalElevation = 2.dp) {
+                                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Button(
                                     onClick = {
@@ -178,6 +179,48 @@ class ProfilesActivity : ComponentActivity() {
                                     ),
                                     modifier = Modifier.align(Alignment.CenterHorizontally).height(34.dp)
                                 ) { Icon(Icons.Rounded.Save, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Guardar diseño actual") }
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.navigationBarsPadding(),
+                                color = MaterialTheme.colorScheme.background.copy(alpha = 0.98f),
+                                tonalElevation = 3.dp,
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    val items = listOf(
+                                        Triple("Fondos", R.drawable.ic_wallpaper, IslandMainActivity.NAV_WALLPAPERS),
+                                        Triple("Isla", R.drawable.ic_tab_island, IslandMainActivity.NAV_ISLAND),
+                                        Triple("Módulos", R.drawable.ic_tab_modules, IslandMainActivity.NAV_MODULES),
+                                        Triple("Ajustes", R.drawable.ic_tab_settings, IslandMainActivity.NAV_SETTINGS),
+                                    )
+                                    items.forEachIndexed { index, (label, icon, destination) ->
+                                        val selected = index == 0
+                                        Column(
+                                            Modifier.weight(1f)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .clickable { if (!selected) openAtmoDestination(destination) }
+                                                .padding(vertical = 5.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        ) {
+                                            Icon(
+                                                painter = androidx.compose.ui.res.painterResource(icon),
+                                                contentDescription = label,
+                                                modifier = Modifier.size(22.dp),
+                                                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                            Text(
+                                                label,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -301,9 +344,17 @@ class ProfilesActivity : ComponentActivity() {
         }
     }
 
-    /** The launcher is the wallpaper picker; provide a clear path to the island controls. */
+    /** Switch destinations inside the same Atmo app and reuse its existing MainActivity task. */
     private fun openIsland() {
-        startActivity(Intent(this, IslandMainActivity::class.java))
+        openAtmoDestination(IslandMainActivity.NAV_ISLAND)
+    }
+
+    private fun openAtmoDestination(destination: Int) {
+        startActivity(
+            Intent(this, IslandMainActivity::class.java)
+                .putExtra(IslandMainActivity.EXTRA_NAV, destination)
+                .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        )
     }
 
     /** Back from the root picker opens island settings, while an in-app picker simply closes. */
