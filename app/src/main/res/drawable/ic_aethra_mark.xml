@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aethra mark: three nested atmosphere layers rising over a horizon, with a light source behind them. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#2EB89CFF" android:pathData="M54,36 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+    <path android:fillColor="#B89CFF" android:pathData="M54,36 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path android:fillColor="#00000000" android:pathData="M28,72 A26,26 0 0 1 80,72"
+        android:strokeColor="#728DB8FF" android:strokeWidth="3.5" android:strokeLineCap="round" />
+    <path android:fillColor="#00000000" android:pathData="M37,72 A17,17 0 0 1 71,72"
+        android:strokeColor="#BF8DB8FF" android:strokeWidth="3.5" android:strokeLineCap="round" />
+    <path android:fillColor="#00000000" android:pathData="M46,72 A8,8 0 0 1 62,72"
+        android:strokeColor="#8DB8FF" android:strokeWidth="3.5" android:strokeLineCap="round" />
+    <path android:fillColor="#00000000" android:pathData="M22,72 H86"
+        android:strokeColor="#668DB8FF" android:strokeWidth="2" android:strokeLineCap="round" />
+</vector>
