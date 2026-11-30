@@ -34,8 +34,8 @@ import com.app.nosatmosphereeffect.renderer.colorfill.ColorFillRenderState
 import com.app.nosatmosphereeffect.renderer.colorfill.ColorFillRenderer
 import com.app.nosatmosphereeffect.renderer.frosted.FrostedRenderState
 import com.app.nosatmosphereeffect.renderer.frosted.FrostedRenderer
-import com.app.nosatmosphereeffect.renderer.parallax.ParallaxMode
-import com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings
+import com.app.nosatmosphereeffect.renderer.layers.LayersPostRenderer
+import com.app.nosatmosphereeffect.renderer.layers.LayersState
 import com.app.nosatmosphereeffect.renderer.glass.GlassRenderState
 import com.app.nosatmosphereeffect.renderer.glass.GlassRenderer
 import com.app.nosatmosphereeffect.renderer.halftone.HalftoneProgressPolicy
@@ -90,6 +90,7 @@ class EffectPreviewService(
     private var activeBackend = GraphicsBackend.OPENGL_ES
     private var openGlSurface: PreviewSurfaceView? = null
     private var openGlRenderer: GLSurfaceView.Renderer? = null
+    private var openGlLayers: LayersPostRenderer? = null
     private var vulkanSession: VulkanEffectPreviewSession? = null
     private var resumed = false
 
@@ -313,7 +314,7 @@ class EffectPreviewService(
         resumed = true
         when (activeBackend) {
             GraphicsBackend.VULKAN -> vulkanSession?.resume()
-            GraphicsBackend.OPENGL_ES -> openGlSurface?.onResume()
+            GraphicsBackend.OPENGL_ES -> { openGlLayers?.setVisible(true); openGlSurface?.onResume() }
         }
         requestActiveRender()
     }
@@ -323,7 +324,7 @@ class EffectPreviewService(
         resumed = false
         when (activeBackend) {
             GraphicsBackend.VULKAN -> vulkanSession?.pause()
-            GraphicsBackend.OPENGL_ES -> openGlSurface?.onPause()
+            GraphicsBackend.OPENGL_ES -> { openGlLayers?.setVisible(false); openGlSurface?.onPause() }
         }
     }
 
@@ -510,22 +511,6 @@ class EffectPreviewService(
                 )
             }
 
-            "PARALLAX" -> EffectPreviewRenderState.Frosted(
-                FrostedRenderState(
-                    dimLevel = previewFloat(prefs, "dim_level", 0f),
-                    blurRadius = 48f,
-                    clock = previewClockState(prefs, lockedProgress = 0f, unlockedProgress = 0f),
-                    parallax = ParallaxSettings(
-                        strength = previewFloat(prefs, ParallaxSettings.KEY_STRENGTH, 0.6f),
-                        mode = ParallaxMode.fromId(previewInt(prefs, ParallaxSettings.KEY_MODE, ParallaxMode.TILT.id)),
-                        smoothing = previewFloat(prefs, ParallaxSettings.KEY_SMOOTHING, 0.6f),
-                        maxFps = previewInt(prefs, ParallaxSettings.KEY_MAX_FPS, 60),
-                        depthShade = previewFloat(prefs, ParallaxSettings.KEY_DEPTH_SHADE, 0.25f),
-                        invert = previewBoolean(prefs, ParallaxSettings.KEY_INVERT, false)
-                    )
-                ).sanitized()
-            )
-
             "FROSTED", "FROSTED_REVERSE" -> EffectPreviewRenderState.Frosted(
                 FrostedRenderState(
                     dimLevel = previewFloat(prefs, "dim_level", 0.2f),
@@ -683,6 +668,19 @@ class EffectPreviewService(
         val renderer = createOpenGlRenderer(snapshot)
         applyStateToOpenGl(renderer, snapshot)
         wireOpenGlCallbacks(renderer)
+        // The layers switch applies to the preview of any effect, from the saved settings.
+        val layersState = LayersState.read(
+            appContext.getSharedPreferences("app_prefs", Context.MODE_PRIVATE),
+            effectId
+        )
+        var layersTarget: GLSurfaceView? = null
+        val layers = LayersPostRenderer(
+            context = appContext,
+            inner = renderer,
+            previewSource = sourceProvider,
+            state = { layersState },
+            requestFrame = { layersTarget?.requestRender() }
+        )
         val surface = PreviewSurfaceView(
             context = previewContainer.context,
             radius = previewContainer.cornerRadius
@@ -691,11 +689,13 @@ class EffectPreviewService(
             setEGLContextClientVersion(3)
             preserveEGLContextOnPause = true
             holder.setFormat(PixelFormat.OPAQUE)
-            setRenderer(renderer)
+            setRenderer(layers)
             renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
         }
+        layersTarget = surface
         activeBackend = GraphicsBackend.OPENGL_ES
         openGlRenderer = renderer
+        openGlLayers = layers
         openGlSurface = surface
         previewContainer.showSurface(surface)
         if (resumed) {
@@ -738,7 +738,7 @@ class EffectPreviewService(
                 }
             }
             is EffectPreviewRenderState.Frosted ->
-                FrostedRenderer(appContext, sourceProvider, layered = effectId == "PARALLAX")
+                FrostedRenderer(appContext, sourceProvider)
             is EffectPreviewRenderState.Glass ->
                 GlassRenderer(appContext, sourceProvider)
             is EffectPreviewRenderState.Halftone -> HalftoneRenderer(
@@ -870,7 +870,6 @@ class EffectPreviewService(
                 renderer.blurRadius = value.blurRadius
                 renderer.applyClockState(value.clock)
                 renderer.setDrawerBlurred(value.drawerBlur > 0.5f)
-                renderer.applyParallax(value.parallax)
             }
             renderer is GlassRenderer &&
                 state is EffectPreviewRenderState.Glass -> {
@@ -992,6 +991,8 @@ class EffectPreviewService(
     private fun releaseOpenGl(pauseFirst: Boolean) {
         val surface = openGlSurface
         val renderer = openGlRenderer
+        openGlLayers?.close()
+        openGlLayers = null
         openGlSurface = null
         openGlRenderer = null
         if (surface != null) {
@@ -1003,8 +1004,6 @@ class EffectPreviewService(
             }
         }
         when (renderer) {
-            // Frosted (and its layered variant) must be released too, or its tilt sensor would stay registered.
-            is FrostedRenderer -> renderer.release()
             is AtmosphereRenderer -> renderer.release()
             is AtmosphereReverseRenderer -> renderer.release()
             is CanvasSketchRenderer -> renderer.release()

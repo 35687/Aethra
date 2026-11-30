@@ -13,29 +13,15 @@ class FrostedRenderController private constructor(
     private val backends: EffectBackends<FrostedRenderState, FrostedRenderer, VulkanFrostedHost>
 ) : EffectController by backends {
 
-    constructor(context: Context, isReverse: Boolean, layered: Boolean = false) : this(
+    constructor(context: Context, isReverse: Boolean) : this(
         EffectBackends(
             context = context,
-            effectId = when {
-                layered -> "PARALLAX"
-                isReverse -> "FROSTED_REVERSE"
-                else -> "FROSTED"
-            },
-            label = if (layered) "Parallax" else "Frosted",
+            effectId = if (isReverse) "FROSTED_REVERSE" else "FROSTED",
+            label = "Frosted",
             initialState = FrostedRenderState(),
-            effect = FrostedEffect(isReverse, layered)
+            effect = FrostedEffect(isReverse)
         )
     )
-
-    /** The layered variant keeps its tilt sensor running only while the wallpaper is on screen. */
-    override fun setEngineVisible(visible: Boolean) {
-        backends.setEngineVisible(visible)
-        backends.update { it.copy(motionActive = visible) }
-    }
-
-    fun configureParallax(settings: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings) {
-        backends.update { it.copy(parallax = settings) }
-    }
 
     fun configure(dimLevel: Float, enableNoise: Boolean, noiseScale: Float, noiseStrength: Float, blurRadius: Float) {
         val previousRadius = backends.current.blurRadiusPixels
@@ -67,11 +53,10 @@ class FrostedRenderController private constructor(
     }
 
     private class FrostedEffect(
-        private val isReverse: Boolean,
-        private val layered: Boolean
+        private val isReverse: Boolean
     ) : EffectBackends.Effect<FrostedRenderState, FrostedRenderer, VulkanFrostedHost> {
         override fun createOpenGl(context: Context, state: FrostedRenderState, engine: GLWallpaperService.GLEngine) =
-            FrostedRenderer(context, layered = layered).apply {
+            FrostedRenderer(context).apply {
                 applyToOpenGl(this, state)
                 onAnimationFrameRequested = engine::requestRender
             }
@@ -97,10 +82,6 @@ class FrostedRenderController private constructor(
             renderer.blurRadius = state.blurRadius
             renderer.setDrawerBlurred(state.drawerBlur > 0.5f)
             renderer.applyClockState(state.clock)
-            if (layered) {
-                renderer.applyParallax(state.parallax)
-                renderer.setMotionActive(state.motionActive)
-            }
         }
 
         override fun applyToVulkan(host: VulkanFrostedHost, state: FrostedRenderState) = host.updateState(state)

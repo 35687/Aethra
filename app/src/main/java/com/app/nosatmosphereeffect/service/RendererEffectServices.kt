@@ -90,24 +90,19 @@ abstract class ColorFillWallpaperService protected constructor(
 }
 
 abstract class FrostedWallpaperService protected constructor(
-    private val reverseEffect: Boolean,
-    /** The Parallax layers effect: no transition, the photo is always shown and its layers move. */
-    private val layered: Boolean = false
+    private val reverseEffect: Boolean
 ) : AnimatedEffectWallpaperService<FrostedRenderController>() {
 
-    final override val effectId = when {
-        layered -> "PARALLAX"
-        reverseEffect -> "FROSTED_REVERSE"
-        else -> "FROSTED"
-    }
+    final override val effectId =
+        if (reverseEffect) "FROSTED_REVERSE" else "FROSTED"
     final override val lockedProgress = if (reverseEffect) 1f else 0f
-    final override val unlockedProgress = if (layered) 0f else if (reverseEffect) 0f else 1f
+    final override val unlockedProgress = if (reverseEffect) 0f else 1f
     final override val defaultAnimationDurationMs = 500L
     final override val initialProgress: Float? = if (reverseEffect) 1f else null
     final override val blurDrawerWhenHidden = reverseEffect
 
     final override fun createEffectRenderer(): FrostedRenderController {
-        return FrostedRenderController(applicationContext, isReverse = reverseEffect, layered = layered)
+        return FrostedRenderController(applicationContext, isReverse = reverseEffect)
     }
 
     final override fun attachEffectRenderer(
@@ -126,14 +121,8 @@ abstract class FrostedWallpaperService protected constructor(
             enableNoise = preferences.getBoolean("enable_noise", false),
             noiseScale = preferences.getFloat("noise_scale", 2_000f),
             noiseStrength = preferences.getFloat("noise_strength", 0.06f),
-            // The layered variant only uses the blur to fill in behind the subject, so a short one is enough.
-            blurRadius = if (layered) 48f else preferences.getFloat("frosted_blur_radius", 200f)
+            blurRadius = preferences.getFloat("frosted_blur_radius", 200f)
         )
-        if (layered) {
-            renderer.configureParallax(
-                com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.read(preferences)
-            )
-        }
         // Playlist and theme modes rotate the image underneath the clock, so
         // the clock stays off there — a position calibrated against one photo
         // is wrong for the next. See AtmosphereClockPolicy.resolveEnabled.

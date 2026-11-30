@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.FormatColorFill
 import androidx.compose.material.icons.rounded.Grain
-import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.ViewWeek
 import androidx.compose.material.icons.rounded.ZoomIn
@@ -161,7 +160,6 @@ fun effectFamilyIcon(effectId: String): ImageVector = when (EffectCatalog.family
     "HALFTONE" -> Icons.Rounded.Grain
     "VHS" -> Icons.Rounded.Videocam
     "ZOOM" -> Icons.Rounded.ZoomIn
-    "PARALLAX" -> Icons.Rounded.Layers
     else -> Icons.Rounded.Cloud
 }
 

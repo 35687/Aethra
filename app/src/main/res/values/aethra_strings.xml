@@ -142,10 +142,6 @@
     <string name="aethra_lang_en">English</string>
     <string name="aethra_settings_language_note">Applies to Aethra only. On Android 12, a few editor screens keep following the system language.</string>
     <string name="aethra_editor_group">Wallpaper and clock</string>
-    <string name="effect_parallax_title">Parallax layers</string>
-    <string name="effect_parallax_transition">Layers that follow your tilt</string>
-    <string name="effect_parallax_description">The subject and the background split into layers that move against each other as you tilt the phone.</string>
-    <string name="service_parallax">Aethra Layers</string>
     <string name="parallax_group">Layers</string>
     <string name="parallax_mode">Movement</string>
     <string name="parallax_mode_tilt">Tilt</string>
@@ -163,4 +159,6 @@
     <string name="parallax_fps_60">60 fps</string>
     <string name="parallax_invert">Reverse direction</string>
     <string name="parallax_invert_sub">Layers move the other way when you tilt.</string>
+    <string name="layers_enable">Layers</string>
+    <string name="layers_enable_sub">Splits the picture into the subject and the background and moves them as you tilt the phone. Works with the effect you chose.</string>
 </resources>

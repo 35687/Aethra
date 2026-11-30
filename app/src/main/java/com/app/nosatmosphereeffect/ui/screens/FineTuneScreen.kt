@@ -145,6 +145,7 @@ data class AdvancedConfig(
     val rendererPreference: GraphicsBackendPreference,
     /** The Parallax layers effect: its settings are shown only when this is true. */
     val showParallax: Boolean = false,
+    val layersEnabled: Boolean = false,
     val parallaxHasTilt: Boolean = true,
     val parallax: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings = com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings()
 )
@@ -183,6 +184,7 @@ data class AdvancedResult(
     val rotationIndex: Int,
     val scrollEnabled: Boolean,
     val rendererPreference: GraphicsBackendPreference,
+    val layersEnabled: Boolean = false,
     val parallax: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings = com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings()
 )
 
@@ -213,6 +215,7 @@ fun FineTuneScreen(
     var dimness by remember { mutableFloatStateOf(config.dimness) }
     var blurStrength by remember { mutableFloatStateOf(config.blurStrength) }
     var parallax by remember { mutableStateOf(config.parallax) }
+    var layersEnabled by remember { mutableStateOf(config.layersEnabled) }
     var rotationIndex by remember { mutableIntStateOf(config.initialRotationIndex) }
     var dotSize by remember { mutableFloatStateOf(config.dotSize) }
     var grayscale by remember { mutableStateOf(config.grayscale) }
@@ -349,6 +352,7 @@ fun FineTuneScreen(
         rotationIndex = rotationIndex,
         scrollEnabled = scrollEnabled,
         rendererPreference = rendererPreference,
+        layersEnabled = layersEnabled,
         parallax = parallax
     )
 
@@ -472,6 +476,8 @@ fun FineTuneScreen(
                         onNoiseScaleChange = { noiseScale = it },
                         noiseStrength = noiseStrength,
                         onNoiseStrengthChange = { noiseStrength = it },
+                        layersEnabled = layersEnabled,
+                        onLayersEnabledChange = { layersEnabled = it },
                         parallax = parallax,
                         onParallaxChange = { parallax = it }
                     )
@@ -581,6 +587,8 @@ private fun EffectSettings(
     onNoiseScaleChange: (String) -> Unit,
     noiseStrength: String,
     onNoiseStrengthChange: (String) -> Unit,
+    layersEnabled: Boolean,
+    onLayersEnabledChange: (Boolean) -> Unit,
     parallax: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings,
     onParallaxChange: (com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings) -> Unit
 ) {
@@ -590,7 +598,7 @@ private fun EffectSettings(
         subjectModelReady || subjectModelState.phase == SubjectModelPhase.CHECKING
     ) null else stringResource(R.string.model_required)
     val needsSubjectModel = config.showGlass || config.showAtmosphereGlassToggle ||
-        config.showHalftone || config.showCanvasSketch || config.showParallax ||
+        config.showHalftone || config.showCanvasSketch || (config.showParallax && layersEnabled) ||
         (config.showClockToggle && !config.isPlaylistMode) ||
         (config.showClockToggle && config.isPlaylistMode && clockEnabled && clockDepthEnabled)
     SettingsScroll {
@@ -630,7 +638,7 @@ private fun EffectSettings(
         }
 
         if (config.showParallax) {
-            ParallaxSettingsGroup(config, parallax, onParallaxChange)
+            ParallaxSettingsGroup(config, layersEnabled, onLayersEnabledChange, parallax, onParallaxChange)
         }
 
         if (
@@ -1642,11 +1650,22 @@ private fun wakeStyleName(style: WakeTransitionStyle): Int = when (style) {
 @Composable
 private fun ParallaxSettingsGroup(
     config: AdvancedConfig,
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
     parallax: com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings,
     onChange: (com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings) -> Unit
 ) {
     val modes = com.app.nosatmosphereeffect.renderer.parallax.ParallaxMode.entries
     SettingsGroup(stringResource(R.string.parallax_group)) {
+        SettingSwitchRow(
+            title = stringResource(R.string.layers_enable),
+            subtitle = stringResource(R.string.layers_enable_sub),
+            checked = enabled,
+            onCheckedChange = onEnabledChange
+        )
+        AnimatedVisibility(visible = enabled) {
+        Column {
+        Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.parallax_mode), style = MaterialTheme.typography.titleMedium, modifier = GroupTextInset)
         Spacer(Modifier.height(8.dp))
         AtmoSegmentedControl(
@@ -1715,5 +1734,7 @@ private fun ParallaxSettingsGroup(
             selectedIndex = if (parallax.maxFps <= 30) 0 else 1,
             onSelected = { onChange(parallax.copy(maxFps = if (it == 0) 30 else 60)) }
         )
+        }
+        }
     }
 }

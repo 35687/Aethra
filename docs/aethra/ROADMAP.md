@@ -62,7 +62,7 @@ Still to do (structure is the original, only the skin is Aethra):
 
 1. Quality controls: render resolution, FPS cap, battery saver, adaptive rendering. Measure on device before claiming gains.
 2. Time and battery driven wallpapers.
-3. Subject and background layers with parallax: BUILT in Alpha 5 as the effect "Parallax layers" (id `PARALLAX`), reusing the existing subject isolation (ML Kit on `play`, U2NetP on `fdroid`). Not yet tried on a device. Next: depth from the mask edge, touch parallax, per-layer blur.
+3. Subject and background layers, then parallax. Reuses the existing subject isolation (ML Kit on `play`, U2NetP on `fdroid`).
 4. Smart clock placement that avoids the subject.
 5. Particles, lighting, interactive effects, custom transitions.
 6. Music reactive wallpapers, only if a no-extra-permission route exists (to be researched; may need audio capture permission).

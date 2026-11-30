@@ -543,6 +543,8 @@ abstract class AnimatedEffectWallpaperService<R : Any> : GLWallpaperService() {
             val preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
             // Read back by readClockState() during this call — see the field.
             configuringPreviewEngine = isPreview
+            // The layers switch applies to whichever effect is active.
+            com.app.nosatmosphereeffect.renderer.layers.LayersConfig.update(preferences, effectId)
             try {
                 configureRenderer(currentRenderer, preferences)
             } finally {

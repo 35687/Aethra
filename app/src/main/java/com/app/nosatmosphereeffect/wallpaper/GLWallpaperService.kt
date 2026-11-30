@@ -17,6 +17,8 @@ import com.app.nosatmosphereeffect.color.SystemColorSyncPreferences
 import com.app.nosatmosphereeffect.color.WallpaperColorExtractor
 import com.app.nosatmosphereeffect.image.WallpaperFitHelper
 import com.app.nosatmosphereeffect.transition.WakePostRenderer
+import com.app.nosatmosphereeffect.renderer.layers.LayersConfig
+import com.app.nosatmosphereeffect.renderer.layers.LayersPostRenderer
 import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -557,16 +559,27 @@ abstract class GLWallpaperService : WallpaperService() {
         renderer: GLSurfaceView.Renderer
     ) : WallpaperRenderHost {
         private var closed = false
-        private val view = WallpaperSurfaceHolderConstruction.withHolder(
+
+        /**
+         * Splits any effect's finished frame into a subject layer and a background layer when the user has switched
+         * the layers on. A pure pass-through otherwise. It sits inside the wake transition, so a wake plays over it.
+         */
+        private val layers = LayersPostRenderer(
+            context = context,
+            inner = renderer,
+            state = { LayersConfig.state },
+            requestFrame = { if (!closed) view.requestRender() }
+        )
+        private val view: WallpaperGLSurfaceView = WallpaperSurfaceHolderConstruction.withHolder(
             wallpaperHolder
         ) {
             WallpaperGLSurfaceView(context)
         }.apply {
             attachWallpaperHolder(wallpaperHolder)
-            setRenderer(WakePostRenderer(context, renderer))
+            setRenderer(WakePostRenderer(context, layers))
             renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
         }
-        private val scrollRenderer = renderer as? WallpaperScrollRenderer
+        private val scrollRenderer: WallpaperScrollRenderer = layers
 
         override fun onSurfaceCreated(holder: SurfaceHolder) {
             if (!closed) view.surfaceCreated(holder)
@@ -586,11 +599,15 @@ abstract class GLWallpaperService : WallpaperService() {
         }
 
         override fun onResume() {
-            if (!closed) view.onResume()
+            if (closed) return
+            layers.setVisible(true)
+            view.onResume()
         }
 
         override fun onPause() {
-            if (!closed) view.onPause()
+            if (closed) return
+            layers.setVisible(false)
+            view.onPause()
         }
 
         override fun requestRender() {
@@ -604,6 +621,7 @@ abstract class GLWallpaperService : WallpaperService() {
         override fun close() {
             if (closed) return
             closed = true
+            layers.close()
             view.destroy()
         }
 

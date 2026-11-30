@@ -247,8 +247,7 @@ object AtmosphereClockPolicy {
         "VHS",
         "VHS_REVERSE",
         "ZOOM",
-        "ZOOM_REVERSE",
-        "PARALLAX"
+        "ZOOM_REVERSE"
     )
 
     /**

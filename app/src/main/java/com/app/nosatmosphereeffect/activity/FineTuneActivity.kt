@@ -68,16 +68,17 @@ class FineTuneActivity : ComponentActivity() {
         val isGlass = activeEffect.contains("GLASS")
         val isVhs = activeEffect.contains("VHS")
         val isZoom = activeEffect.contains("ZOOM")
-        val isParallax = activeEffect == "PARALLAX"
+        // The layers switch sits on top of whichever effect is active, except those that move the photo itself.
+        val supportsLayers = com.app.nosatmosphereeffect.renderer.layers.LayersPolicy.supports(activeEffect)
         val isAtmosphere = AtmosphereGlassPolicy.supportsEffect(activeEffect)
         // Every effect composites the clock now, on both backends, so this is
         // no longer an Atmosphere-only question.
         val supportsClock = AtmosphereClockPolicy.supportsEffect(activeEffect)
         // VHS draws its own tape grain and Zoom has none, so the film-grain switch would do nothing there.
-        val showNoiseSwitch = !isHalftone && !isColorFill && !isCanvasSketch && !isGlass && !isVhs && !isZoom && !isParallax
+        val showNoiseSwitch = !isHalftone && !isColorFill && !isCanvasSketch && !isGlass && !isVhs && !isZoom
         val showBlob = activeEffect == "ATMOSPHERE" || activeEffect == "ATMOSPHERE_REVERSE"
         // Every clock effect needs the subject for the clock's depth, Colour Fill and Frosted included.
-        val usesSubjectModel = isCanvasSketch || isGlass || isHalftone || isAtmosphere ||
+        val usesSubjectModel = isCanvasSketch || isGlass || isHalftone || isAtmosphere || supportsLayers ||
             AtmosphereClockPolicy.supportsDepth(activeEffect)
 
         val defaultDuration = EffectCatalog.recommendedDurationMillis(activeEffect)
@@ -172,7 +173,8 @@ class FineTuneActivity : ComponentActivity() {
                 prefs.readBoolean(CanvasSubjectSettings.ENABLED_KEY, false),
             scrollEnabled = WallpaperFitHelper.isScrollEnabled(this),
             rendererPreference = GraphicsBackendPreferences.read(this),
-            showParallax = isParallax,
+            showParallax = supportsLayers,
+            layersEnabled = prefs.getBoolean(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_ENABLED, false),
             parallaxHasTilt = (getSystemService(SENSOR_SERVICE) as? android.hardware.SensorManager)?.let {
                 it.getDefaultSensor(android.hardware.Sensor.TYPE_GRAVITY) != null ||
                     it.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER) != null
@@ -298,6 +300,7 @@ class FineTuneActivity : ComponentActivity() {
             putInt(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_MAX_FPS, result.parallax.maxFps)
             putFloat(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_DEPTH_SHADE, result.parallax.depthShade)
             putBoolean(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_INVERT, result.parallax.invert)
+            putBoolean(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_ENABLED, result.layersEnabled)
             putBoolean("enable_noise", result.enableNoise)
             putFloat("noise_scale", noiseScale)
             putFloat("noise_strength", noiseStrength)
@@ -381,6 +384,7 @@ class FineTuneActivity : ComponentActivity() {
             remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_MAX_FPS)
             remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_DEPTH_SHADE)
             remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_INVERT)
+            remove(com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings.KEY_ENABLED)
             remove("enable_noise")
             remove("noise_scale")
             remove("noise_strength")

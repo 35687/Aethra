@@ -38,7 +38,7 @@ data class ParallaxSettings(
     )
 
     /** Largest shift of a layer as a fraction of the screen. Never zero, so the layers never leave their frame. */
-    val maxShift: Float get() = 0.008f + 0.05f * strength
+    val maxShift: Float get() = 0.006f + 0.03f * strength
 
     val frameIntervalNanos: Long get() = 1_000_000_000L / maxFps
 
@@ -49,6 +49,8 @@ data class ParallaxSettings(
         const val KEY_MAX_FPS = "parallax_max_fps"
         const val KEY_DEPTH_SHADE = "parallax_depth_shade"
         const val KEY_INVERT = "parallax_invert"
+        /** The layers switch itself: it applies on top of whichever effect is active. */
+        const val KEY_ENABLED = "layers_enabled"
 
         fun read(prefs: SharedPreferences): ParallaxSettings = ParallaxSettings(
             strength = prefs.getFloat(KEY_STRENGTH, 0.6f),

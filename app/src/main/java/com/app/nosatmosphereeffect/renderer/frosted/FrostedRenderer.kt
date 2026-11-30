@@ -12,9 +12,6 @@ import com.app.nosatmosphereeffect.renderer.backend.EffectOpenGlRenderer
 import com.app.nosatmosphereeffect.renderer.gles.GlesProgram
 import com.app.nosatmosphereeffect.renderer.gles.GlesTexture
 import com.app.nosatmosphereeffect.renderer.gles.SceneTextures
-import com.app.nosatmosphereeffect.renderer.parallax.ParallaxMode
-import com.app.nosatmosphereeffect.renderer.parallax.ParallaxMotion
-import com.app.nosatmosphereeffect.renderer.parallax.ParallaxSettings
 import com.app.nosatmosphereeffect.subject.GlesSubjectMask
 import com.app.nosatmosphereeffect.wallpaper.WallpaperScrollRenderer
 import java.nio.ByteBuffer
@@ -25,46 +22,8 @@ import javax.microedition.khronos.opengles.GL10
 
 class FrostedRenderer(
     private val context: Context,
-    private val previewSource: (() -> Bitmap?)? = null,
-    /** True for the Parallax layers effect: same pipeline, a different final shader and a motion source. */
-    private val layered: Boolean = false
+    private val previewSource: (() -> Bitmap?)? = null
 ) : EffectOpenGlRenderer, WallpaperScrollRenderer {
-
-    // ---- Parallax layers (used only when [layered]) ----
-
-    @Volatile var parallax: ParallaxSettings = ParallaxSettings()
-    private val layerOffset = FloatArray(2)
-    private var motionActive = false
-    private var frameStartNanos = 0L
-    private val motion = ParallaxMotion(context) { onAnimationFrameRequested?.invoke() }
-
-    /**
-     * Starts or stops reading the tilt sensor. The wallpaper service calls it with the engine's visibility, so the
-     * sensor only runs while the wallpaper is on screen. A preview (it has its own image source) runs from creation.
-     */
-    fun setMotionActive(active: Boolean) {
-        if (!layered || active == motionActive) return
-        motionActive = active
-        if (active) {
-            motion.reset()
-            if (parallax.mode != ParallaxMode.DRIFT) motion.start()
-            onAnimationFrameRequested?.invoke()
-        } else {
-            motion.stop()
-        }
-    }
-
-    /** Re-evaluates the sensor after the mode changed in settings. */
-    private fun syncMotionSensor() {
-        if (!layered || !motionActive) return
-        if (parallax.mode == ParallaxMode.DRIFT) motion.stop() else motion.start()
-    }
-
-    fun applyParallax(settings: ParallaxSettings) {
-        parallax = settings.sanitized()
-        syncMotionSensor()
-        onAnimationFrameRequested?.invoke()
-    }
 
     @Volatile private var scrollOffsetX: Float = 0.5f
     private var currentWindowX: Float = 1f
@@ -142,9 +101,9 @@ class FrostedRenderer(
         // Reloading on the transition into "wanted" is what dispatches the
         // extraction: the coordinator serves one request per image, so an
         // image loaded while depth was off would otherwise never get a mask.
-        // The layered effect needs the mask for its own sake, not only for the clock.
-        val maskWanted = layered || state.needsSubjectMask()
-        if (subjectMask.configure(maskWanted) && maskWanted) {
+        if (subjectMask.configure(state.needsSubjectMask()) &&
+            state.needsSubjectMask()
+        ) {
             needsReload = true
         }
     }
@@ -154,7 +113,6 @@ class FrostedRenderer(
     override fun onClockTimeChanged() = clockOverlay.onTimeChanged()
 
     override fun release() {
-        motion.stop()
         onAnimationFrameRequested = null
         clockOverlay.release()
         subjectMask.close()
@@ -198,10 +156,7 @@ class FrostedRenderer(
         vertexBuffer.position(0)
 
         val vertexCode = GlesProgram.readAsset(context, "shaders/frosted/frosted.vert")
-        val fragmentCode = GlesProgram.readAsset(
-            context,
-            if (layered) "shaders/parallax/parallax.frag" else "shaders/frosted/frosted.frag"
-        )
+        val fragmentCode = GlesProgram.readAsset(context, "shaders/frosted/frosted.frag")
 
         programId = GlesProgram.tryLink("Frosted", vertexCode, fragmentCode)
 
@@ -242,7 +197,6 @@ class FrostedRenderer(
         // The clock's texture id belonged to the destroyed context.
         clockOverlay.resetForNewContext()
         subjectMask.resetForNewContext()
-        if (layered && previewSource != null) setMotionActive(true)
     }
 
     private fun loadAndApplyTextures() {
@@ -333,7 +287,6 @@ class FrostedRenderer(
     }
 
     override fun onDrawFrame(gl: GL10?) {
-        frameStartNanos = System.nanoTime()
         if (pendingPlaylistBitmap != null) {
             processPlaylistTransition()
         }
@@ -374,14 +327,6 @@ class FrostedRenderer(
         GLES30.glUniform1f(GLES30.glGetUniformLocation(programId, "uScrollOffsetX"), scrollOffsetX)
         GLES30.glUniform1f(GLES30.glGetUniformLocation(programId, "uScrollWindowX"), currentWindowX)
 
-        if (layered) {
-            motion.sample(frameStartNanos, parallax.mode, parallax.smoothing, parallax.invert, layerOffset)
-            GLES30.glUniform2f(GLES30.glGetUniformLocation(programId, "uParallaxOffset"), layerOffset[0], layerOffset[1])
-            GLES30.glUniform1f(GLES30.glGetUniformLocation(programId, "uParallaxMax"), parallax.maxShift)
-            GLES30.glUniform1f(GLES30.glGetUniformLocation(programId, "uLayered"), if (subjectMask.ready) 1f else 0f)
-            GLES30.glUniform1f(GLES30.glGetUniformLocation(programId, "uDepthShade"), parallax.depthShade)
-        }
-
         SceneTextures.bindPhoto(currentSet.photoId, 0, GLES30.glGetUniformLocation(programId, "uTextureSharp"))
 
         GLES30.glActiveTexture(GLES30.GL_TEXTURE1)
@@ -401,22 +346,6 @@ class FrostedRenderer(
         val aPosLoc = GLES30.glGetAttribLocation(programId, "aPosition")
         val aTexLoc = GLES30.glGetAttribLocation(programId, "aTexCoord")
         drawQuad(aPosLoc, aTexLoc)
-        if (layered) pumpMotionFrames()
-    }
-
-    /**
-     * Keeps frames coming only while something is moving: the drift modes always, tilt until the layers have caught
-     * up with the phone. The frame cap is enforced here by waiting out the rest of the frame on the GL thread.
-     */
-    private fun pumpMotionFrames() {
-        if (!motionActive) return
-        val moving = parallax.mode != ParallaxMode.TILT || motion.settling()
-        if (!moving) return
-        val spare = parallax.frameIntervalNanos - (System.nanoTime() - frameStartNanos)
-        if (spare > 1_000_000L) {
-            try { Thread.sleep(spare / 1_000_000L) } catch (_: InterruptedException) { Thread.currentThread().interrupt() }
-        }
-        onAnimationFrameRequested?.invoke()
     }
 
     private fun createEmptyTexture(width: Int, height: Int, existingTextureId: Int = 0, existingWidth: Int = 0, existingHeight: Int = 0): Int {
