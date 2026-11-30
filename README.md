@@ -12,7 +12,12 @@ La APK firmada actualmente publicada en `main` es la versión anterior:
 
 [Descargar Atmo-Glass-S26.apk](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/main/assets/Atmo-Glass-S26.apk)
 
-No se reemplazará hasta revisar la nueva versión. Android conserva sus protecciones habituales al instalar APKs.
+Las nuevas APK firmadas están en esta rama para descarga desde otros dispositivos:
+
+- [Atmo Island para Galaxy S26 / Android 16+](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Island-S26.apk) · [SHA-256](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Island-S26.apk.sha256)
+- [Atmo Island para Android 12+](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Island-Android12.apk) · [SHA-256](https://raw.githubusercontent.com/35687/AtmoGlassS26/refs/heads/atmo-island-handoff/assets/Atmo-Island-Android12.apk.sha256)
+
+La publicación de `main` se conserva hasta revisar esta versión. Android mantiene sus protecciones habituales al instalar APKs.
 
 ## Atmo Island
 
