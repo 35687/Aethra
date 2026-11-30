@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only. The release app (and the original Atmo build) declares the custom permissions
+  MODULE_API and HOST. Android allows one declaring app per permission name, and the debug build is signed with a
+  different key, so installing it next to Atmo failed with INSTALL_FAILED_DUPLICATE_PERMISSION.
+  Here the debug build declares its own, renamed copies instead. Production manifests are not affected.
+  Debug trade-off: external modules request the production names, so signature based trust from the platform
+  does not apply to the debug host; the certificate allow-list in ModuleRegistry still does. See docs/aethra/DECISIONS.md ADR-007.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <permission android:name="com.ajit.dynamicisland.permission.MODULE_API" tools:node="remove" />
+    <permission android:name="com.ajit.dynamicisland.permission.HOST" tools:node="remove" />
+    <uses-permission android:name="com.ajit.dynamicisland.permission.HOST" tools:node="remove" />
+    <uses-permission android:name="com.ajit.dynamicisland.permission.MODULE_API" tools:node="remove" />
+
+    <permission
+        android:name="com.ajit.dynamicisland.permission.MODULE_API.debug"
+        android:description="@string/perm_module_desc"
+        android:label="@string/perm_module_label"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="com.ajit.dynamicisland.permission.HOST.debug"
+        android:description="@string/perm_host_desc"
+        android:label="@string/perm_host_label"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.ajit.dynamicisland.permission.HOST.debug" />
+</manifest>

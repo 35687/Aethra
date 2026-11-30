@@ -44,3 +44,21 @@ is cut, because F-Droid reads them as plain numbers.
 ## ADR-006: Planned modules are listed, not faked (2026-11-30)
 
 Decision: the Customize section shows modules that do not exist as a plain list labeled "Planned" with no actions.
+
+## ADR-007: Debug builds declare renamed custom permissions (2026-11-30)
+
+Problem: installing the Aethra debug build next to Atmo failed. Both declare the custom permissions
+`com.ajit.dynamicisland.permission.MODULE_API` and `.HOST`, and Android allows one declaring app per permission name.
+The debug build uses another application id and the debug key, so the second install was refused
+(`INSTALL_FAILED_DUPLICATE_PERMISSION`). Uninstalling Atmo worked around it.
+
+Decision: `app/src/debug/AndroidManifest.xml` removes the two production permissions (and the matching
+`uses-permission` entries) and declares `...MODULE_API.debug` and `...HOST.debug` with plain `signature` protection.
+Production is not touched: the names are part of the public module SDK contract and `knownCerts` stays only on the
+production `MODULE_API` declaration. `scripts/check-permission-split.sh` verifies both sides.
+
+Trade-offs of a debug build:
+- Modules request the production names, so the platform's signature or knownSigner grant does not reach the debug host.
+  Trust from the certificate allow-list in `ModuleRegistry` still works, so approved modules are still recognised.
+- Receivers protected by the production HOST permission cannot be reached by the debug host. Test module delivery with a release build.
+- Debug is strictly less privileged than release here (no knownSigner), never more.
