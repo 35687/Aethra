@@ -47,8 +47,8 @@ import com.app.nosatmosphereeffect.ui.model.EffectCatalog
 import com.app.nosatmosphereeffect.ui.model.RendererStatusUiModel
 import com.app.nosatmosphereeffect.ui.model.rendererStatusUiModel
 import com.app.nosatmosphereeffect.ui.screens.MainScreen
-import com.app.nosatmosphereeffect.ui.theme.AppearancePreferences
-import com.app.nosatmosphereeffect.ui.theme.AppThemeMode
+import com.aethra.design.AethraPrefs
+import com.aethra.design.AethraThemeMode
 import com.app.nosatmosphereeffect.ui.theme.AtmoEngineTheme
 import java.io.File
 import java.io.IOException
@@ -64,9 +64,8 @@ class MainActivity : ComponentActivity() {
     private var isThemePlaylistModeActive by mutableStateOf(false)
     private var syncColors by mutableStateOf(true)
     private var wallpaperBehavior by mutableStateOf(WallpaperBehaviorSettings())
-    private var expressiveThemeEnabled by mutableStateOf(true)
-    private var themeMode by mutableStateOf(AppThemeMode.SYSTEM)
-    private var pitchBlackEnabled by mutableStateOf(false)
+    private var aethraMode by mutableStateOf(AethraThemeMode.DARK)
+    private var adaptiveAccent by mutableStateOf(true)
     private var activeEffectId by mutableStateOf<String?>(null)
     private var previewBitmap by mutableStateOf<ImageBitmap?>(null)
     private var rendererRuntimeStatus = RendererRuntimeStatus.idle()
@@ -97,9 +96,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         initializeSmartDefaults()
-        expressiveThemeEnabled = AppearancePreferences.isExpressiveEnabled(this)
-        themeMode = AppearancePreferences.getThemeMode(this)
-        pitchBlackEnabled = AppearancePreferences.isPitchBlackEnabled(this)
+        aethraMode = AethraPrefs.themeMode(this)
+        adaptiveAccent = AethraPrefs.adaptiveAccent(this)
         RendererRuntimeStatusRepository.addListener(this, rendererStatusListener)
 
         statusText = getString(R.string.status_instruction)
@@ -107,11 +105,7 @@ class MainActivity : ComponentActivity() {
         skipNextResumeStatusRefresh = true
 
         setContent {
-            AtmoEngineTheme(
-                expressive = expressiveThemeEnabled,
-                themeMode = themeMode,
-                pitchBlack = pitchBlackEnabled
-            ) {
+            AtmoEngineTheme(aethraMode = aethraMode, adaptiveAccent = adaptiveAccent) {
                 MainScreen(
                     wallpaperActive = wallpaperActive,
                     statusText = statusText,
@@ -124,12 +118,10 @@ class MainActivity : ComponentActivity() {
                     wallpaperBehavior = wallpaperBehavior,
                     rendererStatus = rendererStatusUi,
                     onSyncColorsChange = { updateSyncColors(it) },
-                    expressiveThemeEnabled = expressiveThemeEnabled,
-                    onExpressiveThemeChange = { updateExpressiveTheme(it) },
-                    themeMode = themeMode,
+                    themeMode = aethraMode,
                     onThemeModeChange = { updateThemeMode(it) },
-                    pitchBlackEnabled = pitchBlackEnabled,
-                    onPitchBlackChange = { updatePitchBlack(it) },
+                    adaptiveAccent = adaptiveAccent,
+                    onAdaptiveAccentChange = { updateAdaptiveAccent(it) },
                     onSetupWallpaper = {
                         startActivity(Intent(this, EffectSelectionActivity::class.java))
                     },
@@ -163,9 +155,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        expressiveThemeEnabled = AppearancePreferences.isExpressiveEnabled(this)
-        themeMode = AppearancePreferences.getThemeMode(this)
-        pitchBlackEnabled = AppearancePreferences.isPitchBlackEnabled(this)
+        aethraMode = AethraPrefs.themeMode(this)
+        adaptiveAccent = AethraPrefs.adaptiveAccent(this)
         if (skipNextResumeStatusRefresh) {
             skipNextResumeStatusRefresh = false
         } else {
@@ -279,19 +270,14 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun updateExpressiveTheme(enabled: Boolean) {
-        expressiveThemeEnabled = enabled
-        AppearancePreferences.setExpressiveEnabled(this, enabled)
+    private fun updateThemeMode(mode: AethraThemeMode) {
+        aethraMode = mode
+        AethraPrefs.setThemeMode(this, mode)
     }
 
-    private fun updateThemeMode(mode: AppThemeMode) {
-        themeMode = mode
-        AppearancePreferences.setThemeMode(this, mode)
-    }
-
-    private fun updatePitchBlack(enabled: Boolean) {
-        pitchBlackEnabled = enabled
-        AppearancePreferences.setPitchBlackEnabled(this, enabled)
+    private fun updateAdaptiveAccent(enabled: Boolean) {
+        adaptiveAccent = enabled
+        AethraPrefs.setAdaptiveAccent(this, enabled)
     }
 
     private fun loadWallpaperPreview() {

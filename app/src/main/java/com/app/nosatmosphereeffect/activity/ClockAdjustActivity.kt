@@ -177,7 +177,7 @@ class ClockAdjustActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             // The editor's panel is always dark over the wallpaper, so its controls are too.
-            AtmoEngineTheme(themeMode = AppThemeMode.DARK) {
+            AtmoEngineTheme(forceDark = true) {
                 ClockAdjustScreen(onDone = { finish() })
             }
         }

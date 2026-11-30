@@ -95,7 +95,7 @@ import com.app.nosatmosphereeffect.ui.components.WallpaperTransitionPreview
 import com.app.nosatmosphereeffect.ui.model.EffectCatalog
 import com.app.nosatmosphereeffect.ui.model.RendererStatusUiModel
 import com.app.nosatmosphereeffect.ui.preview.EffectPreviewSettingsMode
-import com.app.nosatmosphereeffect.ui.theme.AppThemeMode
+import com.aethra.design.AethraThemeMode
 import com.app.nosatmosphereeffect.ui.theme.AtmoMotion
 import com.app.nosatmosphereeffect.ui.theme.LocalAtmoExpressive
 
@@ -112,12 +112,10 @@ fun MainScreen(
     syncColors: Boolean,
     wallpaperBehavior: WallpaperBehaviorSettings,
     onSyncColorsChange: (Boolean) -> Unit,
-    expressiveThemeEnabled: Boolean,
-    onExpressiveThemeChange: (Boolean) -> Unit,
-    themeMode: AppThemeMode,
-    onThemeModeChange: (AppThemeMode) -> Unit,
-    pitchBlackEnabled: Boolean,
-    onPitchBlackChange: (Boolean) -> Unit,
+    themeMode: AethraThemeMode,
+    onThemeModeChange: (AethraThemeMode) -> Unit,
+    adaptiveAccent: Boolean,
+    onAdaptiveAccentChange: (Boolean) -> Unit,
     onSetupWallpaper: () -> Unit,
     onChangeEffect: () -> Unit,
     onPickSingleImage: () -> Unit,
@@ -276,12 +274,10 @@ fun MainScreen(
 
     if (showSettingsSheet) {
         AppearanceSettingsSheet(
-            expressive = expressiveThemeEnabled,
             themeMode = themeMode,
-            pitchBlack = pitchBlackEnabled,
-            onExpressiveChange = onExpressiveThemeChange,
+            adaptiveAccent = adaptiveAccent,
             onThemeModeChange = onThemeModeChange,
-            onPitchBlackChange = onPitchBlackChange,
+            onAdaptiveAccentChange = onAdaptiveAccentChange,
             onDismiss = { showSettingsSheet = false }
         )
     }
@@ -762,23 +758,17 @@ private fun EmptyWallpaperPanel(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppearanceSettingsSheet(
-    expressive: Boolean,
-    themeMode: AppThemeMode,
-    pitchBlack: Boolean,
-    onExpressiveChange: (Boolean) -> Unit,
-    onThemeModeChange: (AppThemeMode) -> Unit,
-    onPitchBlackChange: (Boolean) -> Unit,
+    themeMode: AethraThemeMode,
+    adaptiveAccent: Boolean,
+    onThemeModeChange: (AethraThemeMode) -> Unit,
+    onAdaptiveAccentChange: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val darkThemeActive = when (themeMode) {
-        AppThemeMode.SYSTEM -> isSystemInDarkTheme()
-        AppThemeMode.LIGHT -> false
-        AppThemeMode.DARK -> true
-    }
+    // Same settings as Aethra > Settings > Appearance: one source of truth for the whole app.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            shape = RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
         Column(
             modifier = Modifier
@@ -787,39 +777,26 @@ private fun AppearanceSettingsSheet(
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AtmoShapeBadge(icon = Icons.Rounded.Settings, active = true, size = 46.dp)
-                Spacer(Modifier.width(14.dp))
-                Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.headlineSmall)
-            }
-
-            SettingSwitchRow(
-                title = stringResource(R.string.appearance_expressive),
-                checked = expressive,
-                onCheckedChange = onExpressiveChange
-            )
-
+            Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.headlineSmall)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.appearance_theme), style = MaterialTheme.typography.titleMedium)
                 AtmoSegmentedControl(
                     options = listOf(
-                        stringResource(R.string.appearance_theme_system),
-                        stringResource(R.string.appearance_theme_light),
-                        stringResource(R.string.appearance_theme_dark)
+                        stringResource(R.string.aethra_theme_adaptive),
+                        stringResource(R.string.aethra_theme_dark),
+                        stringResource(R.string.aethra_theme_amoled),
+                        stringResource(R.string.aethra_theme_light)
                     ),
                     selectedIndex = themeMode.ordinal,
-                    onSelected = { onThemeModeChange(AppThemeMode.entries[it]) }
+                    onSelected = { onThemeModeChange(AethraThemeMode.entries[it]) }
                 )
             }
-
-            AnimatedVisibility(visible = darkThemeActive) {
-                SettingSwitchRow(
-                    title = stringResource(R.string.appearance_pitch_black),
-                    subtitle = stringResource(R.string.appearance_pitch_black_subtitle),
-                    checked = pitchBlack,
-                    onCheckedChange = onPitchBlackChange
-                )
-            }
+            SettingSwitchRow(
+                title = stringResource(R.string.aethra_settings_accent),
+                subtitle = stringResource(R.string.aethra_settings_accent_sub),
+                checked = adaptiveAccent,
+                onCheckedChange = onAdaptiveAccentChange
+            )
         }
     }
 }

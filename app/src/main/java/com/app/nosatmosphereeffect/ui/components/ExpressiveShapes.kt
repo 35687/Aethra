@@ -8,6 +8,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -83,21 +85,20 @@ class ScallopShape(private val lobes: Int = 9, private val depth: Float = 0.1f) 
     }
 }
 
-/** Pill at rest that squeezes into a squircle while [pressed], on the theme's spring. */
+/** Aethra control corner: 16dp at rest, a touch tighter while pressed. */
 @Composable
-fun atmoPressShape(pressed: Boolean, restingFallback: Dp = 18.dp): Shape {
-    if (!LocalAtmoExpressive.current) return RoundedCornerShape(restingFallback)
-    val percent by animateFloatAsState(
-        targetValue = if (pressed) 24f else 50f,
+fun atmoPressShape(pressed: Boolean, restingFallback: Dp = 16.dp): Shape {
+    val corner by animateDpAsState(
+        targetValue = if (pressed) restingFallback - 4.dp else restingFallback,
         animationSpec = AtmoMotion.fastSpatial(),
         label = "atmoPressShape"
     )
-    return RoundedCornerShape(CornerSize(percent))
+    return RoundedCornerShape(corner)
 }
 
 /**
- * Icon on a shape that comes alive when [active]: the circle blooms into a
- * cookie and slowly turns, while the icon itself stays upright.
+ * Icon on a rounded square with an accent wash. [active] switches the glyph to the accent colour;
+ * the old spinning scalloped badge is gone.
  */
 @Composable
 fun AtmoShapeBadge(
@@ -108,35 +109,14 @@ fun AtmoShapeBadge(
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer
 ) {
-    val expressive = LocalAtmoExpressive.current
-    val bloom by animateFloatAsState(
-        targetValue = if (active && expressive) 1f else 0f,
-        animationSpec = AtmoMotion.defaultSpatial(),
-        label = "badgeBloom"
+    val tint by animateColorAsState(
+        if (active) MaterialTheme.colorScheme.primary else contentColor,
+        animationSpec = tween<Color>(180),
+        label = "badgeTint"
     )
-    // Read only inside graphicsLayer, so the endless turn redraws without recomposing.
-    val spin = if (active && expressive) {
-        rememberInfiniteTransition(label = "badgeSpin").animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(16_000, easing = LinearEasing)),
-            label = "badgeSpinAngle"
-        )
-    } else {
-        null
-    }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier
-                .matchParentSize()
-                .graphicsLayer {
-                    rotationZ = spin?.value ?: 0f
-                    scaleX = 0.92f + 0.08f * bloom
-                    scaleY = 0.92f + 0.08f * bloom
-                }
-                .background(containerColor, if (bloom > 0f) ScallopShape(depth = 0.14f * bloom) else CircleShape)
-        )
-        Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(size * 0.46f))
+        Box(Modifier.matchParentSize().background(containerColor, RoundedCornerShape(size * 0.32f)))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.46f))
     }
 }
 

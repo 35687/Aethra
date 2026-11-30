@@ -145,9 +145,8 @@ private fun atmoRowColor() = if (LocalAtmoGrouped.current) {
 
 @Composable
 private fun atmoRowCorner() = when {
-    LocalAtmoGrouped.current -> 20.dp
-    LocalAtmoExpressive.current -> 26.dp
-    else -> 18.dp
+    LocalAtmoGrouped.current -> 16.dp
+    else -> 20.dp
 }
 
 /** A titled tonal card that gathers related settings, the M3 Expressive grouped list. */
@@ -166,16 +165,17 @@ fun AtmoSettingsGroup(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+                text = title.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.semantics { heading() }
             )
             action?.invoke()
         }
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
-            shape = RoundedCornerShape(if (LocalAtmoExpressive.current) 28.dp else 20.dp)
+            shape = RoundedCornerShape(22.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             CompositionLocalProvider(LocalAtmoGrouped provides true) {
                 Column(
@@ -216,7 +216,7 @@ fun AtmoPrimaryButton(
         shape = atmoPressShape(pressed),
         enabled = enabled,
         modifier = modifier
-            .heightIn(min = 58.dp)
+            .heightIn(min = 50.dp)
             .scale(scale),
         interactionSource = interaction,
         contentPadding = PaddingValues(horizontal = 22.dp, vertical = 14.dp),
@@ -256,7 +256,7 @@ fun AtmoTonalButton(
             onClick()
         },
         shape = atmoPressShape(pressed),
-        modifier = modifier.heightIn(min = 58.dp).scale(scale),
+        modifier = modifier.heightIn(min = 50.dp).scale(scale),
         interactionSource = interaction,
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
         colors = ButtonDefaults.filledTonalButtonColors(
@@ -303,7 +303,7 @@ fun AtmoOutlinedButton(
         },
         shape = atmoPressShape(pressed),
         enabled = enabled,
-        modifier = modifier.heightIn(min = 58.dp).scale(scale),
+        modifier = modifier.heightIn(min = 50.dp).scale(scale),
         interactionSource = interaction,
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
         border = BorderStroke(
