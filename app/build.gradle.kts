@@ -91,6 +91,17 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric needs the merged manifest and resources (R.array.approved_module_certs, minSdk 36).
+            isIncludeAndroidResources = true
+            all {
+                // Robolectric SDK 36 reads a JDK-internal class on JDK 21.
+                it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
+            }
+        }
+    }
+
     androidResources {
         noCompress += "tflite"
         noCompress += "spv"

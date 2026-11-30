@@ -19,7 +19,7 @@ import org.robolectric.shadows.ShadowLooper
 
 /** Catch Me Up: one request at a time, honest progress, clear messages instead of silence. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [35])
+@Config(sdk = [36])
 class CatchUpTest {
     private val ctx = ApplicationProvider.getApplicationContext<Context>()
 

@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
  * new installed must not publish a new module list.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [35])
+@Config(sdk = [36])
 class ModuleRegistryLoopTest {
     private val ctx = ApplicationProvider.getApplicationContext<Context>()
     private val pkg = "com.example.islandmodule"

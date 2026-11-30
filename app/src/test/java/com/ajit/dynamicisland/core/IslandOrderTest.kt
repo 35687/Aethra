@@ -9,7 +9,7 @@ import org.robolectric.annotation.Config
 
 /** Issue #2: an app that re-posts every second must not swap places with the activity beside it. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [35])
+@Config(sdk = [36])
 class IslandOrderTest {
     @Before fun clear() = IslandRepository.removeWhere { true }
 
