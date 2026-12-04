@@ -7,8 +7,8 @@ alrededor de la cámara. Con especial atención a Samsung One UI. Está en desar
 
 | Variante | Android | APK | Checksum |
 |---|---|---|---|
-| Galaxy S26 y Android 16 o superior | 16+ | [Aethra-S26.apk](https://raw.githubusercontent.com/35687/Atmo-Launcher/refs/heads/main/assets/Aethra-S26.apk) | [SHA-256](https://raw.githubusercontent.com/35687/Atmo-Launcher/refs/heads/main/assets/Aethra-S26.apk.sha256) |
-| Android 12 o superior | 12+ | [Aethra-Android12.apk](https://raw.githubusercontent.com/35687/Atmo-Launcher/refs/heads/main/assets/Aethra-Android12.apk) | [SHA-256](https://raw.githubusercontent.com/35687/Atmo-Launcher/refs/heads/main/assets/Aethra-Android12.apk.sha256) |
+| Galaxy S26 y Android 16 o superior | 16+ | [Aethra-S26.apk](https://raw.githubusercontent.com/35687/Aethra/refs/heads/main/assets/Aethra-S26.apk) | [SHA-256](https://raw.githubusercontent.com/35687/Aethra/refs/heads/main/assets/Aethra-S26.apk.sha256) |
+| Android 12 o superior | 12+ | [Aethra-Android12.apk](https://raw.githubusercontent.com/35687/Aethra/refs/heads/main/assets/Aethra-Android12.apk) | [SHA-256](https://raw.githubusercontent.com/35687/Aethra/refs/heads/main/assets/Aethra-Android12.apk.sha256) |
 
 Sobre estos APK:
 

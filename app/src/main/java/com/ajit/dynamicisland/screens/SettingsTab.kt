@@ -73,9 +73,9 @@ class SettingsTab(private val a: AppCompatActivity, private val hig: Hig) : Tab 
                 else -> com.ajit.dynamicisland.core.modules.ModuleRegistry.openModule(a, updater)
             }
         })
-        about.add(hig.nav("Privacy", R.drawable.ic_shield, Hig.Tile.BLUE) { web("https://github.com/35687/Atmo-Launcher/blob/main/privacy-policy.md") })
+        about.add(hig.nav("Privacy", R.drawable.ic_shield, Hig.Tile.BLUE) { web("https://github.com/35687/Aethra/blob/main/privacy-policy.md") })
         about.add(hig.nav("What's new", R.drawable.ic_stack, Hig.Tile.PINK) { web("https://ajitpal.github.io/dynamic-island-android/changelog.html") })
-        about.add(hig.nav("Source code and help", R.drawable.ic_code, Hig.Tile.BLACK) { web("https://github.com/35687/Atmo-Launcher") })
+        about.add(hig.nav("Source code and help", R.drawable.ic_code, Hig.Tile.BLACK) { web("https://github.com/35687/Aethra") })
     }
 
     private fun appsValue(): String {

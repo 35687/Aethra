@@ -1,7 +1,7 @@
 # Aethra: notes for coding agents
 
 Aethra is an Android customization app (animated wallpaper engine plus Dynamic Island), forked from Atmo Launcher.
-Work happens on branch `aethra-redesign`. The owner communicates in Spanish (Rioplatense).
+Work happens on `main`. The repository was renamed from Atmo-Launcher to Aethra. The owner communicates in Spanish (Rioplatense).
 
 ## Read first
 
