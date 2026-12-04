@@ -34,6 +34,18 @@ Last full run (at the code of commit "Make layers a switch over any effect"): 49
 three variants. There is no emulator in the original dev machine: the owner tests debug APKs by hand on a Galaxy S26
 Ultra. Say plainly when something was not seen on a device.
 
+## Building in Termux (Android ARM64)
+
+The owner continues from a phone. `docs/BUILD-TERMUX.md` and `scripts/build-termux.sh` come from the original project
+and were NOT run against the Aethra changes.
+
+- `scripts/build-termux.sh` builds RELEASE APKs and needs the owner's existing signing key; it never creates one.
+- Without that key, build a debug APK: reuse the script's environment, `scripts/setup-termux-sdk.py`, its temporary
+  AIDL symlink and its Gradle flags, with the task `:app:assembleV36FdroidDebug`. A debug build signed on the phone has
+  a different debug key than the PC one, so an installed debug Aethra must be uninstalled first (its data is lost).
+- Four Robolectric suites are excluded on Linux aarch64 (see the end of `app/build.gradle.kts`). Add any new
+  Robolectric test to that list.
+
 ## Code map
 
 - `com.aethra.design`: Aethra Design System. `com.aethra.shell`: the five section Compose shell and wallpaper library.

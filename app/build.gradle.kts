@@ -285,7 +285,7 @@ tasks.named("preBuild") {
 tasks.withType<Test>().configureEach {
     dependsOn("compileVulkanShaders")
     // Robolectric's Android native runtime has no Linux/aarch64 build. Keep
-    // running all JVM-only tests in Termux and skip only these three
+    // running all JVM-only tests in Termux and skip only these
     // Robolectric suites on ARM64 Linux; they remain enabled on supported hosts.
     if (System.getProperty("os.name").lowercase().contains("linux") &&
         System.getProperty("os.arch") == "aarch64") {
@@ -293,6 +293,7 @@ tasks.withType<Test>().configureEach {
             excludeTestsMatching("com.ajit.dynamicisland.core.IslandOrderTest")
             excludeTestsMatching("com.ajit.dynamicisland.core.ai.CatchUpTest")
             excludeTestsMatching("com.ajit.dynamicisland.core.modules.ModuleRegistryLoopTest")
+            excludeTestsMatching("com.aethra.shell.AethraForwardTest")
         }
     }
 }
