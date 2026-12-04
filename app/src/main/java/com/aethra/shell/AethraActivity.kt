@@ -4,7 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
+import android.app.role.RoleManager
+import android.provider.Settings
 import androidx.activity.SystemBarStyle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -29,6 +32,8 @@ import androidx.lifecycle.lifecycleScope
 import com.aethra.data.WallpaperRepo
 import com.aethra.data.WallpaperState
 import com.aethra.design.*
+import com.aethra.launcher.AethraLauncherActivity
+import com.aethra.launcher.LauncherPreferences
 import com.ajit.dynamicisland.MainActivity as LegacyIslandMain
 import com.ajit.dynamicisland.OnboardingActivity
 import com.ajit.dynamicisland.core.Prefs
@@ -52,7 +57,14 @@ class AethraActivity : AppCompatActivity() {
     private var wallpaper by mutableStateOf(WallpaperState.Empty)
     private var mode by mutableStateOf(AethraThemeMode.DARK)
     private var adaptiveAccent by mutableStateOf(true)
+    private var isDefaultLauncher by mutableStateOf(false)
+    private var launcherIconTint by mutableIntStateOf(LauncherPreferences.ORIGINAL_COLORS)
     internal val library = WallpaperLibrary(this) { reloadWallpapers(ensureInitial = true) }
+
+    private val homeRoleRequest = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        refreshHomeRole()
+        if (result.resultCode == RESULT_OK && isDefaultLauncher) openLauncherHome()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -88,6 +100,8 @@ class AethraActivity : AppCompatActivity() {
         // Pick up modules installed, removed or changed while we were away (publishes only real changes).
         ModuleRegistry.rescan()
         resumeTick++
+        refreshHomeRole()
+        launcherIconTint = LauncherPreferences.iconTint(this)
         reloadWallpapers(ensureInitial = section == AethraSection.WALLPAPERS)
     }
 
@@ -141,7 +155,17 @@ class AethraActivity : AppCompatActivity() {
                                 { unread -> islandBadge = if (!Setup.ready(this@AethraActivity)) "!" else unread?.takeIf { it > 0 }?.let { n -> if (n > 99) "99+" else n.toString() } },
                                 { focusPkg = null },
                             )
-                            AethraSection.CUSTOMIZE -> CustomizeScreen(this@AethraActivity) { section = AethraSection.WALLPAPERS }
+                            AethraSection.CUSTOMIZE -> CustomizeScreen(
+                                activity = this@AethraActivity,
+                                goWallpapers = { section = AethraSection.WALLPAPERS },
+                                isDefaultLauncher = isDefaultLauncher,
+                                launcherIconTint = launcherIconTint,
+                                onMakeDefaultLauncher = { if (isDefaultLauncher) openLauncherHome() else requestDefaultLauncher() },
+                                onLauncherIconTintChange = {
+                                    launcherIconTint = it
+                                    LauncherPreferences.setIconTint(this@AethraActivity, it)
+                                },
+                            )
                             AethraSection.SETTINGS -> SettingsScreen(
                                 this@AethraActivity, resumeTick, mode,
                                 { mode = it; AethraPrefs.setThemeMode(this@AethraActivity, it) },
@@ -154,6 +178,26 @@ class AethraActivity : AppCompatActivity() {
                 AethraNavBar(items, section.ordinal, { section = AethraSection.entries[it] })
             }
         }
+    }
+
+    private fun refreshHomeRole() {
+        isDefaultLauncher = runCatching {
+            getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_HOME) == true
+        }.getOrDefault(false)
+    }
+
+    private fun requestDefaultLauncher() {
+        val roleManager = getSystemService(RoleManager::class.java)
+        val request = if (roleManager?.isRoleAvailable(RoleManager.ROLE_HOME) == true) {
+            roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME)
+        } else {
+            Intent(Settings.ACTION_HOME_SETTINGS)
+        }
+        homeRoleRequest.launch(request)
+    }
+
+    private fun openLauncherHome() {
+        startActivity(Intent(this, AethraLauncherActivity::class.java))
     }
 
     companion object {

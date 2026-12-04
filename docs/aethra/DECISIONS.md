@@ -139,3 +139,15 @@ layers. Nothing in the effects changed. Off, it only forwards calls.
   set by the service whenever it configures its renderer.
 - Verified: glslang compiles and links both shaders with the vertex shader; unit tests cover the shader contract, policy
   and settings. NOT verified on a device: the look, the motion direction and the frame cost.
+
+## ADR-015: Aethra can be selected as an optional Home app (2026-12-04)
+
+A separate `AethraLauncherActivity` declares Android's `HOME` and `DEFAULT` categories. `ProfilesActivity` retains the
+existing `LAUNCHER` category and app icon, so normal app launch and wallpaper editing are unchanged. The Customize
+section requests Android's Home role through `RoleManager`; the system chooser owns the default-app decision.
+
+The Home screen lists only activities exposed through `MAIN` + `LAUNCHER`, using the existing scoped `<queries>` intent.
+It adds no broad package visibility permission. Favorite package names and a selected icon tint are stored locally in
+`aethra_launcher` preferences. The tint is applied only when Aethra draws app icons in its own Home screen; public
+Android APIs do not allow Aethra to recolor One UI's launcher icons. No new sensitive permissions, network access,
+services, or external dependencies are added.

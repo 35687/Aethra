@@ -38,4 +38,5 @@ object AethraIcons {
     val Layers = icon("layers", "M12 4 4 8.5l8 4.5 8-4.5z", "M4 12.5l8 4.5 8-4.5", "M4 16.5l8 4.5 8-4.5")
     val Shield = icon("shield", "M12 4l7 2.5v5.2c0 4-2.8 7.2-7 8.8-4.2-1.6-7-4.8-7-8.8V6.5z", "M9 12l2.2 2.2L15.5 10")
     val Modules = icon("modules", "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5z", "M16.5 14v5M14 16.5h5")
+    val Search = icon("search", "M10.8 4.5a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6z", "M15.4 15.4 20 20")
 }

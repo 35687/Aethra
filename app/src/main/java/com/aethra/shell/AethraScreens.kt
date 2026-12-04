@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import com.aethra.data.ProfileCard
 import com.aethra.data.WallpaperState
 import com.aethra.design.*
+import com.aethra.launcher.AethraLauncherActivity
+import com.aethra.launcher.LauncherPreferences
 import com.ajit.dynamicisland.screens.Setup
 import com.app.nosatmosphereeffect.MainActivity as WallpaperEditor
 import com.app.nosatmosphereeffect.R
@@ -168,9 +170,55 @@ private val plannedModules = listOf(
 )
 
 @Composable
-internal fun CustomizeScreen(activity: Activity, goWallpapers: () -> Unit) {
+internal fun CustomizeScreen(
+    activity: Activity,
+    goWallpapers: () -> Unit,
+    isDefaultLauncher: Boolean,
+    launcherIconTint: Int,
+    onMakeDefaultLauncher: () -> Unit,
+    onLauncherIconTintChange: (Int) -> Unit,
+) {
     val c = Aethra.colors
     Page(stringResource(R.string.aethra_customize_title), stringResource(R.string.aethra_customize_sub)) {
+        Group(stringResource(R.string.aethra_launcher_group)) {
+            AethraRow(
+                title = stringResource(if (isDefaultLauncher) R.string.aethra_launcher_role_current else R.string.aethra_launcher_role_set),
+                subtitle = stringResource(R.string.aethra_launcher_role_sub),
+                icon = AethraIcons.Home,
+                trailing = { AethraStatus(stringResource(if (isDefaultLauncher) R.string.aethra_launcher_active else R.string.aethra_launcher_role_set), isDefaultLauncher) },
+                onClick = onMakeDefaultLauncher,
+            )
+        }
+        Group(stringResource(R.string.aethra_launcher_color_title)) {
+            AethraText(stringResource(R.string.aethra_launcher_color_sub), Modifier.padding(horizontal = 16.dp, vertical = 12.dp), Aethra.type.caption, c.textSecondary)
+            LauncherPreferences.tintOptions.chunked(3).forEachIndexed { rowIndex, row ->
+                if (rowIndex > 0) AethraDivider()
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { option ->
+                        val selected = launcherIconTint == option.color
+                        Column(
+                            Modifier.weight(1f).clip(AethraShapes.control)
+                                .clickable { onLauncherIconTintChange(option.color) }
+                                .padding(vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(7.dp),
+                        ) {
+                            Box(
+                                Modifier.size(28.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (option.color == LauncherPreferences.ORIGINAL_COLORS) c.surfaceRaised else androidx.compose.ui.graphics.Color(option.color))
+                                    .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.outline, RoundedCornerShape(50)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (option.color == LauncherPreferences.ORIGINAL_COLORS) AethraIcon(AethraIcons.Home, c.textPrimary, size = 16.dp)
+                            }
+                            AethraText(stringResource(option.labelId), style = Aethra.type.caption, color = if (selected) c.accent else c.textSecondary, maxLines = 1)
+                        }
+                    }
+                }
+            }
+            AethraText(stringResource(R.string.aethra_launcher_color_note), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), Aethra.type.caption, c.textTertiary)
+        }
         Group(stringResource(R.string.aethra_customize_available)) {
             AethraRow(stringResource(R.string.aethra_customize_profiles), subtitle = stringResource(R.string.aethra_customize_profiles_sub), icon = AethraIcons.Layers, onClick = goWallpapers)
             AethraDivider()

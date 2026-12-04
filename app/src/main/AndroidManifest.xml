@@ -67,6 +67,18 @@
             android:theme="@style/Theme.Aethra" />
 
         <activity
+            android:name="com.aethra.launcher.AethraLauncherActivity"
+            android:exported="true"
+            android:label="@string/aethra_launcher_title"
+            android:theme="@style/Theme.Aethra">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
 

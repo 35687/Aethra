@@ -748,4 +748,25 @@
     <string name="service_zoom_reverse" translatable="false">Zoom Out</string>
     <string name="clock_depth_subject">Time and date behind subject</string>
     <string name="clock_depth_subject_hint">Detects the foreground subject and places it over the clock and date. In a playlist, it is recalculated for each photo.</string>
+    <string name="aethra_launcher_title">Aethra Launcher</string>
+    <string name="aethra_launcher_group">Launcher</string>
+    <string name="aethra_launcher_role_set">Set Aethra as your launcher</string>
+    <string name="aethra_launcher_role_current">Open Aethra Launcher</string>
+    <string name="aethra_launcher_active">Active</string>
+    <string name="aethra_launcher_role_sub">Use Aethra as your Home screen. Android will ask you to confirm.</string>
+    <string name="aethra_launcher_color_title">Launcher icon colors</string>
+    <string name="aethra_launcher_color_sub">Choose a tint for app icons shown on Aethra Home.</string>
+    <string name="aethra_launcher_color_note">This only changes icons inside Aethra Launcher. It does not change Samsung One UI or other launchers.</string>
+    <string name="aethra_launcher_color_original">Original</string>
+    <string name="aethra_launcher_color_blue">Blue</string>
+    <string name="aethra_launcher_color_white">White</string>
+    <string name="aethra_launcher_color_violet">Violet</string>
+    <string name="aethra_launcher_color_rose">Rose</string>
+    <string name="aethra_launcher_color_green">Green</string>
+    <string name="aethra_launcher_customize">Customize Aethra</string>
+    <string name="aethra_launcher_favorites">Favorites</string>
+    <string name="aethra_launcher_search">Search apps</string>
+    <string name="aethra_launcher_no_apps">No launchable apps were found.</string>
+    <string name="aethra_launcher_no_matches">No apps match your search.</string>
+    <string name="aethra_launcher_app_unavailable">Could not open %1$s.</string>
 </resources>
