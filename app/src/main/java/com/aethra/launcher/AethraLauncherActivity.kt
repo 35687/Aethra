@@ -2,7 +2,9 @@ package com.aethra.launcher
 
 import android.content.Intent
 import android.graphics.Color as AndroidColor
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -39,6 +41,8 @@ class AethraLauncherActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        window.setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))
+        window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         themeMode = AethraPrefs.themeMode(this)
         setContent {
             AethraTheme(themeMode, accentSeed.takeIf { adaptiveAccent }) {
@@ -57,10 +61,6 @@ class AethraLauncherActivity : AppCompatActivity() {
                     iconTint = iconTint,
                     onOpenApp = ::openApp,
                     onToggleFavorite = ::toggleFavorite,
-                    onOpenWallpapers = { openSection(AethraSection.WALLPAPERS) },
-                    onOpenIsland = { openSection(AethraSection.ISLAND) },
-                    onOpenModules = { openSection(AethraSection.ISLAND, IslandPage.MODULES) },
-                    onOpenCustomize = { openSection(AethraSection.CUSTOMIZE) },
                 )
             }
         }
@@ -73,9 +73,7 @@ class AethraLauncherActivity : AppCompatActivity() {
         accentSeed = AethraPrefs.accentSeed(this).takeIf { it != 0 }?.let { Color(it) }
         iconTint = LauncherPreferences.iconTint(this)
         favorites = LauncherPreferences.favoritePackages(this)
-        lifecycleScope.launch {
-            apps = withContext(Dispatchers.IO) { LaunchableApps.load(applicationContext) }
-        }
+        refreshApps()
     }
 
     private fun openApp(app: LaunchableApp) {
@@ -94,12 +92,16 @@ class AethraLauncherActivity : AppCompatActivity() {
 
     private fun refreshApps() {
         lifecycleScope.launch {
-            apps = withContext(Dispatchers.IO) { LaunchableApps.load(applicationContext) }
+            val loaded = withContext(Dispatchers.IO) { LaunchableApps.load(applicationContext) }
+            favorites = LauncherPreferences.initializeFavorites(this@AethraLauncherActivity, loaded)
+            apps = loaded
         }
     }
 
     private fun toggleFavorite(app: LaunchableApp) {
-        favorites = LauncherPreferences.setFavorite(this, app.packageName, app.packageName !in favorites)
+        val adding = app.packageName !in favorites
+        favorites = LauncherPreferences.setFavorite(this, app.packageName, adding)
+        Toast.makeText(this, getString(if (adding) R.string.aethra_launcher_added_to_home else R.string.aethra_launcher_removed_from_home), Toast.LENGTH_SHORT).show()
     }
 
     private fun openSection(section: AethraSection, page: IslandPage = IslandPage.OVERVIEW) {

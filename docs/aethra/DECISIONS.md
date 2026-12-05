@@ -151,3 +151,15 @@ It adds no broad package visibility permission. Favorite package names and a sel
 `aethra_launcher` preferences. The tint is applied only when Aethra draws app icons in its own Home screen; public
 Android APIs do not allow Aethra to recolor One UI's launcher icons. No new sensitive permissions, network access,
 services, or external dependencies are added.
+
+## ADR-016: Optional launcher uses the system wallpaper behind a One UI-style home (2026-12-04)
+
+`AethraLauncherActivity` requests `FLAG_SHOW_WALLPAPER` and keeps its window transparent, so the system's live wallpaper
+continues rendering behind the Home UI instead of being copied into a static image. The Home screen uses a clock/date
+area, four-column pinned app grid, five-slot translucent dock, and an animated app drawer opened by swiping up. The
+drawer searches apps and long-press adds or removes them from Home; first run pins common Samsung phone, messages,
+camera, browser and gallery apps when present, then fills remaining dock slots from available apps.
+
+Icon tint remains local to Aethra's launcher; no Good Lock, global icon mutation, extra permission, or package-query
+permission is added. This builds a One UI-style launcher surface, not Samsung's private Home app: widgets, folders,
+drag reordering and multiple editable pages remain future work. The existing app icon still opens the Aethra shell.

@@ -28,6 +28,9 @@ verified on a physical device unless the entry says so.
 - Tokens (colors, type, shape, spacing, motion), themes Dark, AMOLED, Light and Adaptive, accent from wallpaper with enforced contrast.
 - Own icon set, logo mark, launcher icon, reusable Compose components, View bridge (`AethraViewBridge`).
 - Five-section shell: Home, Wallpapers, Island, Customize, Settings. Legacy intents, tiles and shortcuts keep working.
+- Optional One UI-style Home launcher: system wallpaper pass-through, time/date, pinned app grid, five-slot dock, swipe-up
+  app drawer and local icon tints. Build verified; not yet seen on a device. Native widgets, folders, drag reordering and
+  multiple editable home pages are not implemented yet.
 - Pending in this phase: tune visuals on the Galaxy S26 Ultra after first install.
 
 ## Phase 2: one interface (Alpha 2, PARTIAL, not yet seen on a device)
@@ -76,8 +79,9 @@ Vulkan evaluation is a separate, later task.
   connection indicators, per-app customization, configurable animations.
 - Existing modules (SDK, registry, catalogue, certificate trust levels) are kept as is.
 
-## Phase 6: Aethra Icons (PLANNED, needs research)
+## Phase 6: Aethra Icons (PARTIAL, needs research)
 
+- Local icon tint is available in the optional Aethra launcher; it affects only icons that launcher draws.
 - Own icon style generator: monochrome, glass, AMOLED, adaptive. Preview. Icon pack compatibility. Dynamic icon widgets.
 - Integration with Theme Park and Modes and Routines already exists as links and routine shortcuts.
 - Applying icons automatically in One UI: research only. Android has no public API for a third party to change the

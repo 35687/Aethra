@@ -60,4 +60,10 @@
     <string name="aethra_launcher_no_apps">No se encontraron apps para abrir.</string>
     <string name="aethra_launcher_no_matches">No hay apps que coincidan con la búsqueda.</string>
     <string name="aethra_launcher_app_unavailable">No se pudo abrir %1$s.</string>
+    <string name="aethra_launcher_all_apps">Todas las apps</string>
+    <string name="aethra_launcher_swipe_up">Deslizá hacia arriba para ver tus apps</string>
+    <string name="aethra_launcher_drawer_hint">La pantalla de inicio está lista. Deslizá hacia arriba para ver tus apps y mantené pulsada una para agregarla acá.</string>
+    <string name="aethra_launcher_dock_hint">Mantené pulsada una app en el cajón para agregarla al dock</string>
+    <string name="aethra_launcher_added_to_home">Agregada al inicio</string>
+    <string name="aethra_launcher_removed_from_home">Quitada del inicio</string>
 </resources>

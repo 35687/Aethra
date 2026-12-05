@@ -769,4 +769,10 @@
     <string name="aethra_launcher_no_apps">No launchable apps were found.</string>
     <string name="aethra_launcher_no_matches">No apps match your search.</string>
     <string name="aethra_launcher_app_unavailable">Could not open %1$s.</string>
+    <string name="aethra_launcher_all_apps">All apps</string>
+    <string name="aethra_launcher_swipe_up">Swipe up to see your apps</string>
+    <string name="aethra_launcher_drawer_hint">Your Home screen is ready. Swipe up to see your apps, then touch and hold one to add it here.</string>
+    <string name="aethra_launcher_dock_hint">Touch and hold an app in the app drawer to add it to the dock</string>
+    <string name="aethra_launcher_added_to_home">Added to Home</string>
+    <string name="aethra_launcher_removed_from_home">Removed from Home</string>
 </resources>

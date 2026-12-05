@@ -2,13 +2,22 @@ package com.aethra.launcher
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,45 +32,49 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.aethra.design.Aethra
 import com.aethra.design.AethraIcon
 import com.aethra.design.AethraIcons
-import com.aethra.design.AethraSectionLabel
-import com.aethra.design.AethraShapes
-import com.aethra.design.AethraSpacing
-import com.aethra.design.AethraSurface
 import com.aethra.design.AethraText
 import com.app.nosatmosphereeffect.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Date
 
+/** One UI-style home: wallpaper, a compact clock widget, pinned apps, a translucent dock and swipe-up app drawer. */
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 internal fun AethraLauncherScreen(
     apps: List<LaunchableApp>,
@@ -69,135 +82,284 @@ internal fun AethraLauncherScreen(
     iconTint: Int,
     onOpenApp: (LaunchableApp) -> Unit,
     onToggleFavorite: (LaunchableApp) -> Unit,
-    onOpenWallpapers: () -> Unit,
-    onOpenIsland: () -> Unit,
-    onOpenModules: () -> Unit,
-    onOpenCustomize: () -> Unit,
 ) {
     val context = LocalContext.current
-    val colors = Aethra.colors
+    val swipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
+    var drawerOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var now by remember { mutableStateOf(Date()) }
+
     LaunchedEffect(Unit) {
         while (true) {
             now = Date()
             delay(30_000)
         }
     }
-    BackHandler { query = "" }
+    BackHandler(enabled = drawerOpen) {
+        drawerOpen = false
+        query = ""
+    }
 
+    val favoriteOrder = remember(favorites) { LauncherPreferences.favoriteOrder(context) }
+    val pinnedApps = remember(apps, favorites, favoriteOrder) {
+        val order = favoriteOrder.withIndex().associate { it.value to it.index }
+        apps.filter { it.packageName in favorites }
+            .distinctBy(LaunchableApp::packageName)
+            .sortedBy { order[it.packageName] ?: Int.MAX_VALUE }
+    }
+    val dockApps = pinnedApps.take(DOCK_SLOTS)
+    val homeApps = pinnedApps.drop(DOCK_SLOTS)
     val visibleApps = remember(apps, query) {
         val term = query.trim().lowercase()
         if (term.isEmpty()) apps else apps.filter { it.label.lowercase().contains(term) }
     }
-    val favoriteApps = remember(apps, favorites) { apps.filter { it.packageName in favorites } }
 
-    Column(
+    Box(
         Modifier.fillMaxSize()
-            .background(colors.background)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = AethraSpacing.page)
-            .padding(top = 14.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                AethraText(DateFormat.getTimeFormat(context).format(now), style = Aethra.type.display)
-                AethraText(DateFormat.getLongDateFormat(context).format(now), style = Aethra.type.caption, color = colors.textSecondary)
-            }
-            AethraSurface(
-                Modifier.size(46.dp),
-                shape = AethraShapes.control,
-                onClick = onOpenCustomize,
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AethraIcon(AethraIcons.Settings, colors.textPrimary, size = 22.dp, description = stringResource(R.string.aethra_launcher_customize))
-                }
-            }
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LauncherTool(AethraIcons.Wallpapers, stringResource(R.string.aethra_nav_wallpapers), Modifier.weight(1f), onOpenWallpapers)
-            LauncherTool(AethraIcons.Island, stringResource(R.string.aethra_nav_island), Modifier.weight(1f), onOpenIsland)
-            LauncherTool(AethraIcons.Modules, stringResource(R.string.aethra_island_modules), Modifier.weight(1f), onOpenModules)
-            LauncherTool(AethraIcons.Customize, stringResource(R.string.aethra_nav_customize), Modifier.weight(1f), onOpenCustomize)
-        }
-
-        if (favoriteApps.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AethraSectionLabel(stringResource(R.string.aethra_launcher_favorites))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(favoriteApps, key = { it.component.flattenToString() }) { app ->
-                        LauncherAppIcon(app, iconTint, onOpen = { onOpenApp(app) }, onLongClick = { onToggleFavorite(app) })
-                    }
-                }
-            }
-        }
-
-        AethraSurface(Modifier.fillMaxWidth(), shape = AethraShapes.control) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AethraIcon(AethraIcons.Search, colors.textSecondary, size = 20.dp)
-                Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) AethraText(stringResource(R.string.aethra_launcher_search), style = Aethra.type.body, color = colors.textTertiary)
-                    BasicTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        textStyle = Aethra.type.body.copy(color = colors.textPrimary),
-                        cursorBrush = SolidColor(colors.accent),
-                    )
-                }
-                AethraText("${visibleApps.size}", style = Aethra.type.caption, color = colors.textTertiary)
-            }
-        }
-
-        if (visibleApps.isEmpty()) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                AethraText(
-                    stringResource(if (apps.isEmpty()) R.string.aethra_launcher_no_apps else R.string.aethra_launcher_no_matches),
-                    style = Aethra.type.body,
-                    color = colors.textSecondary,
+            .pointerInput(drawerOpen, swipeThreshold) {
+                var drag = 0f
+                detectVerticalDragGestures(
+                    onVerticalDrag = { _, amount -> drag += amount },
+                    onDragEnd = {
+                        if (!drawerOpen && drag < -swipeThreshold) drawerOpen = true
+                        if (drawerOpen && drag > swipeThreshold) {
+                            drawerOpen = false
+                            query = ""
+                        }
+                        drag = 0f
+                    },
+                    onDragCancel = { drag = 0f },
                 )
-            }
-        } else {
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 68.dp),
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(bottom = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                items(visibleApps, key = { it.component.flattenToString() }) { app ->
-                    LauncherAppIcon(app, iconTint, onOpen = { onOpenApp(app) }, onLongClick = { onToggleFavorite(app) })
+            },
+    ) {
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.15f),
+                    0.46f to Color.Transparent,
+                    1f to Color.Black.copy(alpha = 0.26f),
+                ),
+            ),
+        )
+
+        AnimatedContent(
+            targetState = drawerOpen,
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                if (targetState) {
+                    (fadeIn() + slideInVertically { it / 7 }) togetherWith
+                        (fadeOut() + slideOutVertically { -it / 12 })
+                } else {
+                    (fadeIn() + slideInVertically { -it / 12 }) togetherWith
+                        (fadeOut() + slideOutVertically { it / 7 })
                 }
+            },
+            label = "launcher_surface",
+        ) { showingDrawer ->
+            if (showingDrawer) {
+                AppDrawer(
+                    apps = visibleApps,
+                    query = query,
+                    iconTint = iconTint,
+                    favorites = favorites,
+                    onQueryChange = { query = it },
+                    onOpenApp = { app ->
+                        drawerOpen = false
+                        query = ""
+                        onOpenApp(app)
+                    },
+                    onToggleFavorite = onToggleFavorite,
+                )
+            } else {
+                HomeSurface(
+                    apps = homeApps,
+                    dockApps = dockApps,
+                    now = now,
+                    iconTint = iconTint,
+                    onOpenApp = onOpenApp,
+                    onToggleFavorite = onToggleFavorite,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun LauncherTool(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    modifier: Modifier,
-    onClick: () -> Unit,
+private fun HomeSurface(
+    apps: List<LaunchableApp>,
+    dockApps: List<LaunchableApp>,
+    now: Date,
+    iconTint: Int,
+    onOpenApp: (LaunchableApp) -> Unit,
+    onToggleFavorite: (LaunchableApp) -> Unit,
+) {
+    val context = LocalContext.current
+    val colors = Aethra.colors
+    Column(
+        Modifier.fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(start = 5.dp, top = 5.dp)) {
+            AethraText(
+                DateFormat.getTimeFormat(context).format(now),
+                style = Aethra.type.display.copy(fontSize = 42.sp, lineHeight = 48.sp),
+                color = Color.White,
+            )
+            AethraText(
+                DateFormat.getLongDateFormat(context).format(now),
+                style = Aethra.type.bodyStrong,
+                color = Color.White.copy(alpha = 0.9f),
+            )
+        }
+
+        if (apps.isEmpty()) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AethraText(
+                        stringResource(R.string.aethra_launcher_drawer_hint),
+                        Modifier.fillMaxWidth(0.8f),
+                        Aethra.type.body,
+                        Color.White.copy(alpha = 0.86f),
+                    )
+                    AethraText(
+                        stringResource(R.string.aethra_launcher_swipe_up),
+                        style = Aethra.type.caption,
+                        color = Color.White.copy(alpha = 0.7f),
+                    )
+                }
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(HOME_COLUMNS),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(top = 14.dp, bottom = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                items(apps, key = LaunchableApp::packageName) { app ->
+                    LauncherAppIcon(
+                        app = app,
+                        iconTint = iconTint,
+                        labelColor = Color.White,
+                        onOpen = { onOpenApp(app) },
+                        onLongClick = { onToggleFavorite(app) },
+                    )
+                }
+            }
+        }
+
+        HomeDock(apps = dockApps, iconTint = iconTint, onOpenApp = onOpenApp, onToggleFavorite = onToggleFavorite)
+    }
+}
+
+@Composable
+private fun HomeDock(
+    apps: List<LaunchableApp>,
+    iconTint: Int,
+    onOpenApp: (LaunchableApp) -> Unit,
+    onToggleFavorite: (LaunchableApp) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(Color.White.copy(alpha = 0.16f))
+            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(26.dp))
+            .padding(horizontal = 6.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        apps.take(DOCK_SLOTS).forEach { app ->
+            LauncherDockIcon(app, iconTint, onOpen = { onOpenApp(app) }, onLongClick = { onToggleFavorite(app) })
+        }
+        if (apps.isEmpty()) {
+            AethraText(
+                stringResource(R.string.aethra_launcher_dock_hint),
+                style = Aethra.type.caption,
+                color = Color.White.copy(alpha = 0.9f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppDrawer(
+    apps: List<LaunchableApp>,
+    query: String,
+    iconTint: Int,
+    favorites: Set<String>,
+    onQueryChange: (String) -> Unit,
+    onOpenApp: (LaunchableApp) -> Unit,
+    onToggleFavorite: (LaunchableApp) -> Unit,
 ) {
     val colors = Aethra.colors
-    AethraSurface(modifier, shape = AethraShapes.control, onClick = onClick) {
-        Column(
-            Modifier.fillMaxWidth().height(66.dp).padding(horizontal = 4.dp, vertical = 9.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            AethraIcon(icon, colors.accent, size = 20.dp)
-            AethraText(label, style = Aethra.type.caption, color = colors.textSecondary, maxLines = 1)
+    Column(
+        Modifier.fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 7.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            AethraText(stringResource(R.string.aethra_launcher_all_apps), style = Aethra.type.title, color = Color.White, modifier = Modifier.weight(1f))
+            AethraText("${apps.size}", style = Aethra.type.caption, color = Color.White.copy(alpha = 0.75f))
         }
+        if (apps.isEmpty()) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                AethraText(
+                    stringResource(if (query.isBlank()) R.string.aethra_launcher_no_apps else R.string.aethra_launcher_no_matches),
+                    color = Color.White.copy(alpha = 0.85f),
+                )
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(DRAWER_COLUMNS),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(17.dp),
+            ) {
+                items(apps, key = LaunchableApp::packageName) { app ->
+                    LauncherAppIcon(
+                        app = app,
+                        iconTint = iconTint,
+                        labelColor = Color.White,
+                        onOpen = { onOpenApp(app) },
+                        onLongClick = { onToggleFavorite(app) },
+                        isPinned = app.packageName in favorites,
+                    )
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp))
+                .background(Color.White.copy(alpha = 0.88f))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AethraIcon(AethraIcons.Search, colors.textSecondary, size = 20.dp)
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.weight(1f)) {
+                if (query.isEmpty()) AethraText(stringResource(R.string.aethra_launcher_search), style = Aethra.type.body, color = colors.textTertiary)
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    textStyle = Aethra.type.body.copy(color = colors.textPrimary),
+                    cursorBrush = SolidColor(colors.accent),
+                )
+            }
+            if (query.isNotEmpty()) AethraText("×", Modifier.clickable { onQueryChange("") }, style = Aethra.type.title, color = colors.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun LauncherDockIcon(app: LaunchableApp, iconTint: Int, onOpen: () -> Unit, onLongClick: () -> Unit) {
+    Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+        LauncherAppIcon(app, iconTint, labelColor = Color.Transparent, onOpen = onOpen, onLongClick = onLongClick, showLabel = false)
     }
 }
 
@@ -206,54 +368,64 @@ private fun LauncherTool(
 private fun LauncherAppIcon(
     app: LaunchableApp,
     iconTint: Int,
+    labelColor: Color,
     onOpen: () -> Unit,
     onLongClick: () -> Unit,
+    isPinned: Boolean = false,
+    showLabel: Boolean = true,
 ) {
     val context = LocalContext.current
-    val colors = Aethra.colors
-    val bitmap = remember(app.component) {
-        runCatching {
-            val drawable = context.packageManager.getActivityIcon(app.component).mutate()
-            val bitmap = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            drawable.setBounds(0, 0, canvas.width, canvas.height)
-            drawable.draw(canvas)
-            bitmap.asImageBitmap()
-        }.getOrNull()
+    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, app.component) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                context.packageManager.getActivityIcon(app.component).mutate().toLauncherBitmap().asImageBitmap()
+            }.getOrNull()
+        }
     }
+    val iconBitmap = bitmap
     Column(
         Modifier.fillMaxWidth()
-            .clip(AethraShapes.control)
-            .combinedClickable(
-                role = Role.Button,
-                onClick = onOpen,
-                onLongClick = onLongClick,
-            )
-            .semantics {
-                contentDescription = app.label
-            }
-            .padding(horizontal = 2.dp, vertical = 6.dp),
+            .combinedClickable(role = Role.Button, onClick = onOpen, onLongClick = onLongClick)
+            .semantics { contentDescription = app.label }
+            .padding(horizontal = 1.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Box(
-            Modifier.size(56.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(colors.surfaceRaised)
-                .border(1.dp, colors.outline.copy(alpha = 0.8f), RoundedCornerShape(18.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (bitmap != null) {
+        Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+            if (iconBitmap != null) {
                 Image(
-                    bitmap = bitmap,
+                    bitmap = iconBitmap,
                     contentDescription = null,
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(15.dp)),
                     colorFilter = LauncherPreferences.color(iconTint)?.let(ColorFilter::tint),
                 )
             } else {
-                AethraIcon(AethraIcons.Modules, colors.textSecondary, size = 26.dp)
+                AethraIcon(AethraIcons.Modules, Color.White, size = 28.dp)
             }
         }
-        Spacer(Modifier.height(5.dp))
-        AethraText(app.label, style = Aethra.type.caption, color = colors.textPrimary, maxLines = 1)
+        if (showLabel) {
+            AethraText(
+                app.label,
+                modifier = Modifier.fillMaxWidth(),
+                style = Aethra.type.caption.copy(textAlign = TextAlign.Center, fontSize = 11.sp, lineHeight = 14.sp),
+                color = labelColor,
+                maxLines = 1,
+            )
+        }
+        if (isPinned) {
+            Box(Modifier.size(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.86f)))
+        }
     }
 }
+
+private fun Drawable.toLauncherBitmap(): Bitmap {
+    val bitmap = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    setBounds(0, 0, canvas.width, canvas.height)
+    draw(canvas)
+    return bitmap
+}
+
+private const val HOME_COLUMNS = 4
+private const val DRAWER_COLUMNS = 4
+private const val DOCK_SLOTS = 5

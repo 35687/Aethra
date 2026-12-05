@@ -9,6 +9,8 @@ object LauncherPreferences {
     private const val FILE = "aethra_launcher"
     private const val KEY_ICON_TINT = "icon_tint"
     private const val KEY_FAVORITES = "favorite_apps"
+    private const val KEY_FAVORITE_ORDER = "favorite_order"
+    private const val KEY_FAVORITES_INITIALIZED = "favorites_initialized"
 
     const val ORIGINAL_COLORS = 0
 
@@ -31,12 +33,58 @@ object LauncherPreferences {
     fun favoritePackages(context: Context): Set<String> =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getStringSet(KEY_FAVORITES, emptySet()).orEmpty()
 
+    fun favoriteOrder(context: Context): List<String> {
+        val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        return prefs.getString(KEY_FAVORITE_ORDER, null)
+            ?.split('\n')
+            ?.filter(String::isNotBlank)
+            ?: prefs.getStringSet(KEY_FAVORITES, emptySet()).orEmpty().sorted()
+    }
+
+    fun initializeFavorites(context: Context, apps: List<LaunchableApp>): Set<String> {
+        val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_FAVORITES_INITIALIZED, false)) return favoritePackages(context)
+
+        val saved = prefs.getStringSet(KEY_FAVORITES, null)
+        val available = apps.map(LaunchableApp::packageName).distinct()
+        val preferredDockPackages = listOf(
+            "com.samsung.android.dialer",
+            "com.samsung.android.messaging",
+            "com.sec.android.app.camera",
+            "com.sec.android.app.sbrowser",
+            "com.sec.android.gallery3d",
+            "com.google.android.dialer",
+            "com.google.android.apps.messaging",
+            "com.android.chrome",
+        )
+        val initial = saved ?: (preferredDockPackages.filter(available::contains) + available.filterNot { it == context.packageName })
+            .distinct()
+            .take(5)
+            .toSet()
+        val ordered = if (saved != null) saved.sorted() else initial.toList()
+        prefs.edit()
+            .putStringSet(KEY_FAVORITES, initial)
+            .putString(KEY_FAVORITE_ORDER, ordered.joinToString("\n"))
+            .putBoolean(KEY_FAVORITES_INITIALIZED, true)
+            .apply()
+        return initial
+    }
+
     fun setFavorite(context: Context, packageName: String, favorite: Boolean): Set<String> {
         val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-        val updated = prefs.getStringSet(KEY_FAVORITES, emptySet()).orEmpty().toMutableSet().apply {
+        val current = prefs.getStringSet(KEY_FAVORITES, emptySet()).orEmpty()
+        val updated = current.toMutableSet().apply {
             if (favorite) add(packageName) else remove(packageName)
         }
-        prefs.edit().putStringSet(KEY_FAVORITES, updated).apply()
+        val order = favoriteOrder(context).toMutableList().apply {
+            remove(packageName)
+            if (favorite) add(packageName)
+        }
+        prefs.edit()
+            .putStringSet(KEY_FAVORITES, updated)
+            .putString(KEY_FAVORITE_ORDER, order.joinToString("\n"))
+            .putBoolean(KEY_FAVORITES_INITIALIZED, true)
+            .apply()
         return updated
     }
 
