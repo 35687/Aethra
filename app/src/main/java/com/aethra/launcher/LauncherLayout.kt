@@ -15,6 +15,8 @@ data class LauncherHomeState(
     val pages: List<List<String>> = listOf(emptyList()),
     val folders: Map<String, LauncherFolder> = emptyMap(),
     val widgetsByPage: List<List<Int>> = listOf(emptyList()),
+    val widgetColumns: Map<Int, Int> = emptyMap(),
+    val widgetHeights: Map<Int, Int> = emptyMap(),
     val gridColumns: Int = 4,
     val showLabels: Boolean = true,
     val mainPage: Int = 0,
@@ -54,6 +56,8 @@ object LauncherLayoutStore {
         put("mainPage", state.mainPage.coerceIn(0, (state.pages.size - 1).coerceAtLeast(0)))
         put("pages", JSONArray().also { array -> state.pages.forEach { page -> array.put(JSONArray(page)) } })
         put("widgetsByPage", JSONArray().also { array -> state.widgetsByPage.forEach { pageWidgets -> array.put(JSONArray(pageWidgets)) } })
+        put("widgetColumns", JSONObject().also { sizes -> state.widgetColumns.forEach { (id, columns) -> sizes.put(id.toString(), columns) } })
+        put("widgetHeights", JSONObject().also { sizes -> state.widgetHeights.forEach { (id, height) -> sizes.put(id.toString(), height) } })
         put("folders", JSONArray().also { array ->
             state.folders.values.forEach { folder ->
                 array.put(JSONObject().put("id", folder.id).put("title", folder.title).put("components", JSONArray(folder.components)))
@@ -70,6 +74,8 @@ object LauncherLayoutStore {
         }.ifEmpty { listOf(emptyList()) }
         val foldersJson = json.optJSONArray("folders") ?: JSONArray()
         val widgetsJson = json.optJSONArray("widgetsByPage") ?: JSONArray()
+        val widgetColumnsJson = json.optJSONObject("widgetColumns") ?: JSONObject()
+        val widgetHeightsJson = json.optJSONObject("widgetHeights") ?: JSONObject()
         val folders = buildMap {
             for (index in 0 until foldersJson.length()) {
                 val folder = foldersJson.optJSONObject(index) ?: continue
@@ -85,6 +91,8 @@ object LauncherLayoutStore {
                 val page = widgetsJson.optJSONArray(pageIndex) ?: JSONArray()
                 (0 until page.length()).mapNotNull { index -> page.optInt(index).takeIf { id -> id > 0 } }
             },
+            widgetColumns = widgetColumnsJson.keys().asSequence().mapNotNull { key -> key.toIntOrNull()?.let { it to widgetColumnsJson.optInt(key) } }.toMap(),
+            widgetHeights = widgetHeightsJson.keys().asSequence().mapNotNull { key -> key.toIntOrNull()?.let { it to widgetHeightsJson.optInt(key) } }.toMap(),
             gridColumns = json.optInt("gridColumns", 4).coerceIn(4, 5),
             showLabels = json.optBoolean("showLabels", true),
             mainPage = json.optInt("mainPage", 0),
@@ -97,10 +105,13 @@ object LauncherLayoutStore {
         val cleanPages = pages.map { page ->
             page.filter { it in components || it in knownFolderKeys }.distinct()
         }.ifEmpty { listOf(emptyList()) }
+        val validWidgetIds = widgetsByPage.flatten().toSet()
         val visibleFolders = cleanPages.flatten().filter { it.startsWith(PREFIX_FOLDER) }.map { it.removePrefix(PREFIX_FOLDER) }.toSet()
         return copy(
             pages = cleanPages,
             widgetsByPage = (0 until cleanPages.size).map { widgetsByPage.getOrNull(it).orEmpty() },
+            widgetColumns = widgetColumns.filterKeys { it in validWidgetIds }.mapValues { (_, columns) -> columns.coerceIn(1, 5) },
+            widgetHeights = widgetHeights.filterKeys { it in validWidgetIds }.mapValues { (_, height) -> height.coerceIn(80, 1200) },
             folders = folders.filterKeys { it in visibleFolders },
             gridColumns = gridColumns.coerceIn(4, 5),
             mainPage = mainPage.coerceIn(0, cleanPages.lastIndex),

@@ -30,9 +30,11 @@ verified on a physical device unless the entry says so.
 - Five-section shell: Home, Wallpapers, Island, Customize, Settings. Legacy intents, tiles and shortcuts keep working.
 - Optional One UI-inspired Home launcher: system wallpaper pass-through, time/date, dock, swipe-up app drawer, local
   icon tints, editable pages, app folders, 4x6/5x6 grid settings, labels, and native widgets through Android's system
-  picker/bind flow. Compile verified on API 31 and 36; the expanded Home experience is not yet seen on a device.
-- Still not implemented: drag-and-drop rearranging, resizing widgets, folder editing after creation, full One UI settings
-  parity, and Samsung-private integrations. These are not available through public Samsung APIs.
+  picker/bind flow. Icon tiles can be reordered using the edit-mode drag handle; supported widgets expose width/height
+  controls that report their chosen size through Android's public `AppWidgetHostView` API. Compile verified on API 31
+  and 36; the expanded Home experience is not yet seen on a device.
+- Still not implemented: folder editing after creation, full One UI settings parity, and Samsung-private integrations.
+  These are not available through public Samsung APIs.
 - Pending in this phase: tune visuals on the Galaxy S26 Ultra after first install.
 
 ## Phase 2: one interface (Alpha 2, PARTIAL, not yet seen on a device)

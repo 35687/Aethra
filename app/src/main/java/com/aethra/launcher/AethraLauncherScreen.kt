@@ -3,6 +3,7 @@ package com.aethra.launcher
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -18,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,12 +49,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,9 +65,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -181,6 +189,7 @@ internal fun AethraLauncherScreen(
                 )
             } else {
                 HorizontalPager(state = pageState, modifier = Modifier.fillMaxSize()) { page ->
+                    val tileBounds = remember(page) { mutableStateMapOf<String, Rect>() }
                     val pagePackages = homeState.pages.getOrNull(page).orEmpty()
                     val dockComponents = dockApps.map { it.component.flattenToString() }.toSet()
                     val homeTiles = pagePackages.filterNot { it in dockComponents }.mapNotNull { component ->
@@ -196,6 +205,7 @@ internal fun AethraLauncherScreen(
                         iconTint = iconTint,
                         homeState = homeState,
                         editing = editing,
+                        onHomeStateChange = onHomeStateChange,
                         widgetHost = widgetHost,
                         widgetIds = homeState.widgetsByPage.getOrElse(page) { emptyList() },
                         onOpenApp = onOpenApp,
@@ -213,6 +223,27 @@ internal fun AethraLauncherScreen(
                         onCreateFolder = { createFolderOpen = true },
                         selectedTile = selectedTile,
                         onSelectTile = { selectedTile = it },
+                        tileBounds = tileBounds,
+                        onReorderTiles = { source, target ->
+                            val sourcePage = homeState.pages.indexOfFirst { source in it }
+                            val targetPage = homeState.pages.indexOfFirst { target in it }
+                            if (sourcePage >= 0 && targetPage >= 0) {
+                                val pages = homeState.pages.map { it.toMutableList() }.toMutableList()
+                                val sourceIndex = pages[sourcePage].indexOf(source)
+                                val targetIndex = pages[targetPage].indexOf(target)
+                                if (sourceIndex >= 0 && targetIndex >= 0) {
+                                    if (sourcePage == targetPage) {
+                                        pages[sourcePage][sourceIndex] = target
+                                        pages[targetPage][targetIndex] = source
+                                    } else {
+                                        pages[sourcePage].removeAt(sourceIndex)
+                                        pages[targetPage].add(targetIndex, source)
+                                    }
+                                }
+                                onHomeStateChange(homeState.copy(pages = pages, mainPage = targetPage))
+                                selectedTile = source
+                            }
+                        },
                         onMoveTile = { delta ->
                             val selected = selectedTile ?: return@HomeSurface
                             val sourcePage = homeState.pages.indexOfFirst { selected in it }
@@ -286,6 +317,7 @@ private fun HomeSurface(
     iconTint: Int,
     homeState: LauncherHomeState,
     editing: Boolean,
+    onHomeStateChange: (LauncherHomeState) -> Unit,
     widgetHost: LauncherWidgetHost,
     widgetIds: List<Int>,
     onOpenApp: (LaunchableApp) -> Unit,
@@ -301,9 +333,14 @@ private fun HomeSurface(
     swipeThreshold: Float,
     selectedTile: String?,
     onSelectTile: (String) -> Unit,
+    tileBounds: MutableMap<String, Rect>,
+    onReorderTiles: (String, String) -> Unit,
     onMoveTile: (Int) -> Unit,
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val dragThreshold = with(LocalDensity.current) { 100.dp.toPx() }
+    var dragCursor by remember { mutableStateOf<Offset?>(null) }
     val colors = Aethra.colors
     Column(
         Modifier.fillMaxSize()
@@ -370,28 +407,88 @@ private fun HomeSurface(
                 widgetIds.forEach { id ->
                     val provider = widgetHost.manager.getAppWidgetInfo(id)
                     if (provider != null) {
-                        item(key = "widget:$id", span = { GridItemSpan(maxLineSpan) }) {
+                        val widgetColumns = homeState.widgetColumns[id] ?: homeState.gridColumns
+                        val widgetHeight = homeState.widgetHeights[id] ?: provider.minHeight.coerceIn(120, 280)
+                        item(key = "widget:$id", span = { GridItemSpan(widgetColumns.coerceIn(1, maxLineSpan)) }) {
                             Column(Modifier.fillMaxWidth()) {
                                 AndroidView(
                                     factory = { viewContext -> widgetHost.createWidgetView(viewContext, id) ?: android.view.View(viewContext) },
-                                    modifier = Modifier.fillMaxWidth().height(provider.minHeight.coerceIn(120, 280).dp).padding(top = 8.dp),
+                                    modifier = Modifier.fillMaxWidth().height(widgetHeight.dp).padding(top = 8.dp),
+                                    update = { view ->
+                                        if (view is android.appwidget.AppWidgetHostView) {
+                                            val width = ((configuration.screenWidthDp - 38) * widgetColumns / homeState.gridColumns).coerceAtLeast(1)
+                                            val size = android.util.SizeF(width.toFloat(), widgetHeight.toFloat())
+                                            if (view.getTag(R.id.aethra_widget_size_cache) != size) {
+                                                view.updateAppWidgetSize(Bundle(), listOf(size))
+                                                view.setTag(R.id.aethra_widget_size_cache, size)
+                                            }
+                                        }
+                                    },
                                 )
-                                if (editing) EditAction(stringResource(R.string.aethra_launcher_remove_widget), { onRemoveWidget(id) })
+                                if (editing) {
+                                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (provider.resizeMode and android.appwidget.AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0) {
+                                            EditAction(stringResource(R.string.aethra_launcher_widget_width), {
+                                                val next = if (widgetColumns >= homeState.gridColumns) (homeState.gridColumns / 2).coerceAtLeast(1) else homeState.gridColumns
+                                                onHomeStateChange(homeState.copy(widgetColumns = homeState.widgetColumns + (id to next)))
+                                            })
+                                        }
+                                        if (provider.resizeMode and android.appwidget.AppWidgetProviderInfo.RESIZE_VERTICAL != 0) EditAction(stringResource(R.string.aethra_launcher_widget_shorter), {
+                                            val minHeight = provider.minHeight.coerceAtLeast(80)
+                                            onHomeStateChange(homeState.copy(widgetHeights = homeState.widgetHeights + (id to (widgetHeight - 48).coerceAtLeast(minHeight))))
+                                        })
+                                        if (provider.resizeMode and android.appwidget.AppWidgetProviderInfo.RESIZE_VERTICAL != 0) EditAction(stringResource(R.string.aethra_launcher_widget_taller), {
+                                            val maxHeight = (provider.maxResizeHeight.takeIf { it > 0 } ?: 720).coerceAtLeast(provider.minHeight)
+                                            onHomeStateChange(homeState.copy(widgetHeights = homeState.widgetHeights + (id to (widgetHeight + 48).coerceAtMost(maxHeight))))
+                                        })
+                                        EditAction(stringResource(R.string.aethra_launcher_remove_widget), { onRemoveWidget(id) })
+                                    }
+                                }
                             }
                         }
                     }
                 }
                 items(tiles, key = { it.key }) { tile ->
-                    when (tile) {
-                        is HomeTile.App -> LauncherAppIcon(
-                            app = tile.app,
-                            iconTint = iconTint,
-                            labelColor = if (homeState.showLabels) Color.White else Color.Transparent,
-                            onOpen = { if (editing) onSelectTile(tile.key) else onOpenApp(tile.app) },
-                            onLongClick = { if (editing) onSelectTile(tile.key) else onToggleFavorite(tile.app) },
-                            selected = selectedTile == tile.key,
-                        )
-                        is HomeTile.Folder -> FolderTile(tile.folder, allApps, showLabel = homeState.showLabels, selected = selectedTile == tile.key, onOpen = { if (editing) onSelectTile(tile.key) else onOpenFolder(tile.folder.id) })
+                    Box(
+                        Modifier.fillMaxWidth().onGloballyPositioned { tileBounds[tile.key] = it.boundsInRoot() },
+                    ) {
+                        when (tile) {
+                            is HomeTile.App -> LauncherAppIcon(
+                                app = tile.app,
+                                iconTint = iconTint,
+                                labelColor = if (homeState.showLabels) Color.White else Color.Transparent,
+                                onOpen = { if (editing) onSelectTile(tile.key) else onOpenApp(tile.app) },
+                                onLongClick = { if (editing) onSelectTile(tile.key) else onToggleFavorite(tile.app) },
+                                selected = selectedTile == tile.key,
+                            )
+                            is HomeTile.Folder -> FolderTile(tile.folder, allApps, showLabel = homeState.showLabels, selected = selectedTile == tile.key, onOpen = { if (editing) onSelectTile(tile.key) else onOpenFolder(tile.folder.id) })
+                        }
+                        if (editing) {
+                            Box(
+                                Modifier.align(Alignment.TopEnd).padding(2.dp).size(28.dp)
+                                    .clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.24f))
+                                    .semantics { contentDescription = context.getString(R.string.aethra_launcher_drag_to_reorder) }
+                                    .pointerInput(tile.key, editing) {
+                                        detectDragGestures(
+                                            onDragStart = { dragCursor = tileBounds[tile.key]?.center },
+                                            onDrag = { change, amount -> change.consume(); dragCursor = (dragCursor ?: Offset.Zero) + amount },
+                                            onDragEnd = {
+                                                val cursor = dragCursor
+                                                val nearest = cursor?.let { point -> tileBounds.filterKeys { it != tile.key }.minByOrNull { (_, rect) ->
+                                                    val dx = rect.center.x - point.x; val dy = rect.center.y - point.y; dx * dx + dy * dy
+                                                } }
+                                                if (cursor != null && nearest != null) {
+                                                    val dx = nearest.value.center.x - cursor.x; val dy = nearest.value.center.y - cursor.y
+                                                    if (dx * dx + dy * dy <= dragThreshold * dragThreshold) onReorderTiles(tile.key, nearest.key)
+                                                }
+                                                dragCursor = null
+                                            },
+                                            onDragCancel = { dragCursor = null },
+                                        )
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) { AethraText("⠿", style = Aethra.type.bodyStrong, color = Color.White) }
+                        }
                     }
                 }
             }

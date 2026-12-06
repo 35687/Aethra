@@ -208,7 +208,11 @@ class AethraLauncherActivity : AppCompatActivity() {
 
     private fun removeWidget(id: Int) {
         runCatching { widgetHost.deleteAppWidgetId(id) }
-        homeState = homeState.copy(widgetsByPage = homeState.widgetsByPage.map { it - id })
+        homeState = homeState.copy(
+            widgetsByPage = homeState.widgetsByPage.map { it - id },
+            widgetColumns = homeState.widgetColumns - id,
+            widgetHeights = homeState.widgetHeights - id,
+        )
         LauncherLayoutStore.save(this, homeState)
     }
 

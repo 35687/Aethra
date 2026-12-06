@@ -172,6 +172,9 @@ UI. Cancelling a widget flow deletes its allocated ID. Aethra does not request `
 accessibility, notification-listener, or broad package-visibility permissions.
 
 The user can select 4x6 or 5x6 app grids, hide labels, create folders from selected Home apps, add Home pages, and open
-native app widgets. This approaches ordinary One UI Home organization while remaining a third-party launcher. It does
-not implement Samsung's proprietary Home/Good Lock integrations, drag-and-drop rearrangement, or widget resizing yet.
-The native Samsung Home app remains available as the system's other Home choice.
+native app widgets. Edit mode supports icon reordering from a dedicated drag handle; direction controls can move a
+selected icon between pages. Widgets that declare horizontal or vertical resizing support expose matching size controls,
+persist dimensions locally, and receive updated size guidance through `AppWidgetHostView.updateAppWidgetSize`.
+This approaches ordinary One UI Home organization while remaining a third-party launcher. It does not implement
+Samsung's proprietary Home/Good Lock integrations. The native Samsung Home app remains available as the system's other
+Home choice. The expanded Home experience has compile verification only; no device validation is claimed.

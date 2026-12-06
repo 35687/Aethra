@@ -7,15 +7,16 @@ alrededor de la cámara. Con especial atención a Samsung One UI. Está en desar
 
 | Variante | Android | APK | Checksum |
 |---|---|---|---|
-| Galaxy S26 y Android 16 o superior | 16+ | [Aethra-Launcher-7.5.5-S26.apk](https://github.com/35687/Aethra/releases/download/v7.5.5/Aethra-Launcher-7.5.5-S26.apk) | [SHA-256](https://github.com/35687/Aethra/releases/download/v7.5.5/Aethra-Launcher-7.5.5-S26.apk.sha256) |
-| Android 12 o superior | 12+ | [Aethra-Launcher-7.5.5-Android12.apk](https://github.com/35687/Aethra/releases/download/v7.5.5/Aethra-Launcher-7.5.5-Android12.apk) | [SHA-256](https://github.com/35687/Aethra/releases/download/v7.5.5/Aethra-Launcher-7.5.5-Android12.apk.sha256) |
+| Galaxy S26 y Android 16 o superior | 16+ | [Aethra-Launcher-7.5.6-S26.apk](https://github.com/35687/Aethra/releases/download/v7.5.6/Aethra-Launcher-7.5.6-S26.apk) | [SHA-256](https://github.com/35687/Aethra/releases/download/v7.5.6/Aethra-Launcher-7.5.6-S26.apk.sha256) |
+| Android 12 o superior | 12+ | [Aethra-Launcher-7.5.6-Android12.apk](https://github.com/35687/Aethra/releases/download/v7.5.6/Aethra-Launcher-7.5.6-Android12.apk) | [SHA-256](https://github.com/35687/Aethra/releases/download/v7.5.6/Aethra-Launcher-7.5.6-Android12.apk.sha256) |
 
 Sobre estos APK:
 
 - Son compilaciones **release firmadas** para ARM64, con el paquete `com.personal.atmoisland` y la firma de publicación
-  existente. La versión 7.5.5 instala como actualización sobre la 7.5.4 de Aethra.
+  existente. La versión 7.5.6 instala como actualización sobre la 7.5.5 de Aethra.
 - La variante S26 requiere API 36. La variante Android 12 funciona desde API 31.
-- El launcher ampliado compila para ambas variantes, pero todavía no se verificó en un dispositivo físico.
+- El launcher ampliado incluye arrastre para reordenar iconos y controles de tamaño para widgets compatibles; compila
+  para ambas variantes, pero todavía no se verificó en un dispositivo físico.
 
 ## Qué incluye
 
@@ -25,7 +26,8 @@ Sobre estos APK:
   Ajuste fino, pestaña Efecto. Es experimental y el resultado visual todavía necesita ajustes.
 - **Island:** actividades en vivo alrededor de la cámara, módulos y bandeja de notificaciones cifrada.
 - **Apariencia:** diseño propio (Aethra Design System), temas Sistema, Oscuro, AMOLED y Claro, y acento según el fondo.
-- **Inicio opcional:** páginas, carpetas, cajón de apps, cuadrícula 4×6/5×6 y widgets Android. Se activa desde
+- **Inicio opcional:** páginas, carpetas, cajón de apps, cuadrícula 4×6/5×6, widgets Android redimensionables y
+  reordenamiento de iconos por arrastre. Se activa desde
   **Personalizar → Launcher** y luego se elige Aethra en el selector de pantalla de inicio de Android. No necesita
   Good Lock para organizar apps ni para aplicar los tintes de iconos de Aethra.
 - **Idiomas:** español e inglés.

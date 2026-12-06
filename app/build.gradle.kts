@@ -25,14 +25,15 @@ android {
     defaultConfig {
         applicationId = "com.personal.atmoisland"
         if (termuxBuild) ndk { abiFilters += "arm64-v8a" }
-        versionName = "7.5.5-aethra-home"
-        versionCode = 500759
+        versionName = "7.5.6-aethra-home"
+        versionCode = 500760
         buildConfigField("boolean", "VULKAN_INCLUDED", includeVulkan.toString())
     }
 
     signingConfigs {
         create("release") {
-            storeFile = file("keystores/release-key.jks")
+            storeFile = file(System.getenv("KEY_STORE_FILE") ?: "keystores/release-key.jks")
+            storeType = if (storeFile?.extension.equals("p12", ignoreCase = true)) "PKCS12" else "JKS"
 
             storePassword = System.getenv("KEY_STORE_PASSWORD") ?: localProperties.getProperty("KEY_STORE_PASSWORD")
             keyAlias = System.getenv("ALIAS") ?: localProperties.getProperty("ALIAS")
@@ -53,28 +54,28 @@ android {
             dimension = "apiLevel"
             minSdk = 31
             targetSdk = 33
-            versionCode = 200759
+            versionCode = 200760
         }
 
         create("v36") {
             dimension = "apiLevel"
             minSdk = 36
             targetSdk = 36
-            versionCode = 500759
+            versionCode = 500760
         }
 
         create("v35") {
             dimension = "apiLevel"
             minSdk = 35
             targetSdk = 36
-            versionCode = 400759
+            versionCode = 400760
         }
 
         create("v33") {
             dimension = "apiLevel"
             minSdk = 33
             targetSdk = 33
-            versionCode = 300759
+            versionCode = 300760
         }
 
         create("play") {

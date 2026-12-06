@@ -91,3 +91,17 @@
 - [x] Verify signatures, package/version/minSdk, HOME role intent filter, permissions and SHA-256.
 - [x] Copy versioned APKs/checksum files to Downloads and update README.
 - [x] Mark physical-device validation as pending; no device validation claim is made.
+
+### Task 6: Direct tile reordering and native widget sizing
+
+**Files:**
+- Modify `app/src/main/java/com/aethra/launcher/AethraLauncherScreen.kt`
+- Modify `app/src/main/java/com/aethra/launcher/LauncherLayout.kt`
+- Modify `app/src/main/res/values/strings.xml` and `values-es/strings.xml`
+- Modify `docs/aethra/ROADMAP.md` and `docs/aethra/DECISIONS.md`
+
+- [x] Add a dedicated edit-mode drag handle and persist tile order after drop.
+- [x] Add width and height controls only when a widget provider declares that resize direction supported.
+- [x] Persist dimensions and send changed widget size guidance via `AppWidgetHostView.updateAppWidgetSize(Bundle, List<SizeF>)`.
+- [x] Compile API 31 and API 36 Kotlin variants; automated tests were not run.
+- [ ] Validate gestures and widget providers on a Galaxy device.

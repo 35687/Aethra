@@ -7,10 +7,10 @@ Expand Aethra's optional Android Home activity from a pinned-app screen into a u
 ## Goals
 
 - Multiple home pages with a selected main page and swipe navigation.
-- Place, move, and remove app shortcuts; create a named folder by selecting at least two Home apps; open folder contents.
-- Host installed Android app widgets through the public `AppWidgetHost` API, with Android's system picker/bind/configuration flows.
+- Place, drag-reorder, move between pages and remove app shortcuts; create a named folder by selecting at least two Home apps; open folder contents.
+- Host installed Android app widgets through the public `AppWidgetHost` API, with Android's system picker/bind/configuration flows and provider-supported resize controls.
 - Basic Home settings for grid density, icon labels, and Aethra-local icon tint/size.
-- Long-press edit mode with move controls, clear affordances, system-like spacing and rounded app surfaces; retain Aethra visual identity and wallpaper pass-through.
+- Long-press edit mode with direct drag handles, page move controls, widget sizing affordances, clear affordances, system-like spacing and rounded app surfaces; retain Aethra visual identity and wallpaper pass-through.
 - Persist layout and widget IDs across activity/process restarts and provide an empty/reset path if stored items are invalid.
 - Keep Android 12+ API 31 and Galaxy S26 API 36 variants supported.
 
@@ -42,6 +42,6 @@ Persist a versioned local launcher layout model (pages, ordered shortcuts, folde
 
 ## Builder calls
 
-- Use fixed cell grids with 4x6 and 5x6 presets first. Moving is available through an edit-mode selection and directional controls; free-form drag positioning and resize handles are later refinements.
-- Native widgets are supported as configurable grid spans with app-provided `AppWidgetHostView`; deletion must call `deleteAppWidgetId`.
+- Use fixed cell grids with 4x6 and 5x6 presets. Drag handles reorder app and folder cells; directional controls also move selected cells between pages. Free-form positioning remains out of scope.
+- Native widgets use configurable grid spans and height controls only when their provider advertises that resize direction; update size guidance through the public `AppWidgetHostView` API. Deletion must call `deleteAppWidgetId`.
 - If widget hosting cannot be completed safely in this iteration, keep the picker UI out of the build rather than shipping a fake or dead control.
