@@ -1,12 +1,15 @@
 package com.aethra.launcher
 
 import android.content.Intent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.graphics.Color as AndroidColor
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -37,9 +40,41 @@ class AethraLauncherActivity : AppCompatActivity() {
     private var themeMode by mutableStateOf(AethraThemeMode.DARK)
     private var adaptiveAccent by mutableStateOf(true)
     private var accentSeed by mutableStateOf<Color?>(null)
+    private var homeState by mutableStateOf(LauncherHomeState())
+    private lateinit var widgetHost: LauncherWidgetHost
+    private var pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    private val widgetPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val widgetId = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId) ?: pendingWidgetId
+        if (result.resultCode != RESULT_OK || widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+            discardWidget(widgetId)
+            return@registerForActivityResult
+        }
+        pendingWidgetId = widgetId
+        val provider = widgetHost.manager.getAppWidgetInfo(widgetId)
+        if (provider == null) discardWidget(widgetId) else bindWidget(widgetId, provider)
+    }
+
+    private val widgetBinding = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val id = pendingWidgetId
+        val provider = widgetHost.manager.getAppWidgetInfo(id)
+        if (result.resultCode == RESULT_OK && provider != null) configureWidget(id, provider) else discardWidget(id)
+    }
+
+    private val widgetConfiguration = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val id = pendingWidgetId
+        if (result.resultCode == RESULT_OK) {
+            homeState = addWidgetToCurrentPage(homeState, id)
+            LauncherLayoutStore.save(this, homeState)
+            pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+        } else discardWidget(id)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        widgetHost = LauncherWidgetHost(this)
+        pendingWidgetId = savedInstanceState?.getInt(STATE_PENDING_WIDGET, AppWidgetManager.INVALID_APPWIDGET_ID)
+            ?: AppWidgetManager.INVALID_APPWIDGET_ID
         enableEdgeToEdge()
         window.setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
@@ -59,8 +94,13 @@ class AethraLauncherActivity : AppCompatActivity() {
                     apps = apps,
                     favorites = favorites,
                     iconTint = iconTint,
+                    homeState = homeState,
                     onOpenApp = ::openApp,
                     onToggleFavorite = ::toggleFavorite,
+                    onHomeStateChange = { state -> homeState = state; LauncherLayoutStore.save(this@AethraLauncherActivity, state) },
+                    onAddWidget = ::pickWidget,
+                    onRemoveWidget = ::removeWidget,
+                    widgetHost = widgetHost,
                 )
             }
         }
@@ -74,6 +114,21 @@ class AethraLauncherActivity : AppCompatActivity() {
         iconTint = LauncherPreferences.iconTint(this)
         favorites = LauncherPreferences.favoritePackages(this)
         refreshApps()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        widgetHost.startListening()
+    }
+
+    override fun onStop() {
+        widgetHost.stopListening()
+        super.onStop()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(STATE_PENDING_WIDGET, pendingWidgetId)
+        super.onSaveInstanceState(outState)
     }
 
     private fun openApp(app: LaunchableApp) {
@@ -94,6 +149,7 @@ class AethraLauncherActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val loaded = withContext(Dispatchers.IO) { LaunchableApps.load(applicationContext) }
             favorites = LauncherPreferences.initializeFavorites(this@AethraLauncherActivity, loaded)
+            homeState = LauncherLayoutStore.load(this@AethraLauncherActivity, loaded)
             apps = loaded
         }
     }
@@ -101,7 +157,71 @@ class AethraLauncherActivity : AppCompatActivity() {
     private fun toggleFavorite(app: LaunchableApp) {
         val adding = app.packageName !in favorites
         favorites = LauncherPreferences.setFavorite(this, app.packageName, adding)
+        val component = app.component.flattenToString()
+        val pages = if (adding) {
+            val pageIndex = homeState.mainPage.coerceIn(0, homeState.pages.lastIndex)
+            homeState.pages.mapIndexed { index, page -> if (index == pageIndex && component !in page) page + component else page }
+        } else homeState.pages.map { page -> page - component }
+        val folders = if (adding) homeState.folders else homeState.folders.mapValues { (_, folder) ->
+            folder.copy(components = folder.components - component)
+        }.filterValues { it.components.isNotEmpty() }
+        val folderKeys = folders.keys.map(LauncherLayoutStore::folderKey).toSet()
+        val cleanPages = pages.map { page -> page.filterNot { it.startsWith("folder:") && it !in folderKeys } }
+        homeState = homeState.copy(pages = cleanPages, folders = folders)
+        LauncherLayoutStore.save(this, homeState)
         Toast.makeText(this, getString(if (adding) R.string.aethra_launcher_added_to_home else R.string.aethra_launcher_removed_from_home), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun pickWidget() {
+        pendingWidgetId = widgetHost.allocateAppWidgetId()
+        widgetPicker.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId))
+    }
+
+    private fun bindWidget(id: Int, provider: AppWidgetProviderInfo) {
+        val allowed = runCatching { widgetHost.manager.bindAppWidgetIdIfAllowed(id, provider.provider) }.getOrDefault(false)
+        if (allowed) configureWidget(id, provider)
+        else widgetBinding.launch(
+            Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider.provider),
+        )
+    }
+
+    private fun configureWidget(id: Int, provider: AppWidgetProviderInfo) {
+        val configure = provider.configure
+        if (configure == null) {
+            homeState = addWidgetToCurrentPage(homeState, id)
+            LauncherLayoutStore.save(this, homeState)
+            pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+        } else widgetConfiguration.launch(
+            Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+                .setComponent(configure)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+        )
+    }
+
+    private fun discardWidget(id: Int) {
+        if (id != AppWidgetManager.INVALID_APPWIDGET_ID) runCatching { widgetHost.deleteAppWidgetId(id) }
+        pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+        Toast.makeText(this, R.string.aethra_launcher_widget_cancelled, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun removeWidget(id: Int) {
+        runCatching { widgetHost.deleteAppWidgetId(id) }
+        homeState = homeState.copy(widgetsByPage = homeState.widgetsByPage.map { it - id })
+        LauncherLayoutStore.save(this, homeState)
+    }
+
+    private fun addWidgetToCurrentPage(state: LauncherHomeState, id: Int): LauncherHomeState {
+        val pageIndex = state.mainPage.coerceIn(0, state.pages.lastIndex)
+        val widgets = state.widgetsByPage.toMutableList()
+        while (widgets.size < state.pages.size) widgets.add(emptyList())
+        widgets[pageIndex] = (widgets[pageIndex] + id).distinct()
+        return state.copy(widgetsByPage = widgets)
+    }
+
+    companion object {
+        private const val STATE_PENDING_WIDGET = "aethra.pending_widget"
     }
 
     private fun openSection(section: AethraSection, page: IslandPage = IslandPage.OVERVIEW) {

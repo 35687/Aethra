@@ -7,17 +7,15 @@ alrededor de la cámara. Con especial atención a Samsung One UI. Está en desar
 
 | Variante | Android | APK | Checksum |
 |---|---|---|---|
-| Galaxy S26 y Android 16 o superior | 16+ | [Aethra-S26.apk](https://raw.githubusercontent.com/35687/Aethra/refs/heads/main/assets/Aethra-S26.apk) | [SHA-256](https://raw.githubusercontent.com/35687/Aethra/refs/heads/main/assets/Aethra-S26.apk.sha256) |
-| Android 12 o superior | 12+ | [Aethra-Android12.apk](https://raw.githubusercontent.com/35687/Aethra/refs/heads/main/assets/Aethra-Android12.apk) | [SHA-256](https://raw.githubusercontent.com/35687/Aethra/refs/heads/main/assets/Aethra-Android12.apk.sha256) |
+| Galaxy S26 y Android 16 o superior | 16+ | [Aethra-Launcher-7.5.5-S26.apk](https://github.com/35687/Aethra/releases/download/v7.5.5/Aethra-Launcher-7.5.5-S26.apk) | [SHA-256](https://github.com/35687/Aethra/releases/download/v7.5.5/Aethra-Launcher-7.5.5-S26.apk.sha256) |
+| Android 12 o superior | 12+ | [Aethra-Launcher-7.5.5-Android12.apk](https://github.com/35687/Aethra/releases/download/v7.5.5/Aethra-Launcher-7.5.5-Android12.apk) | [SHA-256](https://github.com/35687/Aethra/releases/download/v7.5.5/Aethra-Launcher-7.5.5-Android12.apk.sha256) |
 
 Sobre estos APK:
 
-- Son compilaciones de **prueba (debug)**, solo para procesadores ARM de 64 bits. No son una versión final.
-- Usan el paquete `com.personal.atmoisland.debug`, así que se instalan aparte de Atmo Launcher.
-- Están firmados con una clave de prueba. Un APK compilado en otro equipo no se instala encima: hay que desinstalar
-  antes, y se pierden los fondos y ajustes guardados.
-- La variante para S26 se probó a mano en un Galaxy S26 Ultra en versiones alfa anteriores. La variante para
-  Android 12 compila y pasa los tests, pero no se probó en un dispositivo.
+- Son compilaciones **release firmadas** para ARM64, con el paquete `com.personal.atmoisland` y la firma de publicación
+  existente. La versión 7.5.5 instala como actualización sobre la 7.5.4 de Aethra.
+- La variante S26 requiere API 36. La variante Android 12 funciona desde API 31.
+- El launcher ampliado compila para ambas variantes, pero todavía no se verificó en un dispositivo físico.
 
 ## Qué incluye
 
@@ -27,6 +25,9 @@ Sobre estos APK:
   Ajuste fino, pestaña Efecto. Es experimental y el resultado visual todavía necesita ajustes.
 - **Island:** actividades en vivo alrededor de la cámara, módulos y bandeja de notificaciones cifrada.
 - **Apariencia:** diseño propio (Aethra Design System), temas Sistema, Oscuro, AMOLED y Claro, y acento según el fondo.
+- **Inicio opcional:** páginas, carpetas, cajón de apps, cuadrícula 4×6/5×6 y widgets Android. Se activa desde
+  **Personalizar → Launcher** y luego se elige Aethra en el selector de pantalla de inicio de Android. No necesita
+  Good Lock para organizar apps ni para aplicar los tintes de iconos de Aethra.
 - **Idiomas:** español e inglés.
 
 La hoja de ruta, con lo que falta, está en [docs/aethra/ROADMAP.md](docs/aethra/ROADMAP.md).
@@ -51,6 +52,10 @@ La hoja de ruta, con lo que falta, está en [docs/aethra/ROADMAP.md](docs/aethra
 La app no pide el permiso de Internet, no tiene anuncios, rastreadores ni telemetría, y no requiere root, Shizuku ni
 ADB. Los fondos funcionan sin acceso a notificaciones ni accesibilidad; esos permisos solo los usa la isla. No
 reemplaza la pantalla de bloqueo, la huella ni Now Bar.
+
+El tintado de iconos solo afecta a los iconos que dibuja Aethra cuando se usa como pantalla de inicio. No cambia los
+iconos de One UI Home. Los widgets se eligen con el selector del sistema y Android puede pedir confirmación del
+proveedor. Aethra no puede reproducir funciones privadas de Samsung como Good Lock, Now Brief o algunos gestos de One UI.
 
 ## Compilar
 

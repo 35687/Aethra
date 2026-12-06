@@ -1,0 +1,109 @@
+package com.aethra.launcher
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** App-private, versioned layout for the optional Aethra Home surface. */
+data class LauncherFolder(
+    val id: String,
+    val title: String,
+    val components: List<String>,
+)
+
+data class LauncherHomeState(
+    val pages: List<List<String>> = listOf(emptyList()),
+    val folders: Map<String, LauncherFolder> = emptyMap(),
+    val widgetsByPage: List<List<Int>> = listOf(emptyList()),
+    val gridColumns: Int = 4,
+    val showLabels: Boolean = true,
+    val mainPage: Int = 0,
+)
+
+object LauncherLayoutStore {
+    private const val KEY_STATE = "home_layout_v1"
+    private const val PREFIX_FOLDER = "folder:"
+
+    fun load(context: Context, installedApps: List<LaunchableApp>): LauncherHomeState {
+        val prefs = context.getSharedPreferences("aethra_launcher", Context.MODE_PRIVATE)
+        val saved = prefs.getString(KEY_STATE, null)
+        if (saved != null) return runCatching { decode(saved) }
+            .getOrElse { LauncherHomeState() }
+            .normalized(installedApps)
+
+        // Migrate the existing pinned-app order once, preserving its familiar first screen.
+        val installed = installedApps.map { it.component.flattenToString() }.toSet()
+        val migrated = LauncherPreferences.favoriteOrder(context)
+            .mapNotNull { packageName -> installedApps.firstOrNull { it.packageName == packageName }?.component?.flattenToString() }
+            .distinct()
+            .filter { it in installed }
+        return LauncherHomeState(pages = listOf(migrated)).also { save(context, it) }
+    }
+
+    fun save(context: Context, state: LauncherHomeState) {
+        context.getSharedPreferences("aethra_launcher", Context.MODE_PRIVATE)
+            .edit().putString(KEY_STATE, encode(state)).apply()
+    }
+
+    fun folderKey(id: String): String = PREFIX_FOLDER + id
+
+    private fun encode(state: LauncherHomeState): String = JSONObject().apply {
+        put("version", 1)
+        put("gridColumns", state.gridColumns.coerceIn(4, 5))
+        put("showLabels", state.showLabels)
+        put("mainPage", state.mainPage.coerceIn(0, (state.pages.size - 1).coerceAtLeast(0)))
+        put("pages", JSONArray().also { array -> state.pages.forEach { page -> array.put(JSONArray(page)) } })
+        put("widgetsByPage", JSONArray().also { array -> state.widgetsByPage.forEach { pageWidgets -> array.put(JSONArray(pageWidgets)) } })
+        put("folders", JSONArray().also { array ->
+            state.folders.values.forEach { folder ->
+                array.put(JSONObject().put("id", folder.id).put("title", folder.title).put("components", JSONArray(folder.components)))
+            }
+        })
+    }.toString()
+
+    private fun decode(raw: String): LauncherHomeState {
+        val json = JSONObject(raw)
+        val pagesJson = json.optJSONArray("pages") ?: JSONArray()
+        val pages = (0 until pagesJson.length()).map { index ->
+            val page = pagesJson.optJSONArray(index) ?: JSONArray()
+            (0 until page.length()).mapNotNull(page::optString).filter(String::isNotBlank)
+        }.ifEmpty { listOf(emptyList()) }
+        val foldersJson = json.optJSONArray("folders") ?: JSONArray()
+        val widgetsJson = json.optJSONArray("widgetsByPage") ?: JSONArray()
+        val folders = buildMap {
+            for (index in 0 until foldersJson.length()) {
+                val folder = foldersJson.optJSONObject(index) ?: continue
+                val id = folder.optString("id").takeIf(String::isNotBlank) ?: continue
+                val values = folder.optJSONArray("components") ?: JSONArray()
+                put(id, LauncherFolder(id, folder.optString("title", "Folder"), (0 until values.length()).mapNotNull(values::optString)))
+            }
+        }
+        return LauncherHomeState(
+            pages = pages,
+            folders = folders,
+            widgetsByPage = (0 until widgetsJson.length()).map { pageIndex ->
+                val page = widgetsJson.optJSONArray(pageIndex) ?: JSONArray()
+                (0 until page.length()).mapNotNull { index -> page.optInt(index).takeIf { id -> id > 0 } }
+            },
+            gridColumns = json.optInt("gridColumns", 4).coerceIn(4, 5),
+            showLabels = json.optBoolean("showLabels", true),
+            mainPage = json.optInt("mainPage", 0),
+        )
+    }
+
+    private fun LauncherHomeState.normalized(installedApps: List<LaunchableApp>): LauncherHomeState {
+        val components = installedApps.map { it.component.flattenToString() }.toSet()
+        val knownFolderKeys = folders.keys.map(::folderKey).toSet()
+        val cleanPages = pages.map { page ->
+            page.filter { it in components || it in knownFolderKeys }.distinct()
+        }.ifEmpty { listOf(emptyList()) }
+        val visibleFolders = cleanPages.flatten().filter { it.startsWith(PREFIX_FOLDER) }.map { it.removePrefix(PREFIX_FOLDER) }.toSet()
+        return copy(
+            pages = cleanPages,
+            widgetsByPage = (0 until cleanPages.size).map { widgetsByPage.getOrNull(it).orEmpty() },
+            folders = folders.filterKeys { it in visibleFolders },
+            gridColumns = gridColumns.coerceIn(4, 5),
+            mainPage = mainPage.coerceIn(0, cleanPages.lastIndex),
+        )
+    }
+}

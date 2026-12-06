@@ -161,5 +161,17 @@ drawer searches apps and long-press adds or removes them from Home; first run pi
 camera, browser and gallery apps when present, then fills remaining dock slots from available apps.
 
 Icon tint remains local to Aethra's launcher; no Good Lock, global icon mutation, extra permission, or package-query
-permission is added. This builds a One UI-style launcher surface, not Samsung's private Home app: widgets, folders,
-drag reordering and multiple editable pages remain future work. The existing app icon still opens the Aethra shell.
+permission is added. The initial Home surface deliberately remains small until this dedicated launcher work is added.
+The existing app icon still opens the Aethra shell.
+
+## ADR-017: Build a fuller optional Home experience on public Android APIs (2026-12-05)
+
+Aethra Home now persists pages, folders, grid density and widget IDs locally. Widgets are hosted with Android's public
+`AppWidgetHost` APIs; selection, provider binding approval and provider configuration are delegated to Android/system
+UI. Cancelling a widget flow deletes its allocated ID. Aethra does not request `BIND_APPWIDGET`, overlay,
+accessibility, notification-listener, or broad package-visibility permissions.
+
+The user can select 4x6 or 5x6 app grids, hide labels, create folders from selected Home apps, add Home pages, and open
+native app widgets. This approaches ordinary One UI Home organization while remaining a third-party launcher. It does
+not implement Samsung's proprietary Home/Good Lock integrations, drag-and-drop rearrangement, or widget resizing yet.
+The native Samsung Home app remains available as the system's other Home choice.

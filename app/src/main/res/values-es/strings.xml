@@ -66,4 +66,22 @@
     <string name="aethra_launcher_dock_hint">Mantené pulsada una app en el cajón para agregarla al dock</string>
     <string name="aethra_launcher_added_to_home">Agregada al inicio</string>
     <string name="aethra_launcher_removed_from_home">Quitada del inicio</string>
+    <string name="aethra_launcher_widget_cancelled">Se canceló la configuración del widget</string>
+    <string name="aethra_launcher_edit_done">Listo</string>
+    <string name="aethra_launcher_widgets">Widgets</string>
+    <string name="aethra_launcher_add_page">Agregar página</string>
+    <string name="aethra_launcher_home_settings">Ajustes de inicio</string>
+    <string name="aethra_launcher_create_folder">Crear carpeta</string>
+    <string name="aethra_launcher_remove_widget">Quitar widget</string>
+    <string name="aethra_launcher_grid_setting">Cuadrícula: %1$d × 6</string>
+    <string name="aethra_launcher_hide_app_names">Ocultar nombres</string>
+    <string name="aethra_launcher_show_app_names">Mostrar nombres</string>
+    <string name="aethra_launcher_icon_tint_note">El tinte de iconos se configura en Personalizar Aethra.</string>
+    <string name="aethra_launcher_folder_default">Carpeta</string>
+    <string name="aethra_launcher_folder_name">Nombre</string>
+    <string name="aethra_launcher_create">Crear</string>
+    <string name="aethra_launcher_cancel">Cancelar</string>
+    <string name="aethra_launcher_done">Listo</string>
+    <string name="aethra_launcher_move_left">Mover a la izquierda</string>
+    <string name="aethra_launcher_move_right">Mover a la derecha</string>
 </resources>

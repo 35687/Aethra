@@ -775,4 +775,22 @@
     <string name="aethra_launcher_dock_hint">Touch and hold an app in the app drawer to add it to the dock</string>
     <string name="aethra_launcher_added_to_home">Added to Home</string>
     <string name="aethra_launcher_removed_from_home">Removed from Home</string>
+    <string name="aethra_launcher_widget_cancelled">Widget setup cancelled</string>
+    <string name="aethra_launcher_edit_done">Done</string>
+    <string name="aethra_launcher_widgets">Widgets</string>
+    <string name="aethra_launcher_add_page">Add page</string>
+    <string name="aethra_launcher_home_settings">Home settings</string>
+    <string name="aethra_launcher_create_folder">Create folder</string>
+    <string name="aethra_launcher_remove_widget">Remove widget</string>
+    <string name="aethra_launcher_grid_setting">Grid: %1$d × 6</string>
+    <string name="aethra_launcher_hide_app_names">Hide app names</string>
+    <string name="aethra_launcher_show_app_names">Show app names</string>
+    <string name="aethra_launcher_icon_tint_note">Icon tint is configured in Aethra Customize.</string>
+    <string name="aethra_launcher_folder_default">Folder</string>
+    <string name="aethra_launcher_folder_name">Name</string>
+    <string name="aethra_launcher_create">Create</string>
+    <string name="aethra_launcher_cancel">Cancel</string>
+    <string name="aethra_launcher_done">Done</string>
+    <string name="aethra_launcher_move_left">Move left</string>
+    <string name="aethra_launcher_move_right">Move right</string>
 </resources>
