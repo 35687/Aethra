@@ -25,8 +25,8 @@ android {
     defaultConfig {
         applicationId = "com.personal.atmoisland"
         if (termuxBuild) ndk { abiFilters += "arm64-v8a" }
-        versionName = "7.5.6-aethra-home"
-        versionCode = 500760
+        versionName = "7.5.7-aethra-home"
+        versionCode = 500761
         buildConfigField("boolean", "VULKAN_INCLUDED", includeVulkan.toString())
     }
 
@@ -54,28 +54,28 @@ android {
             dimension = "apiLevel"
             minSdk = 31
             targetSdk = 33
-            versionCode = 200760
+            versionCode = 200761
         }
 
         create("v36") {
             dimension = "apiLevel"
             minSdk = 36
             targetSdk = 36
-            versionCode = 500760
+            versionCode = 500761
         }
 
         create("v35") {
             dimension = "apiLevel"
             minSdk = 35
             targetSdk = 36
-            versionCode = 400760
+            versionCode = 400761
         }
 
         create("v33") {
             dimension = "apiLevel"
             minSdk = 33
             targetSdk = 33
-            versionCode = 300760
+            versionCode = 300761
         }
 
         create("play") {

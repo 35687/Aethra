@@ -780,6 +780,10 @@
     <string name="aethra_launcher_widgets">Widgets</string>
     <string name="aethra_launcher_add_page">Add page</string>
     <string name="aethra_launcher_home_settings">Home settings</string>
+    <string name="aethra_launcher_home_grid">Home screen grid</string>
+    <string name="aethra_launcher_apps_grid">Apps screen grid</string>
+    <string name="aethra_launcher_app_labels">App labels</string>
+    <string name="aethra_launcher_icon_size">App icon size · %1$d dp</string>
     <string name="aethra_launcher_create_folder">Create folder</string>
     <string name="aethra_launcher_remove_widget">Remove widget</string>
     <string name="aethra_launcher_widget_width">Toggle widget width</string>

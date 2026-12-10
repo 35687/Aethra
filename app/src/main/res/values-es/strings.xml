@@ -71,6 +71,10 @@
     <string name="aethra_launcher_widgets">Widgets</string>
     <string name="aethra_launcher_add_page">Agregar página</string>
     <string name="aethra_launcher_home_settings">Ajustes de inicio</string>
+    <string name="aethra_launcher_home_grid">Cuadrícula de inicio</string>
+    <string name="aethra_launcher_apps_grid">Cuadrícula de aplicaciones</string>
+    <string name="aethra_launcher_app_labels">Nombres de apps</string>
+    <string name="aethra_launcher_icon_size">Tamaño de iconos · %1$d dp</string>
     <string name="aethra_launcher_create_folder">Crear carpeta</string>
     <string name="aethra_launcher_remove_widget">Quitar widget</string>
     <string name="aethra_launcher_widget_width">Cambiar ancho del widget</string>

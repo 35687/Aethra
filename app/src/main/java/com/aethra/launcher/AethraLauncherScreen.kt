@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -84,12 +83,10 @@ import com.aethra.design.AethraIcon
 import com.aethra.design.AethraIcons
 import com.aethra.design.AethraText
 import com.app.nosatmosphereeffect.R
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.Date
 
-/** One UI-style home: wallpaper, a compact clock widget, pinned apps, a translucent dock and swipe-up app drawer. */
+/** Optional Home surface modeled on the familiar Galaxy home-screen layout. */
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 internal fun AethraLauncherScreen(
@@ -108,7 +105,6 @@ internal fun AethraLauncherScreen(
     val swipeThreshold = with(LocalDensity.current) { 56.dp.toPx() }
     var drawerOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    var now by remember { mutableStateOf(Date()) }
     var editing by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var createFolderOpen by remember { mutableStateOf(false) }
@@ -116,12 +112,6 @@ internal fun AethraLauncherScreen(
     var selectedTile by remember { mutableStateOf<String?>(null) }
     val pageState = rememberPagerState(initialPage = homeState.mainPage.coerceIn(0, homeState.pages.lastIndex)) { homeState.pages.size }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = Date()
-            delay(30_000)
-        }
-    }
     BackHandler(enabled = drawerOpen) {
         drawerOpen = false
         query = ""
@@ -179,6 +169,8 @@ internal fun AethraLauncherScreen(
                     query = query,
                     iconTint = iconTint,
                     favorites = favorites,
+                    gridColumns = homeState.drawerColumns,
+                    iconSizeDp = homeState.iconSizeDp,
                     onQueryChange = { query = it },
                     onOpenApp = { app ->
                         drawerOpen = false
@@ -201,8 +193,8 @@ internal fun AethraLauncherScreen(
                         tiles = homeTiles,
                         allApps = apps,
                         dockApps = dockApps,
-                        now = now,
                         iconTint = iconTint,
+                        iconSizeDp = homeState.iconSizeDp,
                         homeState = homeState,
                         editing = editing,
                         onHomeStateChange = onHomeStateChange,
@@ -313,8 +305,8 @@ private fun HomeSurface(
     tiles: List<HomeTile>,
     allApps: List<LaunchableApp>,
     dockApps: List<LaunchableApp>,
-    now: Date,
     iconTint: Int,
+    iconSizeDp: Int,
     homeState: LauncherHomeState,
     editing: Boolean,
     onHomeStateChange: (LauncherHomeState) -> Unit,
@@ -347,22 +339,22 @@ private fun HomeSurface(
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .combinedClickable(onClick = {}, onLongClick = onEditToggle),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f).padding(start = 5.dp, top = 5.dp)) {
-                AethraText(
-                    DateFormat.getTimeFormat(context).format(now),
-                    style = Aethra.type.display.copy(fontSize = 42.sp, lineHeight = 48.sp),
-                    color = Color.White,
-                )
-                AethraText(
-                    DateFormat.getLongDateFormat(context).format(now),
-                    style = Aethra.type.bodyStrong,
-                    color = Color.White.copy(alpha = 0.9f),
+            .pointerInput(swipeThreshold) {
+                var drag = 0f
+                detectVerticalDragGestures(
+                    onVerticalDrag = { _, amount -> drag += amount },
+                    onDragEnd = { if (drag < -swipeThreshold) onOpenDrawer(); drag = 0f },
+                    onDragCancel = { drag = 0f },
                 )
             }
-            if (editing) AethraText(stringResource(R.string.aethra_launcher_edit_done), Modifier.clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.16f)).clickable(onClick = onEditToggle).padding(horizontal = 14.dp, vertical = 8.dp), style = Aethra.type.caption, color = Color.White)
+            .combinedClickable(onClick = {}, onLongClick = onEditToggle),
+    ) {
+        Spacer(Modifier.height(8.dp))
+
+        if (editing) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                AethraText(stringResource(R.string.aethra_launcher_edit_done), Modifier.clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.16f)).clickable(onClick = onEditToggle).padding(horizontal = 14.dp, vertical = 8.dp), style = Aethra.type.caption, color = Color.White)
+            }
         }
 
         if (editing) {
@@ -388,11 +380,6 @@ private fun HomeSurface(
                         Modifier.fillMaxWidth(0.8f),
                         Aethra.type.body,
                         Color.White.copy(alpha = 0.86f),
-                    )
-                    AethraText(
-                        stringResource(R.string.aethra_launcher_swipe_up),
-                        style = Aethra.type.caption,
-                        color = Color.White.copy(alpha = 0.7f),
                     )
                 }
             }
@@ -456,6 +443,7 @@ private fun HomeSurface(
                             is HomeTile.App -> LauncherAppIcon(
                                 app = tile.app,
                                 iconTint = iconTint,
+                                iconSizeDp = iconSizeDp,
                                 labelColor = if (homeState.showLabels) Color.White else Color.Transparent,
                                 onOpen = { if (editing) onSelectTile(tile.key) else onOpenApp(tile.app) },
                                 onLongClick = { if (editing) onSelectTile(tile.key) else onToggleFavorite(tile.app) },
@@ -494,30 +482,20 @@ private fun HomeSurface(
             }
         }
 
-        HomeDock(apps = dockApps, iconTint = iconTint, onOpenApp = onOpenApp, onToggleFavorite = onToggleFavorite)
+        HomeDock(apps = dockApps, iconTint = iconTint, iconSizeDp = iconSizeDp, onOpenApp = onOpenApp, onToggleFavorite = onToggleFavorite)
         if (homeState.pages.size > 1) {
-            AethraText("${homeState.mainPage + 1} / ${homeState.pages.size}", Modifier.fillMaxWidth().padding(top = 6.dp), style = Aethra.type.caption, color = Color.White.copy(alpha = 0.78f),)
-        }
-        if (!editing) {
-            AethraText(
-                "···",
-                Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(16.dp)).clickable(onClick = onEditToggle).padding(horizontal = 18.dp, vertical = 2.dp),
-                style = Aethra.type.title,
-                color = Color.White.copy(alpha = 0.7f),
-            )
-            Box(
-                Modifier.fillMaxWidth().height(40.dp)
-                    .pointerInput(swipeThreshold) {
-                        var drag = 0f
-                        detectVerticalDragGestures(
-                            onVerticalDrag = { _, amount -> drag += amount },
-                            onDragEnd = { if (drag < -swipeThreshold) onOpenDrawer(); drag = 0f },
-                            onDragCancel = { drag = 0f },
-                        )
-                    },
-                contentAlignment = Alignment.Center,
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                AethraText(stringResource(R.string.aethra_launcher_swipe_up), style = Aethra.type.caption, color = Color.White.copy(alpha = 0.55f))
+                repeat(homeState.pages.size) { page ->
+                    Box(
+                        Modifier.padding(horizontal = 3.dp).size(if (page == homeState.mainPage) 6.dp else 5.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = if (page == homeState.mainPage) 0.95f else 0.45f)),
+                    )
+                }
             }
         }
     }
@@ -606,7 +584,7 @@ private fun FolderDialog(folder: LauncherFolder, apps: List<LaunchableApp>, onDi
         text = {
             LazyVerticalGrid(columns = GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(folderApps, key = { it.component.flattenToString() }) { app ->
-                    LauncherAppIcon(app, LauncherPreferences.ORIGINAL_COLORS, Color.White, onOpen = { onOpenApp(app) }, onLongClick = {})
+                    LauncherAppIcon(app, LauncherPreferences.ORIGINAL_COLORS, labelColor = Color.White, onOpen = { onOpenApp(app) }, onLongClick = {})
                 }
             }
         },
@@ -629,10 +607,30 @@ private fun HomeSettingsDialog(
         onDismissRequest = onDismiss,
         title = { AethraText(stringResource(R.string.aethra_launcher_home_settings), style = Aethra.type.title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                AethraText(stringResource(R.string.aethra_launcher_grid_setting, state.gridColumns), Modifier.clickable { onStateChange(state.copy(gridColumns = if (state.gridColumns == 4) 5 else 4)) }, style = Aethra.type.body)
-                AethraText(stringResource(if (state.showLabels) R.string.aethra_launcher_hide_app_names else R.string.aethra_launcher_show_app_names), Modifier.clickable { onStateChange(state.copy(showLabels = !state.showLabels)) }, style = Aethra.type.body)
-                AethraText(stringResource(R.string.aethra_launcher_icon_tint_note), style = Aethra.type.caption, color = Aethra.colors.textSecondary)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AethraText(stringResource(R.string.aethra_launcher_home_grid), style = Aethra.type.caption, color = Aethra.colors.textSecondary)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GridChoice("4 × 6", state.gridColumns == 4) { onStateChange(state.copy(gridColumns = 4)) }
+                    GridChoice("5 × 6", state.gridColumns == 5) { onStateChange(state.copy(gridColumns = 5)) }
+                }
+                AethraText(stringResource(R.string.aethra_launcher_apps_grid), style = Aethra.type.caption, color = Aethra.colors.textSecondary)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GridChoice("4", state.drawerColumns == 4) { onStateChange(state.copy(drawerColumns = 4)) }
+                    GridChoice("5", state.drawerColumns == 5) { onStateChange(state.copy(drawerColumns = 5)) }
+                }
+                Row(Modifier.fillMaxWidth().clickable { onStateChange(state.copy(showLabels = !state.showLabels)) }, verticalAlignment = Alignment.CenterVertically) {
+                    AethraText(stringResource(R.string.aethra_launcher_app_labels), Modifier.weight(1f), style = Aethra.type.body)
+                    androidx.compose.material3.Switch(checked = state.showLabels, onCheckedChange = { onStateChange(state.copy(showLabels = it)) })
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    AethraText(stringResource(R.string.aethra_launcher_icon_size, state.iconSizeDp), Modifier.weight(1f), style = Aethra.type.body)
+                }
+                androidx.compose.material3.Slider(
+                    value = state.iconSizeDp.toFloat(),
+                    onValueChange = { value -> onStateChange(state.copy(iconSizeDp = ((value / 4).toInt() * 4).coerceIn(40, 64))) },
+                    valueRange = 40f..64f,
+                    steps = 5,
+                )
             }
         },
         confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text(stringResource(R.string.aethra_launcher_done)) } },
@@ -640,23 +638,34 @@ private fun HomeSettingsDialog(
 }
 
 @Composable
+private fun GridChoice(label: String, selected: Boolean, onClick: () -> Unit) {
+    AethraText(
+        label,
+        Modifier.clip(RoundedCornerShape(14.dp))
+            .background(if (selected) Aethra.colors.accent.copy(alpha = 0.3f) else Aethra.colors.surfaceRaised)
+            .border(1.dp, if (selected) Aethra.colors.accent else Aethra.colors.textTertiary.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        style = Aethra.type.body,
+        color = Aethra.colors.textPrimary,
+    )
+}
+
+@Composable
 private fun HomeDock(
     apps: List<LaunchableApp>,
     iconTint: Int,
+    iconSizeDp: Int,
     onOpenApp: (LaunchableApp) -> Unit,
     onToggleFavorite: (LaunchableApp) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(Color.White.copy(alpha = 0.16f))
-            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(26.dp))
-            .padding(horizontal = 6.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         apps.take(DOCK_SLOTS).forEach { app ->
-            LauncherDockIcon(app, iconTint, onOpen = { onOpenApp(app) }, onLongClick = { onToggleFavorite(app) })
+            LauncherDockIcon(app, iconTint, iconSizeDp, onOpen = { onOpenApp(app) }, onLongClick = { onToggleFavorite(app) })
         }
         if (apps.isEmpty()) {
             AethraText(
@@ -673,6 +682,8 @@ private fun AppDrawer(
     apps: List<LaunchableApp>,
     query: String,
     iconTint: Int,
+    gridColumns: Int,
+    iconSizeDp: Int,
     favorites: Set<String>,
     onQueryChange: (String) -> Unit,
     onOpenApp: (LaunchableApp) -> Unit,
@@ -698,7 +709,7 @@ private fun AppDrawer(
             }
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(DRAWER_COLUMNS),
+                columns = GridCells.Fixed(gridColumns.coerceIn(4, 5)),
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(top = 8.dp, bottom = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -708,6 +719,7 @@ private fun AppDrawer(
                     LauncherAppIcon(
                         app = app,
                         iconTint = iconTint,
+                        iconSizeDp = iconSizeDp,
                         labelColor = Color.White,
                         onOpen = { onOpenApp(app) },
                         onLongClick = { onToggleFavorite(app) },
@@ -742,9 +754,9 @@ private fun AppDrawer(
 }
 
 @Composable
-private fun LauncherDockIcon(app: LaunchableApp, iconTint: Int, onOpen: () -> Unit, onLongClick: () -> Unit) {
-    Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-        LauncherAppIcon(app, iconTint, labelColor = Color.Transparent, onOpen = onOpen, onLongClick = onLongClick, showLabel = false)
+private fun LauncherDockIcon(app: LaunchableApp, iconTint: Int, iconSizeDp: Int, onOpen: () -> Unit, onLongClick: () -> Unit) {
+    Box(Modifier.size((iconSizeDp + 4).dp), contentAlignment = Alignment.Center) {
+        LauncherAppIcon(app, iconTint, iconSizeDp = iconSizeDp, labelColor = Color.Transparent, onOpen = onOpen, onLongClick = onLongClick, showLabel = false)
     }
 }
 
@@ -753,6 +765,7 @@ private fun LauncherDockIcon(app: LaunchableApp, iconTint: Int, onOpen: () -> Un
 private fun LauncherAppIcon(
     app: LaunchableApp,
     iconTint: Int,
+    iconSizeDp: Int = 48,
     labelColor: Color,
     onOpen: () -> Unit,
     onLongClick: () -> Unit,
@@ -778,12 +791,12 @@ private fun LauncherAppIcon(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size((iconSizeDp + 4).dp), contentAlignment = Alignment.Center) {
             if (iconBitmap != null) {
                 Image(
                     bitmap = iconBitmap,
                     contentDescription = null,
-                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(15.dp)),
+                    modifier = Modifier.size(iconSizeDp.dp),
                     colorFilter = LauncherPreferences.color(iconTint)?.let(ColorFilter::tint),
                 )
             } else {
@@ -813,6 +826,4 @@ private fun Drawable.toLauncherBitmap(): Bitmap {
     return bitmap
 }
 
-private const val HOME_COLUMNS = 4
-private const val DRAWER_COLUMNS = 4
 private const val DOCK_SLOTS = 5

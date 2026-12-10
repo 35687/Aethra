@@ -155,8 +155,8 @@ services, or external dependencies are added.
 ## ADR-016: Optional launcher uses the system wallpaper behind a One UI-style home (2026-12-04)
 
 `AethraLauncherActivity` requests `FLAG_SHOW_WALLPAPER` and keeps its window transparent, so the system's live wallpaper
-continues rendering behind the Home UI instead of being copied into a static image. The Home screen uses a clock/date
-area, four-column pinned app grid, five-slot translucent dock, and an animated app drawer opened by swiping up. The
+continues rendering behind the Home UI instead of being copied into a static image. The Home screen uses a pinned app
+grid, five-slot dock, and an animated app drawer opened by swiping up. The
 drawer searches apps and long-press adds or removes them from Home; first run pins common Samsung phone, messages,
 camera, browser and gallery apps when present, then fills remaining dock slots from available apps.
 
@@ -178,3 +178,19 @@ persist dimensions locally, and receive updated size guidance through `AppWidget
 This approaches ordinary One UI Home organization while remaining a third-party launcher. It does not implement
 Samsung's proprietary Home/Good Lock integrations. The native Samsung Home app remains available as the system's other
 Home choice. The expanded Home experience has compile verification only; no device validation is claimed.
+
+## ADR-018: Keep Aethra Home close to the default Galaxy layout (2026-12-10)
+
+Aethra Home should follow normal One UI Home conventions before adding its own launcher features: the system wallpaper
+is unobstructed, app icons use the platform drawable without a forced Aethra mask, the dock has no glass tray, pages use
+dot indicators, and swipe-up from the Home surface opens the searchable app drawer. A large clock is not forced onto
+every Home page; users can place a clock or weather widget through Android's native widget picker.
+
+Home settings keep independent 4/5-column choices for Home and Apps, app-label visibility, and a 40–64 dp icon-size
+setting. These values extend the existing local layout JSON with defaults, so saved pages, widgets and folders remain
+intact. The available app-icon tint stays opt-in and Aethra-local.
+
+This is a visual and interaction approximation, not a replacement for privileged One UI Home. Samsung-only stack
+behavior, proprietary widgets, system-wide icon theming, search integrations and private gestures remain outside
+public Android launcher APIs. This change has compile verification for API 31 and 36; real Galaxy interaction and
+visual parity remain unverified.

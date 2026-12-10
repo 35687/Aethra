@@ -18,6 +18,8 @@ data class LauncherHomeState(
     val widgetColumns: Map<Int, Int> = emptyMap(),
     val widgetHeights: Map<Int, Int> = emptyMap(),
     val gridColumns: Int = 4,
+    val drawerColumns: Int = 4,
+    val iconSizeDp: Int = 48,
     val showLabels: Boolean = true,
     val mainPage: Int = 0,
 )
@@ -52,6 +54,8 @@ object LauncherLayoutStore {
     private fun encode(state: LauncherHomeState): String = JSONObject().apply {
         put("version", 1)
         put("gridColumns", state.gridColumns.coerceIn(4, 5))
+        put("drawerColumns", state.drawerColumns.coerceIn(4, 5))
+        put("iconSizeDp", state.iconSizeDp.coerceIn(40, 64))
         put("showLabels", state.showLabels)
         put("mainPage", state.mainPage.coerceIn(0, (state.pages.size - 1).coerceAtLeast(0)))
         put("pages", JSONArray().also { array -> state.pages.forEach { page -> array.put(JSONArray(page)) } })
@@ -94,6 +98,8 @@ object LauncherLayoutStore {
             widgetColumns = widgetColumnsJson.keys().asSequence().mapNotNull { key -> key.toIntOrNull()?.let { it to widgetColumnsJson.optInt(key) } }.toMap(),
             widgetHeights = widgetHeightsJson.keys().asSequence().mapNotNull { key -> key.toIntOrNull()?.let { it to widgetHeightsJson.optInt(key) } }.toMap(),
             gridColumns = json.optInt("gridColumns", 4).coerceIn(4, 5),
+            drawerColumns = json.optInt("drawerColumns", 4).coerceIn(4, 5),
+            iconSizeDp = json.optInt("iconSizeDp", 48).coerceIn(40, 64),
             showLabels = json.optBoolean("showLabels", true),
             mainPage = json.optInt("mainPage", 0),
         )
@@ -114,6 +120,8 @@ object LauncherLayoutStore {
             widgetHeights = widgetHeights.filterKeys { it in validWidgetIds }.mapValues { (_, height) -> height.coerceIn(80, 1200) },
             folders = folders.filterKeys { it in visibleFolders },
             gridColumns = gridColumns.coerceIn(4, 5),
+            drawerColumns = drawerColumns.coerceIn(4, 5),
+            iconSizeDp = iconSizeDp.coerceIn(40, 64),
             mainPage = mainPage.coerceIn(0, cleanPages.lastIndex),
         )
     }
