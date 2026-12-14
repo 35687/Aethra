@@ -9,7 +9,7 @@ Work happens on `main`. The repository was renamed from Atmo-Launcher to Aethra.
 - `docs/aethra/DECISIONS.md`: architecture decision log. Add an entry for each architectural change.
 - `docs/aethra/DESIGN-SYSTEM.md`: tokens and components.
 - For Home, wallpaper, widget or island design, read `docs/aethra/design/VISION.md`; `docs/aethra/design/REFERENCIAS.md` explains what to take from each reference.
-- Use the repo skills `aethra-design` and `aethra-android-validation` when relevant. Treat the vision as outcome and acceptance criteria, not as an implementation recipe. Home stays optional.
+- Use the repo skills `aethra-design` and `aethra-android-validation` when relevant. Use `aethra-hig-review` for design-quality critique with Android conventions. Treat the vision as outcome and acceptance criteria, not as an implementation recipe. Home stays optional.
 
 ## Hard constraints
 
