@@ -70,7 +70,9 @@
             android:name="com.aethra.launcher.AethraLauncherActivity"
             android:exported="true"
             android:label="@string/aethra_launcher_title"
-            android:theme="@style/Theme.Aethra">
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.home"
+            android:theme="@style/Theme.Aethra.Home">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />

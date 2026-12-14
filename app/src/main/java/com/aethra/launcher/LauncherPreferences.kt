@@ -59,7 +59,7 @@ object LauncherPreferences {
         )
         val initial = saved ?: (preferredDockPackages.filter(available::contains) + available.filterNot { it == context.packageName })
             .distinct()
-            .take(5)
+            .take(4)
             .toSet()
         val ordered = if (saved != null) saved.sorted() else initial.toList()
         prefs.edit()
@@ -68,24 +68,6 @@ object LauncherPreferences {
             .putBoolean(KEY_FAVORITES_INITIALIZED, true)
             .apply()
         return initial
-    }
-
-    fun setFavorite(context: Context, packageName: String, favorite: Boolean): Set<String> {
-        val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-        val current = prefs.getStringSet(KEY_FAVORITES, emptySet()).orEmpty()
-        val updated = current.toMutableSet().apply {
-            if (favorite) add(packageName) else remove(packageName)
-        }
-        val order = favoriteOrder(context).toMutableList().apply {
-            remove(packageName)
-            if (favorite) add(packageName)
-        }
-        prefs.edit()
-            .putStringSet(KEY_FAVORITES, updated)
-            .putString(KEY_FAVORITE_ORDER, order.joinToString("\n"))
-            .putBoolean(KEY_FAVORITES_INITIALIZED, true)
-            .apply()
-        return updated
     }
 
     fun color(color: Int): Color? = color.takeIf { it != ORIGINAL_COLORS }?.let { Color(it) }

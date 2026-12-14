@@ -29,11 +29,13 @@ verified on a physical device unless the entry says so.
 - Own icon set, logo mark, launcher icon, reusable Compose components, View bridge (`AethraViewBridge`).
 - Five-section shell: Home, Wallpapers, Island, Customize, Settings. Legacy intents, tiles and shortcuts keep working.
 - Optional One UI-inspired Home launcher: system wallpaper pass-through, transparent dock, dot page indicator,
-  swipe-up app drawer, local icon tints, editable pages, app folders, separate 4/5-column Home and Apps grids,
+  swipe-up app drawer, local icon tints, editable pages, app folders, 4/5/6-column Home and 4/5-column Apps grids,
   adjustable icon size, labels, and native widgets through Android's system picker/bind flow. Icon tiles can be
   reordered using the edit-mode drag handle; supported widgets expose width/height controls that report their chosen
   size through Android's public `AppWidgetHostView` API. Compile verified on API 31 and 36; visual and interaction
   parity has not been checked on a Galaxy device. See ADR-018 for scope and limits.
+- Optional Home prototype (ADR-019) adds an independently hidden dock, monochrome icons, free photo placement
+  and a per-page media card. See [Galaxy acceptance checks](design/HOME-S26.md). Physical validation is pending.
 - Still not implemented: folder editing after creation, full One UI settings parity, and Samsung-private integrations.
   These are not available through public Samsung APIs.
 - Pending in this phase: tune visuals on the Galaxy S26 Ultra after first install.

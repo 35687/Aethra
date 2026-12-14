@@ -194,3 +194,19 @@ This is a visual and interaction approximation, not a replacement for privileged
 behavior, proprietary widgets, system-wide icon theming, search integrations and private gestures remain outside
 public Android launcher APIs. This change has compile verification for API 31 and 36; real Galaxy interaction and
 visual parity remain unverified.
+
+## ADR-019: Independent Home composition (2026-12-14)
+
+The optional HOME activity has a separate task and a transparent wallpaper window. Android continues to display
+the selected wallpaper, including the running Atmos Frost profile. Home does no wallpaper capture or processing.
+The existing shell and island keep their own lifetimes.
+
+Version 2 of the local layout stores the ordered dock separately from page components. Migrate the previous
+first five pinned packages to dock components once. New installs start with four. Visibility never edits the list.
+Each page can have a player and a free photo layer. Positions are relative to the available page area. The system
+picker grants access to one image at a time. Home keeps a scaled copy in private storage, with rotation and corner
+clipping applied at display time. These items belong to Home and do not register external widget providers.
+
+Home observes public media sessions while resumed through the existing optional notification listener grant.
+It only offers actions the selected session advertises. The island tracker publishes island state and follows
+island preferences, so Home does not start that tracker or alter those preferences.

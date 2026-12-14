@@ -21,6 +21,11 @@ data class LauncherHomeState(
     val drawerColumns: Int = 4,
     val iconSizeDp: Int = 48,
     val showLabels: Boolean = true,
+    val dock: List<String> = emptyList(),
+    val showDock: Boolean = true,
+    val monochrome: Boolean = false,
+    val playerPages: Set<Int> = emptySet(),
+    val photos: List<HomePhoto> = emptyList(),
     val mainPage: Int = 0,
 )
 
@@ -28,20 +33,25 @@ object LauncherLayoutStore {
     private const val KEY_STATE = "home_layout_v1"
     private const val PREFIX_FOLDER = "folder:"
 
+    internal fun restore(context: Context): LauncherHomeState? {
+        val raw = context.getSharedPreferences("aethra_launcher", Context.MODE_PRIVATE).getString(KEY_STATE, null)
+        return raw?.let { runCatching { decode(JSONObject(it)) }.getOrNull() }
+    }
+
     fun load(context: Context, installedApps: List<LaunchableApp>): LauncherHomeState {
         val prefs = context.getSharedPreferences("aethra_launcher", Context.MODE_PRIVATE)
         val saved = prefs.getString(KEY_STATE, null)
-        if (saved != null) return runCatching { decode(saved) }
-            .getOrElse { LauncherHomeState() }
-            .normalized(installedApps)
+        val json = saved?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val state = json?.let(::decode) ?: LauncherHomeState()
+        if (json?.has("dock") == true) return state.normalized(installedApps)
 
-        // Migrate the existing pinned-app order once, preserving its familiar first screen.
-        val installed = installedApps.map { it.component.flattenToString() }.toSet()
-        val migrated = LauncherPreferences.favoriteOrder(context)
-            .mapNotNull { packageName -> installedApps.firstOrNull { it.packageName == packageName }?.component?.flattenToString() }
-            .distinct()
-            .filter { it in installed }
-        return LauncherHomeState(pages = listOf(migrated)).also { save(context, it) }
+        val pinned = LauncherPreferences.favoriteOrder(context).mapNotNull { pkg ->
+            installedApps.firstOrNull { it.packageName == pkg }?.component?.flattenToString()
+        }.distinct()
+        val migrated = (if (json == null) state.copy(pages = listOf(pinned)) else state)
+            .withLegacyDock(pinned)
+        save(context, migrated)
+        return migrated.normalized(installedApps)
     }
 
     fun save(context: Context, state: LauncherHomeState) {
@@ -51,9 +61,14 @@ object LauncherLayoutStore {
 
     fun folderKey(id: String): String = PREFIX_FOLDER + id
 
-    private fun encode(state: LauncherHomeState): String = JSONObject().apply {
-        put("version", 1)
-        put("gridColumns", state.gridColumns.coerceIn(4, 5))
+    internal fun encode(state: LauncherHomeState): String = JSONObject().apply {
+        put("version", 2)
+        put("dock", JSONArray(state.dock))
+        put("showDock", state.showDock)
+        put("monochrome", state.monochrome)
+        put("playerPages", JSONArray(state.playerPages.toList()))
+        put("photos", JSONArray(state.photos.map { it.encode() }))
+        put("gridColumns", state.gridColumns.coerceIn(4, 6))
         put("drawerColumns", state.drawerColumns.coerceIn(4, 5))
         put("iconSizeDp", state.iconSizeDp.coerceIn(40, 64))
         put("showLabels", state.showLabels)
@@ -69,8 +84,7 @@ object LauncherLayoutStore {
         })
     }.toString()
 
-    private fun decode(raw: String): LauncherHomeState {
-        val json = JSONObject(raw)
+    internal fun decode(json: JSONObject): LauncherHomeState {
         val pagesJson = json.optJSONArray("pages") ?: JSONArray()
         val pages = (0 until pagesJson.length()).map { index ->
             val page = pagesJson.optJSONArray(index) ?: JSONArray()
@@ -89,6 +103,18 @@ object LauncherLayoutStore {
             }
         }
         return LauncherHomeState(
+            dock = json.optJSONArray("dock")?.let { array ->
+                List(array.length()) { array.optString(it) }.distinct().take(5)
+            }.orEmpty(),
+            showDock = json.optBoolean("showDock", true),
+            monochrome = json.optBoolean("monochrome"),
+            playerPages = json.optJSONArray("playerPages")?.let { array ->
+                List(array.length()) { array.optInt(it) }.filter { it in pages.indices }.toSet()
+            }.orEmpty(),
+            photos = json.optJSONArray("photos")?.let { array ->
+                (0 until array.length()).mapNotNull { array.optJSONObject(it)?.let(HomePhoto::decode) }
+                    .filter { it.page in pages.indices }.distinctBy { it.id }
+            }.orEmpty(),
             pages = pages,
             folders = folders,
             widgetsByPage = (0 until widgetsJson.length()).map { pageIndex ->
@@ -97,7 +123,7 @@ object LauncherLayoutStore {
             },
             widgetColumns = widgetColumnsJson.keys().asSequence().mapNotNull { key -> key.toIntOrNull()?.let { it to widgetColumnsJson.optInt(key) } }.toMap(),
             widgetHeights = widgetHeightsJson.keys().asSequence().mapNotNull { key -> key.toIntOrNull()?.let { it to widgetHeightsJson.optInt(key) } }.toMap(),
-            gridColumns = json.optInt("gridColumns", 4).coerceIn(4, 5),
+            gridColumns = json.optInt("gridColumns", 4).coerceIn(4, 6),
             drawerColumns = json.optInt("drawerColumns", 4).coerceIn(4, 5),
             iconSizeDp = json.optInt("iconSizeDp", 48).coerceIn(40, 64),
             showLabels = json.optBoolean("showLabels", true),
@@ -114,12 +140,13 @@ object LauncherLayoutStore {
         val validWidgetIds = widgetsByPage.flatten().toSet()
         val visibleFolders = cleanPages.flatten().filter { it.startsWith(PREFIX_FOLDER) }.map { it.removePrefix(PREFIX_FOLDER) }.toSet()
         return copy(
+            dock = dock.filter { it in components },
             pages = cleanPages,
             widgetsByPage = (0 until cleanPages.size).map { widgetsByPage.getOrNull(it).orEmpty() },
             widgetColumns = widgetColumns.filterKeys { it in validWidgetIds }.mapValues { (_, columns) -> columns.coerceIn(1, 5) },
             widgetHeights = widgetHeights.filterKeys { it in validWidgetIds }.mapValues { (_, height) -> height.coerceIn(80, 1200) },
             folders = folders.filterKeys { it in visibleFolders },
-            gridColumns = gridColumns.coerceIn(4, 5),
+            gridColumns = gridColumns.coerceIn(4, 6),
             drawerColumns = drawerColumns.coerceIn(4, 5),
             iconSizeDp = iconSizeDp.coerceIn(40, 64),
             mainPage = mainPage.coerceIn(0, cleanPages.lastIndex),

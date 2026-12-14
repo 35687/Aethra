@@ -3,7 +3,6 @@ package com.aethra.launcher
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 
 data class LaunchableApp(val component: ComponentName, val label: String) {
     val packageName: String get() = component.packageName
@@ -14,7 +13,7 @@ object LaunchableApps {
     fun load(context: Context): List<LaunchableApp> {
         val pm = context.packageManager
         val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        return pm.queryIntentActivities(launcherIntent, PackageManager.MATCH_DEFAULT_ONLY)
+        return pm.queryIntentActivities(launcherIntent, 0)
             .mapNotNull { resolved ->
                 val info = resolved.activityInfo ?: return@mapNotNull null
                 LaunchableApp(

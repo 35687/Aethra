@@ -34,8 +34,9 @@ import kotlinx.coroutines.withContext
 
 /** Optional Android Home screen. The existing Aethra app icon and five-section shell remain unchanged. */
 class AethraLauncherActivity : AppCompatActivity() {
+    private var homePress by mutableIntStateOf(0)
     private var apps by mutableStateOf<List<LaunchableApp>>(emptyList())
-    private var favorites by mutableStateOf<Set<String>>(emptySet())
+    private var loadedLayout by mutableStateOf(false)
     private var iconTint by mutableIntStateOf(LauncherPreferences.ORIGINAL_COLORS)
     private var themeMode by mutableStateOf(AethraThemeMode.DARK)
     private var adaptiveAccent by mutableStateOf(true)
@@ -43,6 +44,25 @@ class AethraLauncherActivity : AppCompatActivity() {
     private var homeState by mutableStateOf(LauncherHomeState())
     private lateinit var widgetHost: LauncherWidgetHost
     private var pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    private val photoPicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) lifecycleScope.launch {
+            val id = withContext(Dispatchers.IO) { runCatching { importPhoto(uri) }.getOrNull() }
+            if (id == null) {
+                Toast.makeText(this@AethraLauncherActivity, R.string.home_photo_error, Toast.LENGTH_SHORT).show()
+            } else {
+                val page = homeState.mainPage
+                val count = homeState.photos.count { it.page == page }
+                val photo = HomePhoto(
+                    id, page,
+                    x = if (count % 2 == 0) .12f else .88f,
+                    y = .58f + (count / 2 % 3) * .18f,
+                )
+                homeState = homeState.copy(photos = homeState.photos + photo)
+                LauncherLayoutStore.save(this@AethraLauncherActivity, homeState)
+            }
+        }
+    }
 
     private val widgetPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val widgetId = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId) ?: pendingWidgetId
@@ -72,6 +92,7 @@ class AethraLauncherActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        homeState = LauncherLayoutStore.restore(this) ?: LauncherHomeState()
         widgetHost = LauncherWidgetHost(this)
         pendingWidgetId = savedInstanceState?.getInt(STATE_PENDING_WIDGET, AppWidgetManager.INVALID_APPWIDGET_ID)
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
@@ -90,14 +111,14 @@ class AethraLauncherActivity : AppCompatActivity() {
                     }
                     enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
                 }
-                AethraLauncherScreen(
+                if (loadedLayout) AethraLauncherScreen(
+                    homePress = homePress,
                     apps = apps,
-                    favorites = favorites,
                     iconTint = iconTint,
                     homeState = homeState,
                     onOpenApp = ::openApp,
-                    onToggleFavorite = ::toggleFavorite,
                     onHomeStateChange = { state -> homeState = state; LauncherLayoutStore.save(this@AethraLauncherActivity, state) },
+                    onAddPhoto = { photoPicker.launch("image/*") },
                     onAddWidget = ::pickWidget,
                     onRemoveWidget = ::removeWidget,
                     widgetHost = widgetHost,
@@ -106,13 +127,17 @@ class AethraLauncherActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) homePress++
+    }
+
     override fun onResume() {
         super.onResume()
         themeMode = AethraPrefs.themeMode(this)
         adaptiveAccent = AethraPrefs.adaptiveAccent(this)
         accentSeed = AethraPrefs.accentSeed(this).takeIf { it != 0 }?.let { Color(it) }
         iconTint = LauncherPreferences.iconTint(this)
-        favorites = LauncherPreferences.favoritePackages(this)
         refreshApps()
     }
 
@@ -137,7 +162,7 @@ class AethraLauncherActivity : AppCompatActivity() {
                 Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_LAUNCHER)
                     .setComponent(app.component)
-                    .addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
             )
         } catch (_: Exception) {
             Toast.makeText(this, getString(R.string.aethra_launcher_app_unavailable, app.label), Toast.LENGTH_SHORT).show()
@@ -148,28 +173,11 @@ class AethraLauncherActivity : AppCompatActivity() {
     private fun refreshApps() {
         lifecycleScope.launch {
             val loaded = withContext(Dispatchers.IO) { LaunchableApps.load(applicationContext) }
-            favorites = LauncherPreferences.initializeFavorites(this@AethraLauncherActivity, loaded)
+            LauncherPreferences.initializeFavorites(this@AethraLauncherActivity, loaded)
             homeState = LauncherLayoutStore.load(this@AethraLauncherActivity, loaded)
             apps = loaded
+            loadedLayout = true
         }
-    }
-
-    private fun toggleFavorite(app: LaunchableApp) {
-        val adding = app.packageName !in favorites
-        favorites = LauncherPreferences.setFavorite(this, app.packageName, adding)
-        val component = app.component.flattenToString()
-        val pages = if (adding) {
-            val pageIndex = homeState.mainPage.coerceIn(0, homeState.pages.lastIndex)
-            homeState.pages.mapIndexed { index, page -> if (index == pageIndex && component !in page) page + component else page }
-        } else homeState.pages.map { page -> page - component }
-        val folders = if (adding) homeState.folders else homeState.folders.mapValues { (_, folder) ->
-            folder.copy(components = folder.components - component)
-        }.filterValues { it.components.isNotEmpty() }
-        val folderKeys = folders.keys.map(LauncherLayoutStore::folderKey).toSet()
-        val cleanPages = pages.map { page -> page.filterNot { it.startsWith("folder:") && it !in folderKeys } }
-        homeState = homeState.copy(pages = cleanPages, folders = folders)
-        LauncherLayoutStore.save(this, homeState)
-        Toast.makeText(this, getString(if (adding) R.string.aethra_launcher_added_to_home else R.string.aethra_launcher_removed_from_home), Toast.LENGTH_SHORT).show()
     }
 
     private fun pickWidget() {

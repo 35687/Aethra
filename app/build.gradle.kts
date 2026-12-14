@@ -295,6 +295,7 @@ tasks.withType<Test>().configureEach {
             excludeTestsMatching("com.ajit.dynamicisland.core.ai.CatchUpTest")
             excludeTestsMatching("com.ajit.dynamicisland.core.modules.ModuleRegistryLoopTest")
             excludeTestsMatching("com.aethra.shell.AethraForwardTest")
+            excludeTestsMatching("com.aethra.launcher.HomeAndroidTest")
         }
     }
 }

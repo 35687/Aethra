@@ -748,7 +748,7 @@
     <string name="service_zoom_reverse" translatable="false">Zoom Out</string>
     <string name="clock_depth_subject">Time and date behind subject</string>
     <string name="clock_depth_subject_hint">Detects the foreground subject and places it over the clock and date. In a playlist, it is recalculated for each photo.</string>
-    <string name="aethra_launcher_title">Aethra Launcher</string>
+    <string name="aethra_launcher_title">Aethra Home</string>
     <string name="aethra_launcher_group">Launcher</string>
     <string name="aethra_launcher_role_set">Set Aethra as your launcher</string>
     <string name="aethra_launcher_role_current">Open Aethra Launcher</string>
@@ -801,4 +801,29 @@
     <string name="aethra_launcher_done">Done</string>
     <string name="aethra_launcher_move_left">Move left</string>
     <string name="aethra_launcher_move_right">Move right</string>
+    <string name="home_photo">Photo</string>
+    <string name="home_edit_photo">Edit photo</string>
+    <string name="home_delete_photo">Remove photo</string>
+    <string name="home_photo_error">Could not open this photo</string>
+    <string name="home_width">Size</string>
+    <string name="home_ratio">Frame proportions</string>
+    <string name="home_angle">Rotation</string>
+    <string name="home_corners">Rounded corners</string>
+    <string name="home_x">Horizontal position</string>
+    <string name="home_y">Vertical position</string>
+    <string name="home_previous">Previous track</string>
+    <string name="home_next">Next track</string>
+    <string name="home_play">Play</string>
+    <string name="home_pause">Pause</string>
+    <string name="home_access">Allow notification access to control music</string>
+    <string name="home_idle">Play music in your audio app</string>
+    <string name="home_pin">Add to this page</string>
+    <string name="home_unpin">Remove from this page</string>
+    <string name="home_dock">Add to dock</string>
+    <string name="home_undock">Remove from dock</string>
+    <string name="home_full">Dock full. Remove a favorite to make room.</string>
+    <string name="home_show_dock">Show dock</string>
+    <string name="home_mono">Monochrome icons</string>
+    <string name="home_player">Player on this page</string>
+    <string name="home_unpack">Ungroup apps</string>
 </resources>
