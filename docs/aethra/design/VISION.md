@@ -2,6 +2,14 @@
 
 Aethra es una experiencia de sistema sobre Android, no una ROM. Inicio, fondos e isla comparten una identidad propia y se sienten tan naturales como la interfaz que vino con el teléfono. El inicio es opcional: los fondos y la isla siguen disponibles si el usuario conserva One UI Home. Este documento describe el resultado; el equipo puede elegir cómo llegar a él. La implementación actual y sus límites se registran en el [roadmap](../ROADMAP.md); esta visión no implica que una función esté lista.
 
+## Prioridad inicial: un inicio que se pueda usar todos los días
+
+La primera entrega de esta visión prioriza el launcher. Debe igualar la calidad y la familiaridad de las pantallas de inicio nativas de One UI, HyperOS e iOS en lo que importa para el uso diario: organizar páginas y carpetas, editar iconos y widgets, acceder a favoritos y volver al inicio sin fricción. No se promete paridad con servicios privados ni con funciones del sistema que una app común no puede ofrecer.
+
+Ofrecer opciones suficientes para armar un inicio que se sienta como One UI, HyperOS o iOS, sin forzar un estilo ni exigir copiar su marca o sus activos. Mantener una apariencia Aethra reconocible, sobria y bien resuelta como base. Las opciones de grilla, tamaño, etiquetas, dock y composición son para cambiar el resultado visible, y no deben estorbarle a quien deja los valores iniciales. Evaluar tanto una configuración simple como una personalización completa.
+
+Dejar para después la importación automática del diseño de One UI y cualquier ampliación de la isla o los fondos que no sea necesaria para que el launcher funcione bien. Mantener los módulos existentes; la prioridad no es un recorte de funciones. Este orden expresa el resultado buscado y no prescribe la arquitectura ni los pasos de implementación.
+
 ## Inicio
 
 - El fondo tiene espacio para verse. La misma experiencia permite tener solo el fondo, fondo con favoritos, o un inicio armado con aplicaciones y widgets.
