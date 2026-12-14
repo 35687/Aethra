@@ -843,4 +843,9 @@
     <string name="home_badges_access">Allow notification access to show counts</string>
     <string name="home_like">Like</string>
     <string name="home_dislike">Dislike</string>
+    <string name="home_diy_title">DIY editor</string>
+    <string name="home_diy_summary">Arrange apps and photos in Aethra Home. You can try it without changing your default launcher.</string>
+    <string name="home_diy_widgets">This page has Android widgets. Create a separate DIY page and keep your widgets where they are.</string>
+    <string name="home_new_diy">Create DIY page</string>
+    <string name="home_open_diy">Open DIY</string>
 </resources>

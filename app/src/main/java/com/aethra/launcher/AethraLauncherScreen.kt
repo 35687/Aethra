@@ -111,6 +111,7 @@ internal fun AethraLauncherScreen(
     onAddWidget: () -> Unit,
     onRemoveWidget: (Int) -> Unit,
     widgetHost: LauncherWidgetHost,
+    requestDiy: Boolean = false,
 ) {
     val context = LocalContext.current
     val swipeThreshold = with(LocalDensity.current) { 56.dp.toPx() }
@@ -127,7 +128,22 @@ internal fun AethraLauncherScreen(
     val pageState = rememberPagerState(initialPage = homeState.mainPage.coerceIn(0, homeState.pages.lastIndex)) { homeState.pages.size }
 
     var menu by remember { mutableStateOf<LaunchableApp?>(null) }
+    var diyPrompt by remember { mutableStateOf(false) }
+    fun startDiy() {
+        val updated = homeState.enterDiy()
+        if (updated != homeState) onHomeStateChange(updated)
+        drawerOpen = false
+        query = ""
+        overview = false
+        editing = false
+        diyPrompt = false
+        diyEdit = true
+    }
+    fun openDiy() {
+        if (homeState.needsDiyPage) diyPrompt = true else startDiy()
+    }
     LaunchedEffect(homePress) {
+        diyPrompt = requestDiy
         overview = false
         diyEdit = false
         drawerOpen = false
@@ -218,6 +234,7 @@ internal fun AethraLauncherScreen(
                     query = query,
                     iconTint = iconTint,
                     choosing = diyEdit,
+                    onDiy = ::openDiy,
                     favorites = if (diyEdit) homeState.pages[homeState.mainPage].toSet() else favorites,
                     gridColumns = homeState.drawerColumns,
                     iconSizeDp = homeState.iconSizeDp,
@@ -370,19 +387,12 @@ internal fun AethraLauncherScreen(
                     )
                 }.statusBarsPadding().navigationBarsPadding().padding(14.dp)) {
                 Row(Modifier.align(Alignment.TopEnd), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EditAction("DIY", ::openDiy)
                     EditAction(stringResource(R.string.aethra_launcher_add_page)) {
                         val pages = homeState.pages + listOf(emptyList<String>())
                         onHomeStateChange(homeState.copy(pages = pages,
                             widgetsByPage = homeState.widgetsByPage + listOf(emptyList<Int>()), mainPage = pages.lastIndex))
                         overview = false
-                    }
-                    if (homeState.widgetsByPage.getOrNull(homeState.mainPage).isNullOrEmpty()) {
-                        EditAction("DIY") {
-                            if (!isDiy) onHomeStateChange(homeState.copy(galaxyPages = homeState.galaxyPages + homeState.mainPage))
-                            overview = false
-                            editing = false
-                            diyEdit = true
-                        }
                     }
                 }
                 Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -400,6 +410,23 @@ internal fun AethraLauncherScreen(
                     OverviewAction(AethraIcons.Settings, R.string.home_settings_short) { settingsOpen = true }
                 }
             }
+        }
+        if (diyPrompt) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { diyPrompt = false },
+                title = { AethraText(stringResource(R.string.home_diy_title), style = Aethra.type.title) },
+                text = { AethraText(stringResource(if (homeState.needsDiyPage) R.string.home_diy_widgets else R.string.home_diy_summary)) },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = ::startDiy) {
+                        androidx.compose.material3.Text(stringResource(if (homeState.needsDiyPage) R.string.home_new_diy else R.string.home_open_diy))
+                    }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { diyPrompt = false }) {
+                        androidx.compose.material3.Text(stringResource(R.string.aethra_launcher_cancel))
+                    }
+                },
+            )
         }
         if (settingsOpen) {
             HomeSettingsDialog(
@@ -781,7 +808,13 @@ private fun FolderDialog(
 
 @Composable
 internal fun EditAction(label: String, action: () -> Unit) {
-    AethraText(label, Modifier.clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.68f)).clickable(onClick = action).padding(horizontal = 12.dp, vertical = 10.dp), style = Aethra.type.caption, color = Color.White)
+    Box(
+        Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp).clickable(role = Role.Button, onClick = action),
+        contentAlignment = Alignment.Center,
+    ) {
+        AethraText(label, Modifier.background(Color.Black.copy(alpha = .68f), RoundedCornerShape(16.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp), style = Aethra.type.caption, color = Color.White)
+    }
 }
 
 @Composable
@@ -904,6 +937,7 @@ private fun AppDrawer(
     gridColumns: Int,
     iconSizeDp: Int,
     choosing: Boolean,
+    onDiy: () -> Unit,
     favorites: Set<String>,
     onEdit: () -> Unit,
     onQueryChange: (String) -> Unit,
@@ -919,7 +953,11 @@ private fun AppDrawer(
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 7.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             AethraText(stringResource(R.string.aethra_launcher_all_apps), style = Aethra.type.title, color = Color.White, modifier = Modifier.weight(1f))
-            EditAction(stringResource(if (choosing) R.string.aethra_launcher_done else R.string.aethra_launcher_home_settings), onEdit)
+            if (!choosing) {
+                EditAction("DIY", onDiy)
+                Spacer(Modifier.width(8.dp))
+            }
+            EditAction(stringResource(if (choosing) R.string.aethra_launcher_done else R.string.home_settings_short), onEdit)
         }
         if (apps.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {

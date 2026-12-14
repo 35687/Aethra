@@ -122,6 +122,7 @@ android {
     buildTypes {
         getByName("debug") {
             applicationIdSuffix = ".debug"
+            versionNameSuffix = "-diy.3"
         }
 
         getByName("release") {

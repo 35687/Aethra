@@ -34,6 +34,7 @@ import kotlinx.coroutines.withContext
 
 /** Optional Android Home screen. The existing Aethra app icon and five-section shell remain unchanged. */
 class AethraLauncherActivity : AppCompatActivity() {
+    private var requestDiy by mutableStateOf(false)
     private var homePress by mutableIntStateOf(0)
     private var apps by mutableStateOf<List<LaunchableApp>>(emptyList())
     private var loadedLayout by mutableStateOf(false)
@@ -92,6 +93,7 @@ class AethraLauncherActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestDiy = savedInstanceState == null && intent.action == ACTION_DIY
         homeState = LauncherLayoutStore.restore(this) ?: LauncherHomeState()
         widgetHost = LauncherWidgetHost(this)
         pendingWidgetId = savedInstanceState?.getInt(STATE_PENDING_WIDGET, AppWidgetManager.INVALID_APPWIDGET_ID)
@@ -113,6 +115,7 @@ class AethraLauncherActivity : AppCompatActivity() {
                 }
                 if (loadedLayout) AethraLauncherScreen(
                     homePress = homePress,
+                    requestDiy = requestDiy,
                     apps = apps,
                     iconTint = iconTint,
                     homeState = homeState,
@@ -129,7 +132,10 @@ class AethraLauncherActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) homePress++
+        if (intent.action == ACTION_DIY || intent.hasCategory(Intent.CATEGORY_HOME)) {
+            requestDiy = intent.action == ACTION_DIY
+            homePress++
+        }
     }
 
     override fun onResume() {
@@ -233,6 +239,7 @@ class AethraLauncherActivity : AppCompatActivity() {
     }
 
     companion object {
+        internal const val ACTION_DIY = "com.aethra.launcher.EDIT_DIY"
         private const val STATE_PENDING_WIDGET = "aethra.pending_widget"
     }
 

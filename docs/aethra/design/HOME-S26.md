@@ -49,3 +49,13 @@ Probá fondo claro y oscuro, letra grande, TalkBack, gestos y navegación con tr
 Revisá visibilidad de etiquetas, movimiento de fotos y fluidez al abrir el cajón.
 Volvé a elegir One UI Home. Comprobá el fondo, la isla y los módulos con sus ajustes anteriores.
 Si concediste acceso a notificaciones solo para esta prueba, podés revocarlo.
+
+## Acceso al editor desde el prototipo 3
+
+- En Aethra → Personalizar → Launcher → Editor DIY, tocá Abrir DIY. Este acceso permite
+  probar el editor incluso si One UI Home sigue como inicio predeterminado.
+- En Aethra Home, deslizá hacia arriba y tocá DIY junto a Ajustes. También está disponible
+  al mantener pulsado un espacio libre.
+- Si la página contiene widgets externos, elegí Crear página DIY o cancelá. Verificá que
+  la página original conserve sus widgets y que volver a abrir DIY no cree otra página.
+- En Información de la aplicación verificá que la versión de prueba termine en diy.3.

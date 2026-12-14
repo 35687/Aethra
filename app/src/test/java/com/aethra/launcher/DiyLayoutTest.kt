@@ -41,4 +41,25 @@ class DiyLayoutTest {
         assertTrue(moved[18].contains(moved[18].x * 400f, moved[18].y * 710f, 400f, 710f))
         assertFalse(moved[18].contains(400f, 0f, 400f, 710f))
     }
+
+    @Test fun widgetPageIsPreservedWhenEnteringDiy() {
+        val original = page.copy(galaxyPages = emptySet(), widgetsByPage = listOf(listOf(7)))
+        assertTrue(original.needsDiyPage)
+        val result = original.enterDiy()
+        assertEquals(listOf(icons, emptyList<String>()), result.pages)
+        assertEquals(listOf(listOf(7), emptyList<Int>()), result.widgetsByPage)
+        assertEquals(1, result.mainPage)
+        assertEquals(setOf(1), result.galaxyPages)
+        assertEquals(original.photos, result.photos)
+        assertEquals(original.dock, result.dock)
+        assertEquals(result, result.enterDiy())
+        assertEquals(result, LauncherLayoutStore.decode(JSONObject(LauncherLayoutStore.encode(result))))
+    }
+
+    @Test fun directEntryKeepsExistingLayout() {
+        val current = page.copy(galaxyPages = emptySet(), diy = mapOf(0 to page.canvasItems(0)))
+        val result = current.enterDiy()
+        assertEquals(current.copy(galaxyPages = setOf(0)), result)
+        assertFalse(result.needsDiyPage)
+    }
 }

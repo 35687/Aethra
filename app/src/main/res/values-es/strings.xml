@@ -134,4 +134,9 @@
     <string name="home_badges_access">Permití el acceso a notificaciones para ver los contadores</string>
     <string name="home_like">Me gusta</string>
     <string name="home_dislike">No me gusta</string>
+    <string name="home_diy_title">Editor DIY</string>
+    <string name="home_diy_summary">Organizá apps y fotos en Aethra Home. Podés probarlo sin cambiar el inicio predeterminado.</string>
+    <string name="home_diy_widgets">Esta página tiene widgets de Android. Podés crear otra página DIY sin mover ni borrar los widgets.</string>
+    <string name="home_new_diy">Crear página DIY</string>
+    <string name="home_open_diy">Abrir DIY</string>
 </resources>

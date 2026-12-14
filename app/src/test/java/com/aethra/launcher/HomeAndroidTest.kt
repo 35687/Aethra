@@ -2,10 +2,14 @@ package com.aethra.launcher
 
 import android.view.MotionEvent
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.semantics.getAllSemanticsNodes
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import com.app.nosatmosphereeffect.R
 import org.robolectric.Shadows.shadowOf
 import java.time.Duration
 import android.content.ComponentName
@@ -97,6 +101,55 @@ class HomeAndroidTest {
             }
             drag(90f)
             drag(75f)
+        } finally {
+            host.pause().stop().destroy()
+        }
+    }
+
+    @Config(sdk = [36], qualifiers = "w412dp-h892dp-xhdpi")
+    @Test fun swipeUpAndTapDiyOpensEditorWithoutLongPress() {
+        val host = Robolectric.buildActivity(androidx.activity.ComponentActivity::class.java).setup()
+        try {
+            val activity = host.get()
+            val view = ComposeView(activity)
+            val widgetHost = LauncherWidgetHost(activity)
+            var saved by mutableStateOf(LauncherHomeState())
+            activity.setContentView(view, android.view.ViewGroup.LayoutParams(720, 1280))
+            view.setContent {
+                AethraLauncherScreen(0, emptyList(), 0, saved, {}, {}, { saved = it }, {}, {}, widgetHost)
+            }
+            // Robolectric does not automatically draw every AnimatedContent frame.
+            fun settle() = repeat(12) {
+                shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+                (view.getChildAt(0) as RootForTest).measureAndLayoutForTest()
+            }
+            fun find(label: String) = (view.getChildAt(0) as RootForTest).semanticsOwner
+                .getAllSemanticsNodes(mergingEnabled = false).first {
+                    it.config.getOrNull(SemanticsProperties.Text)?.any { line -> line.text == label } == true
+                }.boundsInRoot
+            var down = 0L
+            fun send(action: Int, x: Float, y: Float) {
+                val now = android.os.SystemClock.uptimeMillis()
+                if (action == MotionEvent.ACTION_DOWN) down = now
+                val event = MotionEvent.obtain(down, now, action, x, y, 0)
+                view.dispatchTouchEvent(event)
+                event.recycle()
+                shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+            }
+            settle()
+            val x = view.width / 2f
+            send(MotionEvent.ACTION_DOWN, x, view.height * .8f)
+            send(MotionEvent.ACTION_MOVE, x, view.height * .6f)
+            send(MotionEvent.ACTION_MOVE, x, view.height * .2f)
+            send(MotionEvent.ACTION_UP, x, view.height * .2f)
+            settle()
+            val button = find("DIY")
+            assertTrue(button.width > 0 && button.height > 0)
+            send(MotionEvent.ACTION_DOWN, button.center.x, button.center.y)
+            send(MotionEvent.ACTION_UP, button.center.x, button.center.y)
+            settle()
+            assertEquals(setOf(0), saved.galaxyPages)
+            assertTrue(find(activity.getString(R.string.home_apps)).width > 0)
         } finally {
             host.pause().stop().destroy()
         }

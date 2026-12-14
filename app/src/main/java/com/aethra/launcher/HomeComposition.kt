@@ -80,3 +80,17 @@ internal fun LauncherHomeState.galaxyStyle(): LauncherHomeState {
         badges = true,
     )
 }
+
+internal val LauncherHomeState.needsDiyPage: Boolean
+    get() = !widgetsByPage.getOrNull(mainPage).isNullOrEmpty()
+
+internal fun LauncherHomeState.enterDiy(): LauncherHomeState {
+    if (!needsDiyPage) return copy(galaxyPages = galaxyPages + mainPage)
+    val next = pages.size
+    return copy(
+        mainPage = next,
+        pages = pages + listOf(emptyList<String>()),
+        widgetsByPage = List(next) { widgetsByPage.getOrNull(it).orEmpty() } + listOf(emptyList<Int>()),
+        galaxyPages = galaxyPages + next,
+    )
+}

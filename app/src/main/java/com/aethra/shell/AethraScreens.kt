@@ -188,6 +188,17 @@ internal fun CustomizeScreen(
                 trailing = { AethraStatus(stringResource(if (isDefaultLauncher) R.string.aethra_launcher_active else R.string.aethra_launcher_role_set), isDefaultLauncher) },
                 onClick = onMakeDefaultLauncher,
             )
+            AethraDivider()
+            AethraRow(
+                title = stringResource(R.string.home_diy_title),
+                subtitle = stringResource(R.string.home_diy_summary),
+                icon = AethraIcons.Layers,
+                onClick = {
+                    activity.startActivity(Intent(activity, AethraLauncherActivity::class.java)
+                        .setAction(AethraLauncherActivity.ACTION_DIY)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                },
+            )
         }
         Group(stringResource(R.string.aethra_launcher_color_title)) {
             AethraText(stringResource(R.string.aethra_launcher_color_sub), Modifier.padding(horizontal = 16.dp, vertical = 12.dp), Aethra.type.caption, c.textSecondary)
