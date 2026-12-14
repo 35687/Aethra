@@ -10,6 +10,12 @@ Ofrecer opciones suficientes para armar un inicio que se sienta como One UI, Hyp
 
 Dejar para después la importación automática del diseño de One UI y cualquier ampliación de la isla o los fondos que no sea necesaria para que el launcher funcione bien. Mantener los módulos existentes; la prioridad no es un recorte de funciones. Este orden expresa el resultado buscado y no prescribe la arquitectura ni los pasos de implementación.
 
+### Prueba principal del primer prototipo
+
+En el Galaxy S26 Ultra, partiendo de Aethra Home, se debe poder armar una composición visualmente cercana a la referencia del dueño: fondo gris oscuro con acabado suave, reproductor ancho arriba con carátula y controles, grilla de iconos monocromos sin nombres, fotos en color inclinadas y separadas de la grilla, y cuatro favoritos abajo sin bandeja. Los widgets de foto conservan el encuadre al cambiar el radio de sus esquinas. Las apps y controles de reproducción utilizados para la prueba deben funcionar, no ser parte de una imagen plana.
+
+No tiene que ser el aspecto inicial obligatorio ni una réplica píxel a píxel de Samsung: la prueba demuestra que Aethra brinda las opciones suficientes para llegar a ese aspecto. Usar fotos de muestra y mantener la captura original fuera del repositorio. Esta es la condición de aceptación principal del primer prototipo; nuevos estilos y modos de la isla esperan. Que compile no confirma el resultado visual en el S26.
+
 ## Inicio
 
 - El fondo tiene espacio para verse. La misma experiencia permite tener solo el fondo, fondo con favoritos, o un inicio armado con aplicaciones y widgets.
