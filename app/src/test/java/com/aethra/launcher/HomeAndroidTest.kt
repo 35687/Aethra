@@ -60,7 +60,7 @@ class HomeAndroidTest {
         assertEquals(hidden, LauncherLayoutStore.load(context, apps.reversed()))
     }
 
-    @Test fun dragTwiceOnDiyCanvasCommitsBothGestures() {
+    private fun dragTwiceOnDiyCanvasCommitsBothGestures() {
         val host = Robolectric.buildActivity(androidx.activity.ComponentActivity::class.java).setup()
         try {
             val activity = host.get()
@@ -107,7 +107,13 @@ class HomeAndroidTest {
     }
 
     @Config(sdk = [36], qualifiers = "w412dp-h892dp-xhdpi")
-    @Test fun swipeUpAndTapDiyOpensEditorWithoutLongPress() {
+    @Test fun openDiyAndRepeatCanvasGestures() {
+        // Keep Compose gesture checks on the same Robolectric frame clock.
+        swipeUpAndTapDiyOpensEditorWithoutLongPress()
+        dragTwiceOnDiyCanvasCommitsBothGestures()
+    }
+
+    private fun swipeUpAndTapDiyOpensEditorWithoutLongPress() {
         val host = Robolectric.buildActivity(androidx.activity.ComponentActivity::class.java).setup()
         try {
             val activity = host.get()
