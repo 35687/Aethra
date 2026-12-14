@@ -40,9 +40,31 @@ class IslandNotificationListener : NotificationListenerService() {
         }
     }
 
+    // Only aggregate counts leave the listener. Respect channel badging and skip summaries.
+    private val updateBadges = Runnable {
+        val ranking = currentRanking
+        val counts = mutableMapOf<String, Int>()
+        val notifications = try { activeNotifications } catch (_: SecurityException) { null }
+        for (sbn in notifications.orEmpty()) {
+            val rank = Ranking()
+            if (sbn.user != android.os.Process.myUserHandle() || sbn.isOngoing ||
+                sbn.notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY != 0 ||
+                ranking?.getRanking(sbn.key, rank) != true || !rank.canShowBadge()) continue
+            val count = sbn.notification.number.coerceIn(1, 1000)
+            counts[sbn.packageName] = ((counts[sbn.packageName] ?: 0) + count).coerceAtMost(1000)
+        }
+        badgeCounts.value = counts
+    }
+
+    private fun refreshBadges() {
+        handler.removeCallbacks(updateBadges)
+        handler.postDelayed(updateBadges, 180)
+    }
+
     override fun onListenerConnected() {
         super.onListenerConnected()
         connected = true
+        refreshBadges()
         handler.removeCallbacks(reconcile)
         handler.postDelayed(reconcile, 15_000)
         media = MediaTracker(this, ComponentName(this, IslandNotificationListener::class.java), prefs).also { it.start() }
@@ -58,6 +80,8 @@ class IslandNotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         connected = false
+        handler.removeCallbacks(updateBadges)
+        badgeCounts.value = emptyMap()
         handler.removeCallbacks(reconcile)
         media?.stop(); media = null
         IslandRepository.removeWhere { it.id.startsWith("n:") }
@@ -66,6 +90,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         sbn ?: return
+        refreshBadges()
         if (sbn.packageName != packageName) prefs.markSeen(sbn.packageName)
         var a = try { NotificationParser.parse(this, sbn, prefs) } catch (e: Exception) { null }
         // Silent / low-importance notifications still show in the island, but don't pop it open.
@@ -95,6 +120,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         sbn ?: return
+        refreshBadges()
         // We removed it ourselves ("move to island"): keep showing it until it expires.
         if (movedKeys.remove(sbn.key)) return
         IslandRepository.remove("n:" + sbn.key)
@@ -104,6 +130,8 @@ class IslandNotificationListener : NotificationListenerService() {
     private val movedKeys: MutableSet<String> = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap())
 
     companion object {
+        private val badgeCounts = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Int>>(emptyMap())
+        val badges: kotlinx.coroutines.flow.StateFlow<Map<String, Int>> = badgeCounts
         @Volatile var connected = false
             private set
     }

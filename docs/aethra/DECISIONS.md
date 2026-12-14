@@ -210,3 +210,17 @@ clipping applied at display time. These items belong to Home and do not register
 Home observes public media sessions while resumed through the existing optional notification listener grant.
 It only offers actions the selected session advertises. The island tracker publishes island state and follows
 island preferences, so Home does not start that tracker or alter those preferences.
+
+## ADR-020: Editable DIY pages (2026-12-14)
+
+DIY is an optional layout for an individual Home page. The classic grid, app components, folders,
+ordered favorites and private photo files remain the source of content. Per-page transforms store
+normalized centers, width, angle, mask, stacking order and a group ID independently of grid order.
+Group rotation and scaling use screen pixels to preserve distances. Completed gestures persist as
+one change. The Galaxy preset seeds the first six columns at two densities and four photo frames.
+Users can replace that arrangement without modifying the launcher or the wallpaper engine.
+
+A page hosting external AppWidgets stays in grid mode. RemoteViews own their touch handling and
+sizing. DIY currently transforms Home items only. The player and the dock have fixed anchors.
+Notification counters use an in-memory per-package aggregate from the existing listener, subject
+to Android channel eligibility. They do not copy message text or change island filtering.

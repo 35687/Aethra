@@ -56,3 +56,27 @@ data class HomePhoto(
         }
     }
 }
+
+// Relative to the free area between the player and the page indicator.
+// Width and aspect determine the crop. Radius only clips its outline.
+internal fun HomePhoto.galaxyFrame(index: Int) = when (index) {
+    0 -> copy(x = .02f, y = .52f, width = .35f, aspect = 2.18f, angle = -16f, radius = 50)
+    1 -> copy(x = .90f, y = .575f, width = .375f, aspect = 2.15f, angle = 27f, radius = 50)
+    2 -> copy(x = .135f, y = .918f, width = .23f, aspect = .76f, angle = 18f, radius = 0)
+    3 -> copy(x = .72f, y = .91f, width = .31f, aspect = 2.12f, angle = 15f, radius = 50)
+    else -> this
+}
+
+internal fun LauncherHomeState.galaxyStyle(): LauncherHomeState {
+    return copy(
+        galaxyPages = galaxyPages + mainPage,
+        gridColumns = 6,
+        iconSizeDp = 52,
+        showLabels = false,
+        monochrome = true,
+        showDock = true,
+        playerPages = playerPages + mainPage,
+        diy = diy - mainPage,
+        badges = true,
+    )
+}

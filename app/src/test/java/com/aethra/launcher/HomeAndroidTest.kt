@@ -1,5 +1,13 @@
 package com.aethra.launcher
 
+import android.view.MotionEvent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.getAllSemanticsNodes
+import org.robolectric.Shadows.shadowOf
+import java.time.Duration
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -46,5 +54,51 @@ class HomeAndroidTest {
         val hidden = migrated.toggleDock(keys[1]).copy(showDock = false)
         LauncherLayoutStore.save(context, hidden)
         assertEquals(hidden, LauncherLayoutStore.load(context, apps.reversed()))
+    }
+
+    @Test fun dragTwiceOnDiyCanvasCommitsBothGestures() {
+        val host = Robolectric.buildActivity(androidx.activity.ComponentActivity::class.java).setup()
+        try {
+            val activity = host.get()
+            val view = ComposeView(activity)
+            val photo = HomePhoto(java.util.UUID.randomUUID().toString(), 0)
+            var saved by androidx.compose.runtime.mutableStateOf(LauncherHomeState(photos = listOf(photo)))
+            activity.setContentView(view, android.view.ViewGroup.LayoutParams(400, 720))
+            view.setContent {
+                DiyCanvas(saved, 0, true, emptyList(), emptyList(), 0, {}, {}, {}, {}, {}, { saved = it })
+            }
+            fun settle() {
+                shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            }
+            settle()
+            // The first layout must already use the measured page width and height.
+            val root = view.getChildAt(0) as RootForTest
+            val image = saved.canvasItems(0).single()
+            assertTrue(root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).any {
+                val bounds = it.boundsInRoot
+                bounds.width > 0 && bounds.width < view.width &&
+                    bounds.contains(androidx.compose.ui.geometry.Offset(image.x * view.width, image.y * view.height))
+            })
+            fun drag(dx: Float) {
+                val item = saved.canvasItems(0).single()
+                val x = item.x * view.width
+                val y = item.y * view.height
+                val t = android.os.SystemClock.uptimeMillis()
+                fun send(type: Int, delta: Float, elapsed: Long) {
+                    val e = MotionEvent.obtain(t, t + elapsed, type, x + delta, y, 0)
+                    view.dispatchTouchEvent(e)
+                    e.recycle()
+                }
+                send(MotionEvent.ACTION_DOWN, 0f, 0)
+                send(MotionEvent.ACTION_MOVE, dx, 16)
+                send(MotionEvent.ACTION_UP, dx, 32)
+                settle()
+                assertEquals(x + dx, saved.canvasItems(0).single().x * view.width, 1f)
+            }
+            drag(90f)
+            drag(75f)
+        } finally {
+            host.pause().stop().destroy()
+        }
     }
 }

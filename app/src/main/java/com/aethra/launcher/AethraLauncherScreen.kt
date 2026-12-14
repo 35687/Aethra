@@ -19,6 +19,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,6 +65,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.geometry.Offset
@@ -107,6 +116,9 @@ internal fun AethraLauncherScreen(
     val swipeThreshold = with(LocalDensity.current) { 56.dp.toPx() }
     var drawerOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var overview by remember { mutableStateOf(false) }
+    var diyEdit by remember { mutableStateOf(false) }
+    val isDiy = homeState.mainPage in homeState.galaxyPages
     var editing by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var createFolderOpen by remember { mutableStateOf(false) }
@@ -116,6 +128,8 @@ internal fun AethraLauncherScreen(
 
     var menu by remember { mutableStateOf<LaunchableApp?>(null) }
     LaunchedEffect(homePress) {
+        overview = false
+        diyEdit = false
         drawerOpen = false
         query = ""
         editing = false
@@ -126,12 +140,14 @@ internal fun AethraLauncherScreen(
         selectedTile = null
     }
     val latestState by rememberUpdatedState(homeState)
-    BackHandler(enabled = editing || drawerOpen) {
+    BackHandler(enabled = editing || drawerOpen || overview || diyEdit) {
         if (drawerOpen) {
             drawerOpen = false
             query = ""
         } else {
             editing = false
+            overview = false
+            diyEdit = false
             selectedTile = null
         }
     }
@@ -153,6 +169,8 @@ internal fun AethraLauncherScreen(
         if (term.isEmpty()) apps else apps.filter { it.label.lowercase().contains(term) }
     }
 
+    val counts by com.ajit.dynamicisland.service.IslandNotificationListener.badges.collectAsState()
+    CompositionLocalProvider(LocalCounts provides if (homeState.badges) counts else emptyMap()) {
     Box(Modifier.fillMaxSize()) {
         menu?.let { app ->
             val key = app.component.flattenToString()
@@ -199,23 +217,38 @@ internal fun AethraLauncherScreen(
                     apps = visibleApps,
                     query = query,
                     iconTint = iconTint,
-                    favorites = favorites,
+                    choosing = diyEdit,
+                    favorites = if (diyEdit) homeState.pages[homeState.mainPage].toSet() else favorites,
                     gridColumns = homeState.drawerColumns,
                     iconSizeDp = homeState.iconSizeDp,
-                    onEdit = { drawerOpen = false; query = ""; editing = true; settingsOpen = true },
-                    onQueryChange = { query = it },
-                    onOpenApp = { app ->
+                    onEdit = {
                         drawerOpen = false
                         query = ""
-                        onOpenApp(app)
+                        if (!diyEdit) settingsOpen = true
+                    },
+                    onQueryChange = { query = it },
+                    onOpenApp = { app ->
+                        if (diyEdit) onHomeStateChange(homeState.toggleTile(app.component.flattenToString()))
+                        else {
+                            drawerOpen = false
+                            query = ""
+                            onOpenApp(app)
+                        }
                     },
                     onAppMenu = { menu = it },
                 )
             } else {
-                Column(Modifier.fillMaxSize().navigationBarsPadding().openDrawerOnSwipe(swipeThreshold) {
-                    drawerOpen = true
-                }) {
-                    HorizontalPager(state = pageState, modifier = Modifier.weight(1f)) { page ->
+                val scale by androidx.compose.animation.core.animateFloatAsState(if (overview) .76f else 1f, label = "pages")
+                Column(Modifier.fillMaxSize().navigationBarsPadding().graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    if (scale < 1f) {
+                        clip = true
+                        shape = RoundedCornerShape(32.dp)
+                    }
+                }.background(if (overview) Color.Black.copy(alpha = .38f) else Color.Transparent)
+                    .then(if (diyEdit) Modifier else Modifier.openDrawerOnSwipe(swipeThreshold) { drawerOpen = true })) {
+                    HorizontalPager(state = pageState, userScrollEnabled = !diyEdit, modifier = Modifier.weight(1f)) { page ->
                         val tileBounds = remember(page) { mutableStateMapOf<String, Rect>() }
                         val pagePackages = homeState.pages.getOrNull(page).orEmpty()
                         val homeTiles = pagePackages.mapNotNull { component ->
@@ -223,7 +256,30 @@ internal fun AethraLauncherScreen(
                                 homeState.folders[component.removePrefix("folder:")]?.let { HomeTile.Folder(it) }
                             } else byKey[component]?.let(HomeTile::App)
                         }
-                        HomeSurface(
+                        val widgets = homeState.widgetsByPage.getOrNull(page).orEmpty()
+                        if (page in homeState.galaxyPages && widgets.isEmpty()) {
+                            Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                                Box(Modifier.weight(1f).fillMaxWidth().combinedClickable(
+                                    onClick = {}, onLongClick = { overview = true },
+                                    onLongClickLabel = stringResource(R.string.home_edit),
+                                )) {
+                                    DiyCanvas(homeState, page, diyEdit, homeTiles, apps, homeTint,
+                                        onOpenApp, { openFolderId = it }, { diyEdit = !diyEdit },
+                                        onAddPhoto, { drawerOpen = true }, onHomeStateChange)
+                                }
+                                if (homeTiles.isNotEmpty() || homeState.photos.any { it.page == page } ||
+                                    page in homeState.playerPages || homeState.showDock && dockApps.isNotEmpty()) {
+                                    Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.Center,
+                                        verticalAlignment = Alignment.CenterVertically) {
+                                        repeat(homeState.pages.size) { index ->
+                                            if (index == 0) AethraIcon(AethraIcons.Home, Color.White.copy(alpha = if (page == 0) 1f else .5f), size = 13.dp)
+                                            else Box(Modifier.padding(horizontal = 5.dp).size(7.dp).clip(RoundedCornerShape(50))
+                                                .background(Color.White.copy(alpha = if (index == page) 1f else .5f)))
+                                        }
+                                    }
+                                }
+                            }
+                        } else HomeSurface(
                             tiles = homeTiles,
                             allApps = apps,
                             page = page,
@@ -237,7 +293,7 @@ internal fun AethraLauncherScreen(
                             widgetIds = homeState.widgetsByPage.getOrElse(page) { emptyList() },
                             onOpenApp = onOpenApp,
                             onAppMenu = { menu = it },
-                            onEditToggle = { selectedTile = null; editing = !editing },
+                            onEditToggle = { selectedTile = null; if (editing) editing = false else overview = true },
                             onAddPage = {
                                 val pages = homeState.pages + listOf(emptyList())
                                 onHomeStateChange(homeState.copy(pages = pages, widgetsByPage = homeState.widgetsByPage + listOf(emptyList()), mainPage = pages.lastIndex))
@@ -287,16 +343,68 @@ internal fun AethraLauncherScreen(
                             },
                         )
                     }
-                    if (homeState.showDock && dockApps.isNotEmpty()) {
-                        HomeDock(dockApps, homeTint, (homeState.iconSizeDp + 8).coerceAtMost(64), onOpenApp) { menu = it }
+                    if (homeState.showDock && dockApps.isNotEmpty() && !overview) {
+                        HomeDock(dockApps, homeTint, if (isDiy) 64 else (homeState.iconSizeDp + 8).coerceAtMost(64), onOpenApp) { menu = it }
                     }
+                }
+            }
+        }
+        if (overview && !drawerOpen) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .18f)).clickable { overview = false }
+                .pointerInput(homeState.mainPage, homeState.pages.size) {
+                    var distance = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { distance = 0f },
+                        onHorizontalDrag = { _, amount -> distance += amount },
+                        onDragEnd = {
+                            val delta = when {
+                                distance < -swipeThreshold -> 1
+                                distance > swipeThreshold -> -1
+                                else -> 0
+                            }
+                            val next = latestState.mainPage + delta
+                            if (delta != 0 && next in latestState.pages.indices) {
+                                onHomeStateChange(latestState.copy(mainPage = next))
+                            }
+                        },
+                    )
+                }.statusBarsPadding().navigationBarsPadding().padding(14.dp)) {
+                Row(Modifier.align(Alignment.TopEnd), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EditAction(stringResource(R.string.aethra_launcher_add_page)) {
+                        val pages = homeState.pages + listOf(emptyList<String>())
+                        onHomeStateChange(homeState.copy(pages = pages,
+                            widgetsByPage = homeState.widgetsByPage + listOf(emptyList<Int>()), mainPage = pages.lastIndex))
+                        overview = false
+                    }
+                    if (homeState.widgetsByPage.getOrNull(homeState.mainPage).isNullOrEmpty()) {
+                        EditAction("DIY") {
+                            if (!isDiy) onHomeStateChange(homeState.copy(galaxyPages = homeState.galaxyPages + homeState.mainPage))
+                            overview = false
+                            editing = false
+                            diyEdit = true
+                        }
+                    }
+                }
+                Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    OverviewAction(AethraIcons.Wallpapers, R.string.home_photo) { overview = false; onAddPhoto() }
+                    if (!isDiy) {
+                        OverviewAction(AethraIcons.Customize, R.string.home_edit) { overview = false; editing = true }
+                        OverviewAction(AethraIcons.Modules, R.string.aethra_launcher_widgets) { overview = false; onAddWidget() }
+                    } else {
+                        OverviewAction(AethraIcons.Modules, R.string.home_apps) { overview = false; diyEdit = true; drawerOpen = true }
+                        OverviewAction(AethraIcons.Layers, R.string.home_grid_mode) {
+                            onHomeStateChange(homeState.copy(galaxyPages = homeState.galaxyPages - homeState.mainPage))
+                            overview = false
+                        }
+                    }
+                    OverviewAction(AethraIcons.Settings, R.string.home_settings_short) { settingsOpen = true }
                 }
             }
         }
         if (settingsOpen) {
             HomeSettingsDialog(
                 state = homeState,
-                onDismiss = { settingsOpen = false },
+                onDismiss = { settingsOpen = false; overview = false; editing = false },
                 onStateChange = onHomeStateChange,
             )
         }
@@ -335,7 +443,24 @@ internal fun AethraLauncherScreen(
             } ?: run { openFolderId = null }
         }
     }
+    }
 }
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.OverviewAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: Int,
+    action: () -> Unit,
+) {
+    Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(onClick = action).padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        AethraIcon(icon, Color.White, size = 26.dp)
+        AethraText(stringResource(label), style = Aethra.type.caption.copy(textAlign = TextAlign.Center,
+            shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset.Zero, 6f)), color = Color.White, maxLines = 2)
+    }
+}
+
+private val LocalCounts = compositionLocalOf<Map<String, Int>> { emptyMap() }
 
 private fun Modifier.openDrawerOnSwipe(threshold: Float, open: () -> Unit) = pointerInput(threshold) {
     var distance = 0f
@@ -349,7 +474,7 @@ private fun Modifier.openDrawerOnSwipe(threshold: Float, open: () -> Unit) = poi
     )
 }
 
-private sealed interface HomeTile {
+internal sealed interface HomeTile {
     val key: String
     data class App(val app: LaunchableApp) : HomeTile { override val key: String = app.component.flattenToString() }
     data class Folder(val folder: LauncherFolder) : HomeTile { override val key: String = LauncherLayoutStore.folderKey(folder.id) }
@@ -553,7 +678,7 @@ private fun HomeSurface(
 }
 
 @Composable
-private fun FolderTile(folder: LauncherFolder, apps: List<LaunchableApp>, monochrome: Boolean, showLabel: Boolean, selected: Boolean, onOpen: () -> Unit) {
+internal fun FolderTile(folder: LauncherFolder, apps: List<LaunchableApp>, monochrome: Boolean, showLabel: Boolean, selected: Boolean, onOpen: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().semantics { contentDescription = folder.title }.clip(RoundedCornerShape(18.dp)).then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(18.dp)) else Modifier).clickable(onClick = onOpen).padding(horizontal = 1.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -655,7 +780,7 @@ private fun FolderDialog(
 }
 
 @Composable
-private fun EditAction(label: String, action: () -> Unit) {
+internal fun EditAction(label: String, action: () -> Unit) {
     AethraText(label, Modifier.clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.68f)).clickable(onClick = action).padding(horizontal = 12.dp, vertical = 10.dp), style = Aethra.type.caption, color = Color.White)
 }
 
@@ -670,24 +795,46 @@ private fun HomeSettingsDialog(
         title = { AethraText(stringResource(R.string.aethra_launcher_home_settings), style = Aethra.type.title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val free = state.mainPage in state.galaxyPages
+                if (state.widgetsByPage.getOrNull(state.mainPage).isNullOrEmpty()) {
+                    androidx.compose.material3.Button(onClick = {
+                        onStateChange(state.galaxyStyle())
+                        onDismiss()
+                    }) { androidx.compose.material3.Text(stringResource(R.string.home_galaxy)) }
+                    AethraText(stringResource(R.string.home_galaxy_info), style = Aethra.type.caption)
+                    HomeSwitch(R.string.home_galaxy_spacing, free) {
+                        onStateChange(state.copy(galaxyPages = if (it) state.galaxyPages + state.mainPage else state.galaxyPages - state.mainPage))
+                    }
+                } else AethraText(stringResource(R.string.home_widget_limit), style = Aethra.type.caption)
+                HomeSwitch(R.string.home_badges, state.badges) { onStateChange(state.copy(badges = it)) }
+                val context = LocalContext.current
+                if (state.badges && !context.getSystemService(android.app.NotificationManager::class.java)
+                        .isNotificationListenerAccessGranted(android.content.ComponentName(context,
+                            com.ajit.dynamicisland.service.IslandNotificationListener::class.java))) {
+                    androidx.compose.material3.TextButton(onClick = {
+                        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    }) { androidx.compose.material3.Text(stringResource(R.string.home_badges_access)) }
+                }
                 HomeSwitch(R.string.home_show_dock, state.showDock) { onStateChange(state.copy(showDock = it)) }
                 HomeSwitch(R.string.home_mono, state.monochrome) { onStateChange(state.copy(monochrome = it)) }
                 HomeSwitch(R.string.home_player, state.mainPage in state.playerPages) {
                     val pages = if (it) state.playerPages + state.mainPage else state.playerPages - state.mainPage
                     onStateChange(state.copy(playerPages = pages))
                 }
+                if (!free) {
                 AethraText(stringResource(R.string.aethra_launcher_home_grid), style = Aethra.type.caption, color = Aethra.colors.textSecondary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GridChoice("4", state.gridColumns == 4) { onStateChange(state.copy(gridColumns = 4)) }
                     GridChoice("5", state.gridColumns == 5) { onStateChange(state.copy(gridColumns = 5)) }
                     GridChoice("6", state.gridColumns == 6) { onStateChange(state.copy(gridColumns = 6)) }
                 }
+                }
                 AethraText(stringResource(R.string.aethra_launcher_apps_grid), style = Aethra.type.caption, color = Aethra.colors.textSecondary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GridChoice("4", state.drawerColumns == 4) { onStateChange(state.copy(drawerColumns = 4)) }
                     GridChoice("5", state.drawerColumns == 5) { onStateChange(state.copy(drawerColumns = 5)) }
                 }
-                Row(Modifier.fillMaxWidth().clickable { onStateChange(state.copy(showLabels = !state.showLabels)) }, verticalAlignment = Alignment.CenterVertically) {
+                if (!free) Row(Modifier.fillMaxWidth().clickable { onStateChange(state.copy(showLabels = !state.showLabels)) }, verticalAlignment = Alignment.CenterVertically) {
                     AethraText(stringResource(R.string.aethra_launcher_app_labels), Modifier.weight(1f), style = Aethra.type.body)
                     androidx.compose.material3.Switch(checked = state.showLabels, onCheckedChange = { onStateChange(state.copy(showLabels = it)) })
                 }
@@ -737,7 +884,7 @@ private fun HomeDock(
     onAppMenu: (LaunchableApp) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -756,6 +903,7 @@ private fun AppDrawer(
     iconTint: Int,
     gridColumns: Int,
     iconSizeDp: Int,
+    choosing: Boolean,
     favorites: Set<String>,
     onEdit: () -> Unit,
     onQueryChange: (String) -> Unit,
@@ -771,7 +919,7 @@ private fun AppDrawer(
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 7.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             AethraText(stringResource(R.string.aethra_launcher_all_apps), style = Aethra.type.title, color = Color.White, modifier = Modifier.weight(1f))
-            EditAction(stringResource(R.string.aethra_launcher_home_settings), onEdit)
+            EditAction(stringResource(if (choosing) R.string.aethra_launcher_done else R.string.aethra_launcher_home_settings), onEdit)
         }
         if (apps.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -797,6 +945,7 @@ private fun AppDrawer(
                         onOpen = { onOpenApp(app) },
                         onLongClick = { onAppMenu(app) },
                         isPinned = app.component.flattenToString() in favorites,
+                        selected = choosing && app.component.flattenToString() in favorites,
                     )
                 }
             }
@@ -835,7 +984,7 @@ private fun LauncherDockIcon(app: LaunchableApp, iconTint: Int, iconSizeDp: Int,
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LauncherAppIcon(
+internal fun LauncherAppIcon(
     app: LaunchableApp,
     iconTint: Int,
     iconSizeDp: Int = 48,
@@ -845,6 +994,7 @@ private fun LauncherAppIcon(
     isPinned: Boolean = false,
     showLabel: Boolean = true,
     selected: Boolean = false,
+    free: Boolean = false,
 ) {
     val context = LocalContext.current
     val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, app.component, iconTint) {
@@ -860,7 +1010,7 @@ private fun LauncherAppIcon(
             .then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(18.dp)) else Modifier)
             .combinedClickable(role = Role.Button, onClick = onOpen, onLongClick = onLongClick)
             .semantics { contentDescription = app.label }
-            .padding(horizontal = 1.dp, vertical = 2.dp),
+            .then(if (free) Modifier else Modifier.padding(horizontal = 1.dp, vertical = 2.dp)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
@@ -874,6 +1024,14 @@ private fun LauncherAppIcon(
                 )
             } else {
                 AethraIcon(AethraIcons.Modules, Color.White, size = 28.dp)
+            }
+            val count = LocalCounts.current[app.packageName] ?: 0
+            if (count > 0) {
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-3).dp)
+                    .background(Color(0xFFFF5015), RoundedCornerShape(50)).widthIn(min = 17.dp).heightIn(min = 17.dp)
+                    .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                    AethraText(if (count > 999) "999+" else count.toString(), style = Aethra.type.bodyStrong.copy(fontSize = 10.sp, lineHeight = 12.sp), color = Color.White)
+                }
             }
         }
         if (showLabel) {
@@ -901,8 +1059,12 @@ private fun Drawable.toLauncherBitmap(monochrome: Boolean): Bitmap {
         this is android.graphics.drawable.AdaptiveIconDrawable
     ) this.monochrome else null
     if (glyph != null) {
-        val plate = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xB0BFC2C6.toInt() }
+        val plate = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0x9979797B.toInt() }
         canvas.drawRoundRect(0f, 0f, 144f, 144f, 44f, 44f, plate)
+        plate.style = android.graphics.Paint.Style.STROKE
+        plate.strokeWidth = 2f
+        plate.color = 0x38FFFFFF
+        canvas.drawRoundRect(1f, 1f, 143f, 143f, 44f, 44f, plate)
         glyph.mutate().setTint(0xFF101216.toInt())
         glyph.setBounds(-12, -12, 156, 156)
         glyph.draw(canvas)

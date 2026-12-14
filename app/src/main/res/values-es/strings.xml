@@ -117,4 +117,21 @@
     <string name="home_mono">Iconos monocromos</string>
     <string name="home_player">Reproductor en esta página</string>
     <string name="home_unpack">Desagrupar apps</string>
+    <string name="home_galaxy">Aplicar estilo Galaxy</string>
+    <string name="home_galaxy_info">Seis columnas, iconos monocromos sin nombres, dock y reproductor. Restablece las posiciones DIY de apps y fotos de esta página. Conserva el orden de apps y favoritos.</string>
+    <string name="home_galaxy_spacing">DIY en esta página</string>
+    <string name="home_badges">Contadores de avisos</string>
+    <string name="home_edit">Editar inicio</string>
+    <string name="home_apps">Agregar apps</string>
+    <string name="home_group">Agrupar</string>
+    <string name="home_ungroup">Desagrupar</string>
+    <string name="home_front">Traer al frente</string>
+    <string name="home_undo">Deshacer</string>
+    <string name="home_diy_hint">Tocá para seleccionar varios. Arrastrá o usá dos dedos para girar y ajustar el tamaño.</string>
+    <string name="home_widget_limit">Para usar DIY elegí una página sin widgets de Android.</string>
+    <string name="home_grid_mode">Grilla</string>
+    <string name="home_settings_short">Ajustes</string>
+    <string name="home_badges_access">Permití el acceso a notificaciones para ver los contadores</string>
+    <string name="home_like">Me gusta</string>
+    <string name="home_dislike">No me gusta</string>
 </resources>

@@ -35,7 +35,8 @@ verified on a physical device unless the entry says so.
   size through Android's public `AppWidgetHostView` API. Compile verified on API 31 and 36; visual and interaction
   parity has not been checked on a Galaxy device. See ADR-018 for scope and limits.
 - Optional Home prototype (ADR-019) adds an independently hidden dock, monochrome icons, free photo placement
-  and a per-page media card. See [Galaxy acceptance checks](design/HOME-S26.md). Physical validation is pending.
+  and a per-page media card. DIY pages (ADR-020) support grouping, drag, pinch, rotation and an editable
+  Galaxy preset. Android AppWidgets remain on classic pages. See [Galaxy acceptance checks](design/HOME-S26.md). Physical validation is pending.
 - Still not implemented: folder editing after creation, full One UI settings parity, and Samsung-private integrations.
   These are not available through public Samsung APIs.
 - Pending in this phase: tune visuals on the Galaxy S26 Ultra after first install.

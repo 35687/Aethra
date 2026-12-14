@@ -3,7 +3,25 @@
 Prueba manual pendiente. Usá fotos de muestra que puedas compartir. La variante de depuración usa
 `com.personal.atmoisland.debug` y guarda sus ajustes aparte de la versión publicada.
 
-## Composición
+## DIY y estilo Galaxy
+
+1. Mantené pulsado un espacio libre para ver la página reducida. Si la página tiene widgets de
+   Android, agregá una página vacía. La grilla clásica sigue disponible.
+2. Entrá en Ajustes → Aplicar estilo Galaxy. Esto restablece la disposición DIY de esa página.
+   Los iconos monocromos, etiquetas, columnas, contadores y visibilidad del dock son preferencias
+   generales. No se importan apps ni fotos de One UI.
+3. Volvé a mantener pulsado el fondo y tocá DIY. En Agregar apps tocá las apps en el orden
+   deseado y después Listo. Las primeras 18 forman tres filas con dos densidades.
+4. Agregá cuatro fotos de muestra. Comprobá dos cápsulas arriba y un marco vertical y una
+   cápsula abajo. Tocá una foto y cambiá el redondeo sin alterar el encuadre.
+5. Tocá varias apps o fotos y elegí Agrupar. Arrastrá, girá y escalá con dos dedos.
+   Comprobá que las distancias relativas se mantengan al rotar. Probá Deshacer, Desagrupar
+   y Traer al frente en la fila desplazable. Salí con Listo y reiniciá para verificar persistencia.
+6. Sin acceso a notificaciones no hay contadores. Con acceso, verificá el contador del dock y
+   del inicio al recibir y descartar avisos. Las cifras dependen del canal y de la app.
+   Me gusta y No me gusta solo aparecen si la sesión expone la valoración por pulgares.
+
+## Composición clásica
 
 1. Con One UI Home, aplicá una foto con Frost desde Aethra. Si ya está activo, dejalo como está.
    Seleccioná Aethra Home en Ajustes de Android → Aplicaciones → Elegir aplicaciones predeterminadas →

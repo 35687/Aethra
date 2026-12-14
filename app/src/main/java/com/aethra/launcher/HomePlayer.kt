@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadata
+import android.media.Rating
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -122,8 +124,8 @@ internal fun HomePlayer() {
     val playback = track.playback
     val controller = track.controller
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-            .background(Color(0xCC242831)).heightIn(min = 76.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(21.dp))
+            .background(Color(0xDB5C5C5E)).heightIn(min = 72.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (controller == null) {
@@ -140,12 +142,15 @@ internal fun HomePlayer() {
             )
         } else {
             description?.iconBitmap?.let { art ->
-                Image(art.asImageBitmap(), null, Modifier.size(80.dp), contentScale = ContentScale.Crop)
+                Image(art.asImageBitmap(), null, Modifier.size(72.dp), contentScale = ContentScale.Crop)
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 4.dp)) {
                 val title = listOfNotNull(description?.title, description?.subtitle).joinToString(" · ")
-                AethraText(title.ifBlank { controller.packageName }, style = Aethra.type.caption, color = Color.White, maxLines = 1)
+                AethraText(title.ifBlank { controller.packageName }, style = Aethra.type.caption.copy(fontSize = 13.sp), color = Color.White, maxLines = 1)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    val thumbs = controller.ratingType == Rating.RATING_THUMB_UP_DOWN &&
+                        (playback?.actions ?: 0L) and PlaybackState.ACTION_SET_RATING != 0L
+                    if (thumbs) ThumbButton(controller, false)
                     supportedControls(playback?.actions ?: 0, playback?.state == PlaybackState.STATE_PLAYING).forEach { action ->
                         IconButton(onClick = {
                             with(controller.transportControls) {
@@ -160,6 +165,7 @@ internal fun HomePlayer() {
                             TransportIcon(action)
                         }
                     }
+                    if (thumbs) ThumbButton(controller, true)
                 }
             }
         }
@@ -187,6 +193,31 @@ private fun TransportIcon(control: HomeControl) {
             }, Color.White)
             if (previous) bar(4)
             if (control == HomeControl.Next) bar(17)
+        }
+    }
+}
+
+@Composable
+private fun ThumbButton(controller: MediaController, up: Boolean) {
+    val label = stringResource(if (up) R.string.home_like else R.string.home_dislike)
+    IconButton(onClick = { controller.transportControls.setRating(Rating.newThumbRating(up)) }) {
+        Canvas(Modifier.size(21.dp).semantics { contentDescription = label }) {
+            val u = size.width / 24f
+            fun y(v: Int) = (if (up) v else 24 - v) * u
+            drawPath(Path().apply {
+                moveTo(3 * u, y(10))
+                lineTo(8 * u, y(10))
+                lineTo(13 * u, y(3))
+                quadraticTo(16 * u, y(3), 14 * u, y(10))
+                lineTo(20 * u, y(10))
+                quadraticTo(22 * u, y(10), 21 * u, y(13))
+                lineTo(19 * u, y(19))
+                quadraticTo(19 * u, y(21), 16 * u, y(21))
+                lineTo(3 * u, y(21))
+                close()
+                moveTo(8 * u, y(10))
+                lineTo(8 * u, y(21))
+            }, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(1.8f * u, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
     }
 }

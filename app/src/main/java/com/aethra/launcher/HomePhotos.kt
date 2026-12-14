@@ -57,7 +57,7 @@ internal fun Context.importPhoto(uri: Uri): String {
 }
 
 @Composable
-private fun PhotoImage(photo: HomePhoto, bitmap: Bitmap?, modifier: Modifier) {
+internal fun PhotoImage(photo: HomePhoto, bitmap: Bitmap?, modifier: Modifier) {
     Box(modifier.rotate(photo.angle).clip(RoundedCornerShape(photo.radius)), contentAlignment = Alignment.Center) {
         if (bitmap != null) {
             Image(bitmap.asImageBitmap(), stringResource(R.string.home_photo), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)

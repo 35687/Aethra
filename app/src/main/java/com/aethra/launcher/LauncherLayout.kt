@@ -24,6 +24,9 @@ data class LauncherHomeState(
     val dock: List<String> = emptyList(),
     val showDock: Boolean = true,
     val monochrome: Boolean = false,
+    val diy: Map<Int, List<DiyItem>> = emptyMap(),
+    val badges: Boolean = false,
+    val galaxyPages: Set<Int> = emptySet(),
     val playerPages: Set<Int> = emptySet(),
     val photos: List<HomePhoto> = emptyList(),
     val mainPage: Int = 0,
@@ -62,10 +65,15 @@ object LauncherLayoutStore {
     fun folderKey(id: String): String = PREFIX_FOLDER + id
 
     internal fun encode(state: LauncherHomeState): String = JSONObject().apply {
-        put("version", 2)
+        put("version", 3)
+        put("badges", state.badges)
+        put("diy", JSONObject().also { layouts ->
+            state.diy.forEach { (page, items) -> layouts.put(page.toString(), JSONArray(items.map { it.json() })) }
+        })
         put("dock", JSONArray(state.dock))
         put("showDock", state.showDock)
         put("monochrome", state.monochrome)
+        put("galaxyPages", JSONArray(state.galaxyPages.toList()))
         put("playerPages", JSONArray(state.playerPages.toList()))
         put("photos", JSONArray(state.photos.map { it.encode() }))
         put("gridColumns", state.gridColumns.coerceIn(4, 6))
@@ -108,6 +116,17 @@ object LauncherLayoutStore {
             }.orEmpty(),
             showDock = json.optBoolean("showDock", true),
             monochrome = json.optBoolean("monochrome"),
+            badges = json.optBoolean("badges"),
+            diy = buildMap {
+                val layouts = json.optJSONObject("diy")
+                for (page in pages.indices) {
+                    val items = layouts?.optJSONArray(page.toString()) ?: continue
+                    put(page, (0 until items.length()).mapNotNull { items.optJSONObject(it)?.let(DiyItem::read) })
+                }
+            },
+            galaxyPages = json.optJSONArray("galaxyPages")?.let { array ->
+                List(array.length()) { array.optInt(it) }.filter { it in pages.indices }.toSet()
+            }.orEmpty(),
             playerPages = json.optJSONArray("playerPages")?.let { array ->
                 List(array.length()) { array.optInt(it) }.filter { it in pages.indices }.toSet()
             }.orEmpty(),
